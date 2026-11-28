@@ -20,10 +20,17 @@
      Blok b: p kalimat hanzi (+ i terjemahan, g penanda adegan), n catatan, hd subjudul, li daftar, ex contoh kalimat, qa tanya-jawab,
      tb tabel, wb bank kata, kt kartu kosakata (ch rangkaian di teks, u catatan pecahan, k label kata ulang), sd kartu kolokasi, cv sampul,
      pq pertanyaan sebelum membaca, rv kartu ingat-dulu (d: "z" hanzi ke arti, "i" arti ke hanzi). Tanda {{...}} dalam teks = sorotan.
+     Blok gaya papan tulis kelas: kata satu kata baru (z, p, c, i; k [[bagian, arti hanzi, arti Indonesia]]; x contoh; u catatan; s bintang),
+     cmp dua kata mirip (s kalimat berpasangan, a keterangan panah, r [[kata, [[词性, 意思, contoh]]]], n catatan),
+     yd ringkasan 语言点 (r [[warna 1-3, arti, 句型, contoh]]), pola satu arti (c warna, f pola, h/hi penjelasan, x contoh),
+     rk Summary 词语搭配 (g [[judul, terjemahan, [[kepala kiri, kepala kanan, [[a, b]]]]]]),
+     pos memilih posisi kata (w kata, x kalimat berhuruf A-D, a jawaban, z kalimat benar, i terjemahan). Contoh = [hanzi, terjemahan].
+     Di blok ini {{...}} sorotan pertama, [[...]] sorotan kedua, ((...)) bentuk negatif.
      Blok berjenis lain diabaikan, jadi jenis baru bisa ditambah tanpa merusak versi lama.
 
    Pemakaian
-   - Panah kiri/kanan, PageUp/PageDown, Home/End pindah slide; F layar penuh; P pinyin; T terjemahan; Esc keluar layar penuh. Geser jari di HP.
+   - Panah kiri/kanan, PageUp/PageDown, Home/End pindah slide; F layar penuh; P pinyin; T terjemahan; + dan - ukuran materi; Esc keluar layar penuh. Geser jari di HP.
+   - Ukuran materi (A− / A+) disimpan di perangkat ini (bj_opt.z).
    - Deretan angka di atas slide = peta adegan; ketuk untuk loncat ke awal adegan itu.
    - Pinyin hanya ada untuk kata yang pinyinnya tercetak di buku atau ditulis tangan di kamus. Kalimat tidak diberi pinyin buatan mesin.
    - Kalimat bisa didengar lewat suara peramban (speechSynthesis), sama seperti tombol suara di bagian lain situs.
@@ -33,7 +40,8 @@
  var ISI="https://n8n.zenta.web.id/webhook/hsk-u-isi",PAKET="bj5",CACHE="zenta-isi-v2",MAXL=36,PERBUKU=18,VER=3;
  var KIND={cv:"课",wu:"金",ks:"木",tx:"土",ct:"水",sd:"水",bd:"水",lt:"火",ex:"金",ap:"火"};
  var st={s:"idle",slides:[],by:{},gl:{},p:null};          /* s: idle | load | ok | net | bukan | sesi */
- var ui={v:"list",buku:1,l:0,i:0,py:true,id:false,full:false};
+ var ui={v:"list",buku:1,l:0,i:0,py:true,id:false,full:false,z:1};
+ var UKURAN=[.85,1,1.15,1.3,1.5,1.75];
  var realign=false;
  var el=null,titles=[],listening=false,pres=null,inerted=[],G=null,gcount=0;
  var TTS=typeof speechSynthesis!=="undefined"&&typeof SpeechSynthesisUtterance!=="undefined";
@@ -61,9 +69,9 @@
 
  /* ---- pilihan tampilan dan posisi (per perangkat) ---- */
  var pos={last:0,at:{}};
- try{var o=JSON.parse(localStorage.getItem("bj_opt")||"null");if(o&&typeof o==="object"){ui.py=o.py!==0;ui.id=o.id===1}}catch(x){}
+ try{var o=JSON.parse(localStorage.getItem("bj_opt")||"null");if(o&&typeof o==="object"){ui.py=o.py!==0;ui.id=o.id===1;if(UKURAN.indexOf(o.z)>=0)ui.z=o.z}}catch(x){}
  try{var q=JSON.parse(localStorage.getItem("bj_pos")||"null");if(q&&typeof q==="object"){pos.last=+q.last||0;pos.at=q.at&&typeof q.at==="object"?q.at:{}}}catch(x){}
- function saveOpt(){try{localStorage.setItem("bj_opt",JSON.stringify({py:ui.py?1:0,id:ui.id?1:0}))}catch(x){}}
+ function saveOpt(){try{localStorage.setItem("bj_opt",JSON.stringify({py:ui.py?1:0,id:ui.id?1:0,z:ui.z}))}catch(x){}}
  function savePos(){try{localStorage.setItem("bj_pos",JSON.stringify(pos))}catch(x){}}
  if(pos.last>=1&&pos.last<=MAXL)ui.buku=pos.last>PERBUKU?2:1;
 
@@ -202,12 +210,40 @@
   return out+glossify(s.slice(last));
  }
 
+ /* ---- sorotan, suara, dan daftar contoh untuk blok gaya papan tulis ---- */
+ function h3(s){return e(s).replace(/\{\{(.+?)\}\}/g,'<mark class="bj-m a">$1</mark>').replace(/\[\[(.+?)\]\]/g,'<mark class="bj-m b">$1</mark>').replace(/\(\((.+?)\)\)/g,'<mark class="bj-m x">$1</mark>')}
+ /* teks yang diucapkan: tanpa tanda sorotan dan tanpa sisipan pinyin dalam kurung */
+ function suara(s){return String(s==null?"":s).replace(/\{\{|\}\}|\[\[|\]\]|\(\(|\)\)/g,"").replace(/\([A-Za-zÀ-ɏ][^)]*\)/g,"")}
+ function contoh(r){
+  if(!isArr(r))return"";
+  return '<li><span class="tx"><span class="z"'+lz(r[0])+'>'+h3(r[0])+'</span>'+(isStr(r[1])&&r[1]?'<span class="bj-i" data-tr>'+e(r[1])+'</span>':"")+'</span>'+(zh(r[0])?sp(suara(r[0])):"")+'</li>';
+ }
+ function daftar(x,kelas){return isArr(x)&&x.length?'<ul class="'+(kelas||"bj-ck")+'">'+x.map(contoh).join("")+'</ul>':""}
+ function warna(n){return n===2||n===3?"w"+n:"w1"}
+ function tabelRole(label,kolom,badan){
+  return '<div class="bj-tw"><table role="table" aria-label="'+e(label)+'"><thead role="rowgroup"><tr role="row">'+kolom.map(function(k){return '<th role="columnheader" scope="col" lang="zh">'+e(k)+'</th>'}).join("")+'</tr></thead>'+badan+'</table></div>';
+ }
+ /* latihan posisi: pilih = huruf yang diketuk, null = buka jawaban, false = tutup */
+ function posSet(box,pilih){
+  var a=box.getAttribute("data-a"),r=box.querySelector(".r"),v=box.querySelector(".v"),buka=pilih!==false;
+  box.setAttribute("data-open",buka?"1":"0");r.hidden=!buka;
+  box.querySelectorAll(".bj-po").forEach(function(x){
+   var l=x.getAttribute("data-p"),benar=buka&&l===a,salah=buka&&l===pilih&&l!==a;
+   x.classList.toggle("ok",benar);x.classList.toggle("no",salah);
+   x.setAttribute("aria-pressed",String(buka&&l===pilih));
+   x.textContent=(benar?"✓ ":salah?"✗ ":"")+l;
+  });
+  var t=!buka?"":pilih===null?"Jawaban: "+a:pilih===a?"Benar, posisinya "+a+".":"Belum tepat. Jawabannya "+a+".";
+  v.textContent=t;
+  return t;
+ }
+
  /* ---- blok isi ---- */
- function cell(c,th){
+ function cell(c,th,kol){
   var x=c,sp=1;
   if(c&&typeof c==="object"){x=c.x;sp=c.sp>1?Math.floor(c.sp):1}
   var t=th?"th":"td",s=(x===""||x==null)?"":hl(x);
-  return "<"+t+(sp>1?' colspan="'+sp+'"':"")+(s===""&&!th?' class="e"':"")+(th?' scope="col"':"")+lz(x)+">"+s+"</"+t+">";
+  return "<"+t+(sp>1?' colspan="'+sp+'"':"")+(s===""&&!th?' class="e"':"")+(th?' scope="col"':"")+(isStr(kol)&&kol&&s!==""?' data-h="'+e(kol)+'"':"")+lz(x)+">"+s+"</"+t+">";
  }
  var B={
   p:function(b){
@@ -230,7 +266,7 @@
    var head=isArr(b.c)&&b.c.some(function(x){return x!==""&&x!=null});
    return '<div class="bj-tbw" role="region" tabindex="0" aria-label="'+e(b.cap||"Tabel")+'"><table>'+(b.cap?'<caption'+lz(b.cap)+'>'+e(b.cap)+'</caption>':"")
     +(head?'<thead><tr>'+b.c.map(function(c){return cell(c,true)}).join("")+'</tr></thead>':"")
-    +'<tbody>'+b.r.map(function(r){return '<tr>'+(isArr(r)?r.map(function(c){return cell(c,false)}).join(""):"")+'</tr>'}).join("")+'</tbody></table></div>';
+    +'<tbody>'+b.r.map(function(r){return '<tr>'+(isArr(r)?r.map(function(c,i){return cell(c,false,head?b.c[i]:"")}).join(""):"")+'</tr>'}).join("")+'</tbody></table></div>';
   },
   wb:function(b){return isArr(b.x)?'<ul class="bj-wb" aria-label="Bank kata" lang="zh">'+b.x.map(function(x){return '<li>'+hl(x)+'</li>'}).join("")+'</ul>':""},
   kt:function(b){
@@ -262,18 +298,61 @@
     var k=d==="z"?'<span class="bj-py">'+e(r.p)+'</span> <span>'+e(r.i)+'</span>':'<b lang="zh">'+e(r.z)+'</b> <span class="bj-py">'+e(r.p)+'</span>';
     return '<li><button type="button" class="bj-rc'+(d==="i"?" i":"")+'" aria-pressed="false">'+f+'<span class="b" hidden>'+k+'</span></button></li>';
    }).join("")+'</ul>';
+  },
+  kata:function(b){
+   var k=isArr(b.k)?b.k:[];
+   return '<div class="bj-kata"><p class="h"><span class="z" lang="zh">'+e(b.z)+'</span>'+(b.s?'<span class="st" role="img" aria-label="tanda bintang di buku">*</span>':"")+sp(b.z,"Dengarkan kata")
+    +'<span class="p bj-py">'+e(b.p)+'</span>'+(b.c?'<span class="c">'+e(b.c)+'</span>':"")+'</p><p class="m">'+e(b.i)+'</p>'
+    +(k.length?'<ul class="bj-hz" aria-label="Arti per bagian">'+k.map(function(r){return '<li><span class="k" lang="zh">'+e(r[0])+'</span><span class="a" aria-hidden="true">↓</span><span class="az" lang="zh">'+e(r[1])+'</span><span class="ai">'+e(r[2])+'</span></li>'}).join("")+'</ul>':"")
+    +daftar(b.x)+(isStr(b.u)&&b.u?'<p class="bj-n">'+e(b.u)+'</p>':"")+'</div>';
+  },
+  cmp:function(b){
+   if(!isArr(b.r))return"";
+   var nama=b.r.map(function(w){return w[0]}).join(" dan ");
+   var badan=b.r.map(function(w,i){
+    return '<tbody role="rowgroup" class="w'+(i%2+1)+'"><tr role="row" class="kw"><th role="rowheader" colspan="3" scope="rowgroup" lang="zh">'+e(w[0])+'</th></tr>'
+     +w[1].map(function(r){return '<tr role="row" class="cm"><td role="cell" class="ps"'+lz(r[0])+'>'+e(r[0])+'</td><td role="cell" class="ms">'+e(r[1])+'</td><td role="cell" class="ex">'+daftar(r[2])+'</td></tr>'}).join("")+'</tbody>';
+   }).join("");
+   return '<div class="bj-cmp">'+daftar(b.s,"bj-psg")
+    +(isArr(b.a)?'<ul class="bj-arh">'+b.a.map(function(x){return '<li>'+h3(x)+'</li>'}).join("")+'</ul>':"")
+    +tabelRole("Perbandingan "+nama,["词性","意思","例句"],badan)+(isStr(b.n)&&b.n?'<p class="bj-n">'+e(b.n)+'</p>':"")+'</div>';
+  },
+  yd:function(b){
+   if(!isArr(b.r))return"";
+   return tabelRole("Ringkasan arti dan pola",["意思","句型","例句"],'<tbody role="rowgroup">'+b.r.map(function(r){
+    return '<tr role="row" class="yr '+warna(r[0])+'"><td role="cell" class="ms">'+e(r[1])+'</td><td role="cell" class="pt" data-h="句型">'+h3(r[2])+'</td><td role="cell" class="ex" data-h="例句">'+daftar(r[3])+'</td></tr>';
+   }).join("")+'</tbody>');
+  },
+  pola:function(b){
+   return '<div class="bj-pola '+warna(b.c)+'"><p class="f">'+h3(b.f)+'</p>'
+    +(isStr(b.h)&&b.h?'<p class="h"><span lang="zh">'+e(b.h)+'</span>'+(isStr(b.hi)&&b.hi?'<span class="hi">'+e(b.hi)+'</span>':"")+'</p>':"")+daftar(b.x)+'</div>';
+  },
+  rk:function(b){
+   if(!isArr(b.g))return"";
+   return b.g.map(function(g){
+    return '<table class="bj-rk"><caption><span lang="zh">'+e(g[0])+'</span> <small>'+e(g[1])+'</small></caption><tbody>'+g[2].map(function(u){
+     return (u[0]?'<tr class="s"><th scope="col" lang="zh">'+e(u[0])+'</th><th scope="col" lang="zh">'+e(u[1])+'</th></tr>':"")
+      +u[2].map(function(r){return '<tr><td lang="zh">'+e(r[0])+'</td><td lang="zh">'+e(r[1])+'</td></tr>'}).join("");
+    }).join("")+'</tbody></table>';
+   }).join("");
+  },
+  pos:function(b){
+   return '<div class="bj-pos" data-a="'+e(b.a)+'" data-open="0"><p class="s" lang="zh">'+e(b.x).replace(/[A-D]/g,'<span class="l">$&</span>')+' <span class="w">（'+e(b.w)+'）</span></p>'
+    +'<div class="o" role="group" aria-label="Pilih posisi untuk '+e(b.w)+'">'+["A","B","C","D"].map(function(l){return '<button type="button" class="bj-po" data-p="'+l+'" aria-pressed="false">'+l+'</button>'}).join("")+'</div>'
+    +'<div class="r" hidden><p class="v"></p><p class="z" lang="zh">'+e(b.z)+sp(b.z)+'</p><p class="bj-i">'+e(b.i)+'</p></div></div>';
   }
  };
  function blocks(s){
   return s.b.map(function(b){try{return B[b.t]?B[b.t](b):""}catch(x){return ""}}).join("");
  }
- function hasQa(s){return s.b.some(function(b){return b.t==="qa"||b.t==="rv"})}
+ function hasQa(s){return s.b.some(function(b){return b.t==="qa"||b.t==="rv"||b.t==="pos"})}
  function slideHtml(s,n,tot){
   var foot=s.src?s.src:(s.pg?"Sumber: Buku HSK 标准教程 5 (上), "+s.pg:"");
   G=s.ng?null:(st.gl[s.l]||null);gcount=0;
   var inner=blocks(s);G=null;
   return '<section class="bj-slide k-'+e(s.k)+'" aria-label="Slide '+n+' dari '+tot+'">'
-   +'<div class="bj-sh"><span class="bj-cap" aria-hidden="true" lang="zh">'+e(KIND[s.k])+'</span><div><p class="bj-sec" lang="zh">'+e(s.sec)+'</p><p class="bj-si">'+e(s.si)+'</p></div></div>'
+   +'<div class="bj-sh"><span class="bj-cap" aria-hidden="true" lang="zh">'+e(KIND[s.k])+'</span><div><p class="bj-sec" lang="zh">'+e(s.sec)+'</p><p class="bj-si">'+e(s.si)+'</p></div>'
+   +'<div class="bj-zoom" role="group" aria-label="Ukuran materi"><button type="button" id="bj-zk" aria-label="Perkecil materi">A−</button><button type="button" id="bj-zb" aria-label="Perbesar materi">A+</button></div></div>'
    +(s.t&&s.k!=="cv"?'<h2 class="bj-t'+(zh(s.t)?'':' id')+'"'+lz(s.t)+'>'+e(s.t)+'</h2>':"")
    +'<div class="bj-bw"><div class="bj-body" tabindex="0" role="region" aria-label="Isi slide">'+inner+'</div></div>'
    +(gcount?'<div class="bj-gl" id="bj-gl" role="status" aria-live="polite"><span class="h">Ketuk kata bergaris titik untuk artinya.</span></div>':"")
@@ -293,9 +372,9 @@
   var on=typeof v==="boolean"?v:c.getAttribute("aria-pressed")!=="true",b=c.querySelector(".b");
   c.setAttribute("aria-pressed",String(on));if(b)b.hidden=!on;
  }
- function opens(){return el.querySelectorAll(".bj-qa,.bj-rc")}
- function isOpen(x){return x.classList.contains("bj-rc")?x.getAttribute("aria-pressed")==="true":x.open}
- function setOpen(x,v){if(x.classList.contains("bj-rc"))flip(x,v);else x.open=v}
+ function opens(){return el.querySelectorAll(".bj-qa,.bj-rc,.bj-pos")}
+ function isOpen(x){return x.classList.contains("bj-rc")?x.getAttribute("aria-pressed")==="true":x.classList.contains("bj-pos")?x.getAttribute("data-open")==="1":x.open}
+ function setOpen(x,v){if(x.classList.contains("bj-rc"))flip(x,v);else if(x.classList.contains("bj-pos"))posSet(x,v?null:false);else x.open=v}
 
  /* ---- judul pelajaran dari daftar situs (publik) ---- */
  function judul(l){
@@ -338,13 +417,18 @@
    var h=Math.round(innerHeight-off-8-bar.offsetHeight-nh-14);
    el.style.setProperty("--bj-h",Math.max(320,Math.min(720,h))+"px");
   }
-  cue();
+  pasTabel();cue();
  }
  /* header situs ada di atas penampil: gulirkan baris judul ke atas layar supaya slide, peta adegan, dan bilah geser terlihat bersama */
  function alignTop(){
   var tp=el&&el.querySelector?el.querySelector(".bj-top"):null;if(!tp||ui.full)return;
   var y=Math.max(0,Math.round(tp.getBoundingClientRect().top+(window.pageYOffset||0)-8));
   if(Math.abs((window.pageYOffset||0)-y)>2)window.scrollTo(0,y);
+ }
+ /* tabel biasa yang lebih lebar dari kotaknya ditumpuk per baris, supaya tidak perlu digeser menyamping */
+ function pasTabel(){
+  if(!(el&&el.querySelectorAll))return;
+  el.querySelectorAll(".bj-tbw").forEach(function(w){w.classList.remove("bj-tumpuk");if(w.scrollWidth>w.clientWidth+1)w.classList.add("bj-tumpuk")});
  }
  /* petunjuk gulir: tampil bila isi slide lebih panjang dari panggung dan belum sampai ujung */
  function cue(){
@@ -411,8 +495,14 @@
  }
 
  /* penampil slide */
+ /* nama slide di daftar loncat: judul, atau kata yang diajarkan, atau label */
+ function namaSlide(s){
+  if(s.t&&s.k!=="cv")return s.t;
+  for(var i=0;i<s.b.length;i++)if(s.b[i].t==="kata"&&isStr(s.b[i].z))return s.b[i].z;
+  return s.si;
+ }
  function selOpts(L){
-  return L.map(function(s,i){return '<option value="'+i+'"'+(i===ui.i?" selected":"")+'>'+(i+1)+'. '+e(s.sec)+' · '+e(s.t&&s.k!=="cv"?s.t:s.si)+'</option>'}).join("");
+  return L.map(function(s,i){return '<option value="'+i+'"'+(i===ui.i?" selected":"")+'>'+(i+1)+'. '+e(s.sec)+' · '+e(namaSlide(s))+'</option>'}).join("");
  }
  function drawPres(){
   var host=el.parentNode,L=st.by[ui.l],z=judul(ui.l),s=L[ui.i];
@@ -440,15 +530,17 @@
   stg.addEventListener("scroll",cue,true);
   stg.addEventListener("click",function(ev){
    var t=ev.target&&ev.target.closest?ev.target:null;if(!t)return;
+   var u=t.closest(".bj-zoom button");if(u){ubahUkuran(u.id==="bj-zb"?1:-1);return}
    var b=t.closest("[data-say]");if(b){say(b.getAttribute("data-say"));return}
    var w=t.closest(".bj-w");if(w){gloss(w.getAttribute("data-w"));return}
-   var c=t.closest(".bj-rc");if(c){flip(c);qaLabel()}
+   var c=t.closest(".bj-rc");if(c){flip(c);qaLabel();return}
+   var o=t.closest(".bj-po");if(o){var h=posSet(o.closest(".bj-pos"),o.getAttribute("data-p")),lv=$("bj-live");if(lv)lv.textContent=h;qaLabel();cue()}
   });
   var x0=null,y0=null;
   stg.addEventListener("touchstart",function(ev){if(ev.touches.length!==1||(ev.target.closest&&ev.target.closest(".bj-tbw"))){x0=null;return}x0=ev.touches[0].clientX;y0=ev.touches[0].clientY},{passive:true});
   stg.addEventListener("touchend",function(ev){if(x0===null)return;var t=ev.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6)go(dx<0?1:-1)},{passive:true});
   bcSet(' › '+(z?e(z):"Pelajaran "+ui.l));
-  bind();meta();ukur();
+  bind();meta();pasangUkuran();ukur();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(ukur);
   if(realign){realign=false;alignTop()}
   if(ui.full)setFull(true,true);
@@ -468,14 +560,14 @@
   $("bj-next").setAttribute("aria-disabled",String(ui.i===n-1));
   var sel=$("bj-sel");if(sel&&+sel.value!==ui.i)sel.value=String(ui.i);
   var q=$("bj-qa");if(q){q.hidden=!hasQa(L[ui.i]);qaLabel()}
-  var lv=$("bj-live");if(lv){var s=L[ui.i];lv.textContent="Slide "+(ui.i+1)+" dari "+n+": "+s.sec+", "+s.si}
+  var lv=$("bj-live");if(lv){var s=L[ui.i];lv.textContent="Slide "+(ui.i+1)+" dari "+n+": "+s.sec+", "+namaSlide(s)}
   railSync(L);
  }
  function showSlide(){
   var L=st.by[ui.l],stg=$("bj-stage");if(!L||!stg)return;
   stopSay();
   stg.innerHTML=slideHtml(L[ui.i],ui.i+1,L.length);
-  meta();cue();
+  meta();pasangUkuran();pasTabel();cue();
   pos.at[ui.l]=ui.i;savePos();
  }
  function go(d){
@@ -483,6 +575,20 @@
   var n=Math.max(0,Math.min(L.length-1,ui.i+d));
   if(n===ui.i)return;
   ui.i=n;showSlide();
+ }
+ /* ukuran materi: semua ukuran di slide diturunkan dari --u, jadi cukup satu pengali */
+ function pasangUkuran(){
+  if(!el)return;
+  el.style.setProperty("--bj-z",String(ui.z));
+  var i=UKURAN.indexOf(ui.z),k=$("bj-zk"),b=$("bj-zb");
+  if(k)k.setAttribute("aria-disabled",String(i<=0));
+  if(b)b.setAttribute("aria-disabled",String(i>=UKURAN.length-1));
+ }
+ function ubahUkuran(d){
+  var i=UKURAN.indexOf(ui.z),n=Math.max(0,Math.min(UKURAN.length-1,i+d));
+  if(n===i)return;
+  ui.z=UKURAN[n];saveOpt();pasangUkuran();pasTabel();cue();
+  var lv=$("bj-live");if(lv)lv.textContent="Ukuran materi "+Math.round(ui.z*100)+" persen";
  }
  function togglePy(){ui.py=!ui.py;saveOpt();el.classList.toggle("bj-nopy",!ui.py);var b=$("bj-py");if(b)b.setAttribute("aria-pressed",String(ui.py))}
  function toggleId(){ui.id=!ui.id;saveOpt();el.classList.toggle("bj-id",ui.id);var b=$("bj-id");if(b)b.setAttribute("aria-pressed",String(ui.id))}
@@ -511,7 +617,7 @@
    }catch(x){}
   }
   fsLabel();
-  if(!ui.full)ukur();
+  if(!ui.full)ukur();else pasTabel();
  }
  function onFs(){if(ui.full&&!document.fullscreenElement&&fsOn)setFull(false,true);fsOn=!!document.fullscreenElement}
  var fsOn=false;
@@ -531,6 +637,8 @@
   else if(k==="f"||k==="F"){setFull(!ui.full)}
   else if(k==="p"||k==="P"){togglePy()}
   else if(k==="t"||k==="T"){toggleId()}
+  else if(k==="+"||k==="="){ubahUkuran(1)}
+  else if(k==="-"||k==="_"){ubahUkuran(-1)}
  }
 
  /* ---- titik masuk dari index.html ---- */
