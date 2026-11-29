@@ -368,7 +368,7 @@ html.boot-fail #boot .bt-el span{animation:none;opacity:.55}
 @keyframes bt-slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 @media (prefers-reduced-motion:reduce){#boot{transition:none}#boot .bt-el span{animation:none;opacity:1}#boot .bt-bar i{animation:none;width:100%;opacity:.55}}
 </style>
-<link rel="stylesheet" href="aset/tur.css?v=1"><script src="aset/tur.js?v=4" defer></script><link rel="stylesheet" href="aset/bahan-ajar.css?v=6"><script src="aset/bahan-ajar.js?v=6" defer></script></head><body><div id="boot" role="status" aria-live="polite" aria-busy="true">
+<link rel="stylesheet" href="aset/tur.css?v=1"><script src="aset/tur.js?v=4" defer></script><link rel="stylesheet" href="aset/bahan-ajar.css?v=7"><script src="aset/bahan-ajar.js?v=7" defer></script></head><body><div id="boot" role="status" aria-live="polite" aria-busy="true">
  <div class="bt-in">
   <div class="bt-logo" aria-hidden="true"><span class="zl">Zenta<i lang="zh">汉</i></span></div>
   <div class="bt-sub">Belajar Mandarin Harian</div>
@@ -1237,6 +1237,7 @@ const ikL=(n,c)=>'<svg class="lu'+(c?' '+c:'')+'" viewBox="0 0 24 24" fill="none
  var root=document.documentElement,LS=null,A=null,gone=false;
  try{LS=window.localStorage;LS.getItem("acct_auth")}catch(e){LS=null}
  var PROG=["hsk_m","hsk_m3","hsk_gp","hsk_gb","hsk_rr","hsk_rdone","hsk_wr","hsk_wa","hsk_wr3","hsk_wa3","hsk_error_bank_v1","hsk_exam_history","hsk_latihan_v1","hsk_daily_activity_v1","hsk_prep_v1","hsk_srs_v1","hsk_bj_pos"];
+ for(var pl=1;pl<=36;pl++)PROG.push("hsk_bj_j"+pl);   /* jawaban latihan 课件, satu kunci per pelajaran */
  function $g(id){return document.getElementById(id)}
  function jget(k){try{return JSON.parse(LS.getItem(k)||"null")}catch(e){return null}}
  function readAuth(){
@@ -4508,6 +4509,7 @@ STRP.then(function(){try{tkFull()}catch(e){}try{ilFull()}catch(e){}});
      Penghapusan massal dari sisi lain (>=10 butir dan >=30%) diabaikan supaya data tidak hilang karena reset/penimpaan data lama.
    - Jadwal ulang kata (hsk_srs_v1) dibagikan dalam bentuk ringkas (hsk_srs_c) dan dengan bot (lewat webhook "hsk-pull"); yang terakhir diulang menang.
    - Posisi baca 课件 (hsk_bj_pos): per pelajaran, waktu baca terbaru menang.
+   - Jawaban latihan 课件 (hsk_bj_j1 sampai hsk_bj_j36): per soal, waktu ubah terbaru menang.
    Posisi belajar terakhir bagian lain, ukuran huruf, dsb. sengaja tidak disinkronkan (khusus per perangkat). */
 (function(){
  var LS;try{LS=window.localStorage}catch(e){return}
@@ -4571,14 +4573,15 @@ STRP.then(function(){try{tkFull()}catch(e){}try{ilFull()}catch(e){}});
  var KINDS={hsk_m:"map",hsk_m3:"map",hsk_gp:"map",hsk_gb:"map",hsk_rr:"map",hsk_rdone:"map",
   hsk_wr:"set",hsk_wa:"set",hsk_error_bank_v1:"err",hsk_exam_history:"hist",hsk_daily_activity_v1:"max",
   hsk_prep_v1:"prep",hsk_exam_date:"val",hsk_daily_goal_v1:"val",hsk_bj_pos:"pos"};
+ for(var pl=1;pl<=36;pl++)KINDS["hsk_bj_j"+pl]="jawab";
  function parseRaw(r){if(r===undefined||r===null)return undefined;try{var v=JSON.parse(r);return v===null?undefined:v}catch(e){return undefined}}
  function okType(kind,v){
   if(v===undefined)return true;
-  if(kind==="map"||kind==="max"||kind==="prep"||kind==="pos")return isObj(v);
+  if(kind==="map"||kind==="max"||kind==="prep"||kind==="pos"||kind==="jawab")return isObj(v);
   if(kind==="set"||kind==="err"||kind==="hist")return Array.isArray(v);
   return typeof v==="string"||typeof v==="number";
  }
- function emptyOf(kind){return kind==="map"||kind==="max"||kind==="prep"||kind==="pos"?{}:kind==="val"?undefined:[]}
+ function emptyOf(kind){return kind==="map"||kind==="max"||kind==="prep"||kind==="pos"||kind==="jawab"?{}:kind==="val"?undefined:[]}
  function rk(v){return v===undefined||v===null||v===false||v===""?0:v===0?1:2}   /* dikenali (1/true) > masih belajar (0) > kosong */
  function mapFirst(l,r){return rk(l)>=rk(r)?l:r}
  function localWins(l,r){return l===undefined?r:l}
@@ -4641,6 +4644,13 @@ STRP.then(function(){try{tkFull()}catch(e){}try{ilFull()}catch(e){}});
   o.done=done;o.hist=maxMerge(isObj(L.hist)?L.hist:{},isObj(R.hist)?R.hist:{});
   return o;
  }
+ /* jawaban latihan: {id soal: {j, t waktu ms, ...}}; per soal, ubahan terbaru menang (jawaban yang dikosongkan juga tercatat) */
+ function jawabMerge(L,R){
+  var o={},k,w=function(a){return isObj(a)?+a.t||0:-1};
+  for(k in L)if(has(L,k))o[k]=L[k];
+  for(k in R)if(has(R,k)&&(!has(o,k)||w(R[k])>w(o[k])))o[k]=R[k];
+  return o;
+ }
  function mergeKind(kind,B,L,R){
   var o,a,k;
   switch(kind){
@@ -4651,6 +4661,7 @@ STRP.then(function(){try{tkFull()}catch(e){}try{ilFull()}catch(e){}});
    case "max":return maxMerge(L,R);
    case "prep":return prepMerge(L,R);
    case "pos":return posMerge(L,R);
+   case "jawab":return jawabMerge(L,R);
    default:return m3(B===null?null:{v:B},{v:L},{v:R},localWins,localWins).v;
   }
  }

@@ -16,6 +16,8 @@
    - Layar penuh dibuat sendiri (kelas .bj-full), tidak bergantung pada Fullscreen API yang tidak ada di iPhone; sisa halaman dibuat inert oleh skrip.
    - Tanpa animasi pindah slide: belajar butuh perhatian tenang, dan prefers-reduced-motion otomatis terpenuhi.
    - Hanya token tema (var(--...)): terang dan gelap mengikuti pilihan akun tanpa aturan terpisah.
+   - Latihan diisi di slide yang sama, tepat di bawah soalnya, supaya soal tetap terlihat saat mengetik. Kunci tetap tertutup sampai diminta.
+     Hasil periksa selalu berupa teks bertanda ✓ atau ✗, jadi warna garis bukan satu-satunya pembeda.
    - Tombol A− / A+: ukuran diatur pembaca karena jarak baca berbeda (HP, laptop, proyektor). Satu pengali pada --u, jadi tabel ikut membesar.
    - Warna baris pada perbandingan dan 语言点 (kuning, hijau, biru) mengikuti papan tulis kelas: satu warna = satu kata atau satu arti.
      Tiap warna selalu disertai teks (nama kata, arti), jadi warna bukan satu-satunya pembeda.
@@ -146,13 +148,56 @@ body:has(#n-bj.on){--acc:var(--ink);--acct:var(--soft);--accf:var(--btn);--accfi
 .bj-ex .bj-z{margin:0;font-size:calc(var(--u)*1.12);line-height:1.8}
 
 /* tanya jawab */
-.bj-qa{border:1px solid var(--line);border-radius:14px}
-.bj-qa summary{display:block;min-height:44px;padding:calc(var(--u)*.55) calc(var(--u)*.8);font:500 calc(var(--u)*1.05)/1.7 'Noto Serif SC',serif;cursor:pointer;list-style:none}
+.bj-q{display:grid;grid-template-columns:minmax(0,1fr);gap:calc(var(--u)*.45);padding:calc(var(--u)*.65) calc(var(--u)*.8);border:1px solid var(--line);border-radius:14px;min-width:0}
+.bj-qt{margin:0;font:500 calc(var(--u)*1.08)/1.75 'Noto Serif SC',serif}
+.bj-qa summary{display:inline-flex;align-items:center;min-height:44px;padding:0 calc(var(--u)*.2);border-radius:8px;font:600 calc(var(--u)*.85)/1.3 Inter,system-ui,sans-serif;color:var(--kc);text-decoration:underline;text-underline-offset:3px;cursor:pointer;list-style:none}
 .bj-qa summary::-webkit-details-marker{display:none}
-.bj-qa summary::after{content:"Lihat jawaban";display:block;margin-top:.15em;font:600 calc(var(--u)*.8)/1.3 Inter,system-ui,sans-serif;color:var(--kc)}
-.bj-qa[open] summary::after{content:"Sembunyikan jawaban"}
-.bj-a{padding:0 calc(var(--u)*.8) calc(var(--u)*.65);display:grid;grid-template-columns:minmax(0,1fr);gap:calc(var(--u)*.3)}
+.bj-qa summary:hover{background:var(--kt)}
+.bj-qa summary .t,.bj-qa[open] summary .l{display:none}
+.bj-qa[open] summary .t{display:inline}
+.bj-a{display:grid;grid-template-columns:minmax(0,1fr);gap:calc(var(--u)*.3);padding-top:calc(var(--u)*.2)}
 .bj-a .bj-za{margin:0;padding:calc(var(--u)*.4) calc(var(--u)*.6);border-radius:12px;background:var(--kt);color:var(--kc);font:700 calc(var(--u)*1.05)/1.7 'Noto Serif SC',serif}
+
+/* kotak isian: huruf minimal 16 px supaya iPhone tidak memperbesar halaman saat kotak ditekan */
+.bj-isi{display:grid;grid-template-columns:minmax(0,1fr);gap:calc(var(--u)*.35);min-width:0}
+.bj-il{font:600 calc(var(--u)*.85)/1.4 Inter,system-ui,sans-serif;color:var(--mute);text-transform:none;letter-spacing:0;margin:0}
+.bj-il.soal{color:var(--ink);font-weight:500;font-size:calc(var(--u)*1);line-height:1.65}
+.bj-ih{margin:0;font-size:calc(var(--u)*.82);line-height:1.5;color:var(--mute)}
+.bj .bj-isi :is(input,textarea,select){box-sizing:border-box;width:100%;min-width:0;min-height:44px;margin:0;padding:8px 12px;border:1px solid var(--mute);border-radius:12px;background:var(--card);color:var(--ink);font:500 max(16px,calc(var(--u)*1.05))/1.6 Inter,'Noto Serif SC',system-ui,sans-serif;text-align:left;text-transform:none;letter-spacing:0}
+.bj .bj-isi textarea{resize:vertical}
+.bj .bj-isi select{cursor:pointer}
+.bj .bj-isi :is(input,textarea,select):hover{border-color:var(--ink)}
+.bj .bj-isi :is(input,textarea,select):focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.bj-ib{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.bj-ib .bj-il{flex:1 0 100%}
+.bj .bj-isi .bj-ib input{flex:1 1 8em;width:auto}
+.bj .bj-cek,.bj .bj-ab button{min-height:44px;padding:8px 16px;border:1px solid var(--mute);border-radius:12px;background:var(--card);font:600 calc(var(--u)*.95)/1.4 Inter,system-ui,sans-serif}
+.bj .bj-cek{flex:none;background:var(--soft)}
+.bj .bj-cek:hover,.bj .bj-ab button:hover{border-color:var(--ink)}
+.bj .bj-cek:active{background:var(--card)}
+.bj .bj-ab button:active{background:var(--soft)}
+.bj-ab{display:flex;flex-wrap:wrap;gap:8px}
+.bj .bj-ab button{flex:1 1 7em;text-align:left}
+.bj .bj-ab button[aria-pressed="true"]{border:2px solid var(--ink);background:var(--soft)}
+.bj .bj-isi[data-c="1"] :is(input,select,[aria-pressed="true"]){border:2px solid var(--ok)}
+.bj .bj-isi[data-c="0"] :is(input,select,[aria-pressed="true"]){border:2px solid var(--e4d)}
+.bj-st,.bj-hit{margin:0;font:600 calc(var(--u)*.82)/1.5 Inter,system-ui,sans-serif;color:var(--mute)}
+.bj-st:empty{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.bj-isi{position:relative}
+.bj-isi[data-c="1"] .bj-st{color:var(--ok)}
+.bj-isi[data-c="0"] .bj-st{color:var(--e4d)}
+.bj-lisi{padding:0;list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:calc(var(--u)*.7)}
+.bj-lisi li{margin:0;padding:0}
+.bj-pq .bj-isi{margin:0 0 calc(var(--u)*.5)}
+.bj-brs{display:grid;grid-template-columns:minmax(0,1fr);gap:calc(var(--u)*.35)}
+.bj-brs+.bj-brs{padding-top:calc(var(--u)*.6);border-top:1px solid var(--line)}
+.bj-bn{margin:0;font:700 calc(var(--u)*.95)/1.5 Inter,system-ui,sans-serif;color:var(--kc)}
+.bj-ada{margin:0;font-size:calc(var(--u)*.95);line-height:1.65}
+.bj-ada .k{display:block;font:600 calc(var(--u)*.82)/1.5 Inter,system-ui,sans-serif;color:var(--mute)}
+.bj-cocok .bj-isi{grid-template-columns:fit-content(45%) minmax(0,1fr);align-items:center;column-gap:calc(var(--u)*.7)}
+.bj-cocok .bj-isi .bj-il{min-width:4em;font:700 calc(var(--u)*1.15)/1.5 'Noto Serif SC',serif;color:var(--ink)}
+.bj-cocok .bj-isi .bj-il:not([lang]){font:600 calc(var(--u)*.92)/1.45 Inter,system-ui,sans-serif}
+.bj-cocok .bj-isi .bj-st{grid-column:1/-1}
 
 /* tabel */
 .bj-tbw{min-width:0;overflow-x:auto;border:1px solid var(--line);border-radius:14px}
@@ -231,7 +276,7 @@ body:has(#n-bj.on){--acc:var(--ink);--acct:var(--soft);--accf:var(--btn);--accfi
 
 /* kolom boleh menyusut sampai lebar layar */
 .bj-ck,.bj-psg,.bj-arh,.bj-kata,.bj-cmp,.bj-pola,.bj-pos,.bj-ex{grid-template-columns:minmax(0,1fr)}
-.bj-body p,.bj-body li,.bj-body summary{overflow-wrap:anywhere}
+.bj-body p,.bj-body li,.bj-body summary,.bj-body label{overflow-wrap:anywhere}
 
 /* daftar contoh bertanda centang */
 .bj-ck,.bj-psg,.bj-arh{margin:0;padding:0;list-style:none;display:grid;gap:calc(var(--u)*.35);min-width:0}
