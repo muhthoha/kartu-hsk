@@ -358,6 +358,12 @@ body:has(#n-bj.on){--acc:var(--ink);--acct:var(--soft);--accf:var(--btn);--accfi
 @container (min-width:880px){.bj-pres.bj-full .bj-slide{--u0:19px}}
 .bj-pres.bj-full .bj-rn{min-height:1.4em}
 body:has(.bj-pres.bj-full){overflow:hidden}
+/* menu layar penuh disembunyikan sampai materi ditekan; tombol .bj-mn hanya terlihat saat difokus papan ketik */
+.bj-pres.bj-full.bj-bersih .bj-map,.bj-pres.bj-full.bj-bersih .bj-tools{display:none}
+.bj-mn{display:none}
+.bj-pres.bj-full .bj-mn{display:block;position:absolute;left:10px;top:10px;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
+.bj .bj-pres.bj-full .bj-mn:focus-visible{z-index:10;width:auto;height:auto;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);clip-path:none;font:600 13.5px/1.2 Inter,system-ui,sans-serif}
+.bj .bj-pres.bj-full .bj-mn:focus-visible:hover,.bj .bj-pres.bj-full .bj-mn:focus-visible:active{background:var(--soft)}
 
 @media (max-width:420px){
  .bj-h2{font-size:20px}

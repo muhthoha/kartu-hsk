@@ -32,6 +32,9 @@
    - Panah kiri/kanan, PageUp/PageDown, Home/End pindah slide; F layar penuh; P pinyin; T terjemahan; + dan - ukuran materi; Esc keluar layar penuh. Geser jari di HP.
    - Ukuran materi (A− / A+) disimpan di perangkat ini (bj_opt.z).
    - Deretan angka di atas slide = peta adegan; ketuk untuk loncat ke awal adegan itu.
+   - Layar penuh dimulai tanpa peta adegan dan tanpa alat bawah (daftar slide, Pinyin, Terjemahan, Buka jawaban, Keluar), supaya materi lebih lega.
+     Tekan area materi untuk memunculkan, tekan lagi untuk menyembunyikan. Tombol, kata bergaris titik, kartu, dan jawaban tetap bekerja seperti biasa.
+     Geser slide dan panah bawah tetap ada. Untuk papan ketik dan pembaca layar: tombol "Tampilkan menu" muncul saat difokus dengan Tab.
    - Pinyin hanya ada untuk kata yang pinyinnya tercetak di buku atau ditulis tangan di kamus. Kalimat tidak diberi pinyin buatan mesin.
    - Kalimat bisa didengar lewat suara peramban (speechSynthesis), sama seperti tombol suara di bagian lain situs.
    - Posisi slide terakhir tiap pelajaran disimpan di localStorage hsk_bj_pos dan ikut sinkron per akun (gabung per pelajaran, waktu baca
@@ -41,7 +44,7 @@
  var ISI="https://n8n.zenta.web.id/webhook/hsk-u-isi",PAKET="bj5",CACHE="zenta-isi-v2",MAXL=36,PERBUKU=18,VER=3;
  var KIND={cv:"课",wu:"金",ks:"木",tx:"土",ct:"水",sd:"水",bd:"水",lt:"火",ex:"金",ap:"火"};
  var st={s:"idle",slides:[],by:{},gl:{},p:null};          /* s: idle | load | ok | net | bukan | sesi */
- var ui={v:"list",buku:1,l:0,i:0,py:true,id:false,full:false,z:1};
+ var ui={v:"list",buku:1,l:0,i:0,py:true,id:false,full:false,menu:false,z:1};   /* menu: di layar penuh, peta adegan dan alat bawah sedang ditampilkan */
  var UKURAN=[.85,1,1.15,1.3,1.5,1.75];
  var realign=false,titip=0,minta=0;          /* titip, minta: pelajaran yang diminta dibuka lewat kartu lanjutkan di beranda */
  var el=null,titles=[],listening=false,pres=null,inerted=[],G=null,gcount=0;
@@ -583,6 +586,7 @@
   var host=el.parentNode,L=st.by[ui.l],z=judul(ui.l),s=L[ui.i];
   var h='<div class="bj"><div class="bj-top"><button type="button" class="bj-back" id="bj-back" aria-label="Kembali ke daftar pelajaran">'+IC.kiri+'Daftar</button><p class="bj-tt">Pelajaran <b>'+ui.l+'</b> '+(z?'<b lang="zh">'+e(z)+'</b>':"")+'</p></div>'
    +'<div class="bj-pres" id="bj-pres" role="group" aria-roledescription="penampil slide" aria-label="Pelajaran '+ui.l+(z?": "+e(z):"")+'">'
+   +'<button type="button" class="bj-mn" id="bj-mn">Tampilkan menu</button>'
    +railHtml(L)
    +'<div class="bj-stage" id="bj-stage">'+slideHtml(s,ui.i+1,L.length)+'</div>'
    +'<div class="bj-bar"><button type="button" class="bj-nav" id="bj-prev" aria-label="Slide sebelumnya">'+IC.kiri+'</button><div class="bj-prog" aria-hidden="true"><i id="bj-pi"></i></div><span class="bj-cnt" id="bj-cnt"></span><button type="button" class="bj-nav" id="bj-next" aria-label="Slide berikutnya">'+IC.kanan+'</button></div>'
@@ -597,6 +601,7 @@
   $("bj-prev").onclick=function(){go(-1)};$("bj-next").onclick=function(){go(1)};
   $("bj-sel").onchange=function(ev){ui.i=+ev.target.value;showSlide()};
   $("bj-py").onclick=togglePy;$("bj-id").onclick=toggleId;$("bj-fs").onclick=function(){setFull(!ui.full)};
+  $("bj-mn").onclick=toggleMenu;
   $("bj-qa").onclick=function(){var d=opens(),any=false;d.forEach(function(x){if(!isOpen(x))any=true});d.forEach(function(x){setOpen(x,any)});qaLabel()};
   var rl=$("bj-rail");
   if(rl)rl.addEventListener("click",function(ev){var b=ev.target.closest?ev.target.closest(".bj-rl"):null;if(b){ui.i=+b.getAttribute("data-i");showSlide()}});
@@ -609,7 +614,9 @@
    var b=t.closest("[data-say]");if(b){say(b.getAttribute("data-say"));return}
    var w=t.closest(".bj-w");if(w){gloss(w.getAttribute("data-w"));return}
    var c=t.closest(".bj-rc");if(c){flip(c);qaLabel();return}
-   var o=t.closest(".bj-po");if(o){var h=posSet(o.closest(".bj-pos"),o.getAttribute("data-p")),lv=$("bj-live");if(lv)lv.textContent=h;qaLabel();cue()}
+   var o=t.closest(".bj-po");if(o){var h=posSet(o.closest(".bj-pos"),o.getAttribute("data-p")),lv=$("bj-live");if(lv)lv.textContent=h;qaLabel();cue();return}
+   /* ketukan di bagian yang bukan kontrol: munculkan atau sembunyikan menu layar penuh; menyorot teks tidak dihitung */
+   if(ui.full&&!t.closest("button,a,summary,input,select,textarea,label,.bj-gl")&&!String(window.getSelection?window.getSelection():""))toggleMenu();
   });
   var x0=null,y0=null;
   stg.addEventListener("touchstart",function(ev){if(ev.touches.length!==1||(ev.target.closest&&ev.target.closest(".bj-tbw"))){x0=null;return}x0=ev.touches[0].clientX;y0=ev.touches[0].clientY},{passive:true});
@@ -678,7 +685,22 @@
     n=n.parentNode;
   }
  }
+ /* menu layar penuh = peta adegan + alat bawah. Fokus tidak boleh tertinggal di kontrol yang disembunyikan. */
+ function pasangMenu(){
+  var b=$("bj-mn");if(!pres||!b)return;
+  var sembunyi=ui.full&&!ui.menu,a=document.activeElement;
+  var hilang=a&&pres.contains(a)&&(sembunyi?!!a.closest(".bj-map,.bj-tools"):!ui.full&&a===b);
+  pres.classList.toggle("bj-bersih",sembunyi);
+  b.textContent=sembunyi?"Tampilkan menu":"Sembunyikan menu";
+  if(hilang){var f=sembunyi?b:$("bj-fs");if(f)f.focus({preventScroll:true})}
+ }
+ function toggleMenu(){
+  if(!ui.full)return;
+  ui.menu=!ui.menu;pasangMenu();pasTabel();cue();
+  var lv=$("bj-live");if(lv)lv.textContent=ui.menu?"Menu ditampilkan.":"Menu disembunyikan.";
+ }
  function setFull(on,dariApi){
+  if(on&&!ui.full)ui.menu=false;            /* setiap masuk layar penuh mulai tanpa menu; gambar ulang saat sudah penuh tidak mengubahnya */
   ui.full=!!on;
   if(pres){
    pres.classList.toggle("bj-full",ui.full);
@@ -691,8 +713,8 @@
     else if(!ui.full&&document.fullscreenElement&&document.exitFullscreen){var p2=document.exitFullscreen();if(p2&&p2.catch)p2.catch(function(){})}
    }catch(x){}
   }
-  fsLabel();
-  if(!ui.full)ukur();else pasTabel();
+  fsLabel();pasangMenu();
+  if(!ui.full)ukur();else{pasTabel();cue()}
  }
  function onFs(){if(ui.full&&!document.fullscreenElement&&fsOn)setFull(false,true);fsOn=!!document.fullscreenElement}
  var fsOn=false;
