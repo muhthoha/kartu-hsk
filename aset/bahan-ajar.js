@@ -38,7 +38,10 @@
    - Pinyin hanya ada untuk kata yang pinyinnya tercetak di buku atau ditulis tangan di kamus. Kalimat tidak diberi pinyin buatan mesin.
    - Kalimat bisa didengar lewat suara peramban (speechSynthesis), sama seperti tombol suara di bagian lain situs.
    - Posisi slide terakhir tiap pelajaran disimpan di localStorage hsk_bj_pos dan ikut sinkron per akun (gabung per pelajaran, waktu baca
-     terbaru menang). Yang terakhir dibaca tampil sebagai kartu lanjutkan di beranda dan tombol lanjutkan di daftar pelajaran. */
+     terbaru menang). Yang terakhir dibaca tampil sebagai kartu lanjutkan di beranda dan tombol lanjutkan di daftar pelajaran.
+   - Latihan bisa diisi (lihat bagian "isian latihan"): isian rumpang, A/B, dan 连线 diperiksa dengan kunci di perangkat; pertanyaan bacaan,
+     pemanasan, tebak judul, 复述, 话题讨论, dan 命题写作 disimpan sebagai teks dan dinilai lewat chat Claude. Disimpan di hsk_bj_j<pelajaran>.
+     Kunci disusun Zenta, belum diperiksa laoshi, jadi hasil "belum sama" bukan berarti pasti salah. */
 (function(){
  "use strict";
  var ISI="https://n8n.zenta.web.id/webhook/hsk-u-isi",PAKET="bj5",CACHE="zenta-isi-v2",MAXL=36,PERBUKU=18,VER=3;
@@ -308,9 +311,7 @@
    if(!isArr(b.x))return "";
    return '<ol class="bj-ex">'+b.x.map(function(r){return '<li><p class="bj-z" lang="zh">'+mark(r.z)+sp(r.z)+'</p>'+(isStr(r.i)&&r.i?'<p class="bj-i" data-tr>'+e(r.i)+'</p>':"")+'</li>'}).join("")+'</ol>';
   },
-  qa:function(b){
-   return '<details class="bj-qa"><summary'+lz(b.q)+'>'+hl(b.q)+'</summary><div class="bj-a"><p class="bj-za"'+lz(b.a)+'>'+hl(b.a)+sp(b.a)+'</p>'+(isStr(b.n)&&b.n?'<p class="bj-n">'+e(b.n)+'</p>':"")+'</div></details>';
-  },
+  qa:function(b){return soalJawab(b)},
   tb:function(b){
    if(!isArr(b.r))return "";
    var head=isArr(b.c)&&b.c.some(function(x){return x!==""&&x!=null});
@@ -392,10 +393,235 @@
     +'<div class="r" hidden><p class="v"></p><p class="z" lang="zh">'+e(b.z)+sp(b.z)+'</p><p class="bj-i">'+e(b.i)+'</p></div></div>';
   }
  };
- function blocks(s){
-  return s.b.map(function(b){try{return B[b.t]?B[b.t](b):""}catch(x){return ""}}).join("");
+ /* ---- isian latihan: bagian buku yang minta dijawab diberi kotak jawaban ----
+    Jawaban disimpan per pelajaran di localStorage hsk_bj_j<nomor> = {id: {j: jawaban, t: waktu ms, q: soal, s: letak slide, c: 1 sama dengan kunci | 0 belum}}.
+    id = sidik teks soal, jadi revisi urutan slide tidak memindahkan jawaban. Kuncinya ikut sinkron per akun (gabung per soal, waktu terbaru menang)
+    dan dinilai pemilik lewat chat Claude, yang membacanya dari tabel hsk_progres. Situs tidak mengirim apa pun ke model AI. */
+ var KJ="hsk_bj_j",MAKSKIRIM=45000;               /* sinkron hanya mengirim nilai sampai 45.000 karakter */
+ var KOSONG=/_{2,}|＿{2,}/g;
+ var PILIHAN=/\s*[（(]\s*A[.．、]\s*(.+?)\s+B[.．、]\s*(.+?)\s*[)）]/;
+ var ISISENDIRI=/^[（(](?:tulis|isi) sendiri(?:,\s*(.*?))?[)）]$/;
+ function sidik(s){var h=2166136261,i;s=String(s);for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)}
+ function mengetik(a){return !!a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA")}
+
+ /* satu kotak jawaban. o.jenis: "tulis" (area teks), "isian" (isi rumpang + Periksa), "ab" (dua tombol), "pilih" (daftar pilihan) */
+ function bidang(o){
+  var id=sidik(o.kunci),f="bj-f-"+id,ket=o.ket?' aria-describedby="'+o.ket+'"':"",i,h;
+  h='<div class="bj-isi" data-id="'+id+'" data-jenis="'+o.jenis+'" data-q="'+e(potong(plain(o.soal),300))+'"'+(o.k!==undefined?' data-k="'+e(o.k)+'"':"")+(o.min?' data-min="'+o.min+'"':"")+'>';
+  if(o.jenis==="ab"){
+   var tombol=["A","B"].map(function(l,n){return '<button type="button" data-p="'+l+'" aria-pressed="false">'+l+'. <span'+lz(o.opsi[n])+'>'+e(o.opsi[n])+'</span></button>'}).join("");
+   for(i=0;i<o.n;i++){
+    var nama=o.n>1?"Pilihan untuk kosong "+(i+1):"Pilih jawaban";
+    h+=(o.n>1?'<p class="bj-il" aria-hidden="true">Kosong '+(i+1)+'</p>':"")+'<div class="bj-ab" role="group" aria-label="'+nama+'"'+ket+'>'+tombol+'</div>';
+   }
+  }else if(o.jenis==="isian"){
+   h+='<div class="bj-ib">';
+   for(i=0;i<o.n;i++)h+='<label class="bj-il" for="'+f+'-'+i+'">'+(o.n>1?"Kosong "+(i+1):"Isi bagian kosong")+'</label><input type="text" id="'+f+'-'+i+'" maxlength="160" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"'+ket+'>';
+   h+='<button type="button" class="bj-cek">Periksa</button></div>';
+  }else if(o.jenis==="pilih"){
+   h+='<label class="bj-il" for="'+f+'"'+lz(o.soal)+'>'+o.label+'</label><select id="'+f+'"><option value="">Pilih</option>'+o.opsi.map(function(x){return '<option value="'+e(x)+'">'+e(x)+'</option>'}).join("")+'</select>';
+  }else{
+   if(o.hint)ket=' aria-describedby="'+f+'-h"';
+   h+='<label class="bj-il'+(o.soalLabel?" soal":"")+'" for="'+f+'">'+o.label+'</label>'+(o.hint?'<p class="bj-ih" id="'+f+'-h">'+hl(o.hint)+'</p>':"")
+    +'<textarea id="'+f+'" rows="'+(o.baris||2)+'" maxlength="'+(o.maks||1000)+'"'+ket+'></textarea>'+(o.min?'<p class="bj-hit"></p>':"");
+  }
+  return h+'<p class="bj-st" role="status"></p></div>';
  }
- function hasQa(s){return s.b.some(function(b){return b.t==="qa"||b.t==="rv"||b.t==="pos"})}
+ function kunciHtml(apa,isi){return '<details class="bj-qa"><summary><span class="l">Lihat '+apa+'</span><span class="t">Sembunyikan '+apa+'</span></summary><div class="bj-a">'+isi+'</div></details>'}
+
+ /* tanya jawab: bentuk kotaknya mengikuti bentuk soal. Jawaban yang di buku bebas ("Contoh jawaban") tidak pernah diperiksa otomatis. */
+ function soalJawab(b){
+  var q=String(b.q),a=String(b.a),n=isStr(b.n)?b.n:"",rumpang=(q.match(KOSONG)||[]).length,bebas=/Contoh jawaban/.test(n+" "+a);
+  var ab=PILIHAN.exec(q),huruf=[],rx=/(?:^|;)\s*([AB])[.．、]/g,m,tampil=q,kunci="qa|"+q,sid="bj-q-"+sidik(kunci),kotak;
+  while((m=rx.exec(a)))huruf.push(m[1]);       /* "B. … (kosong pertama); A. … (kosong kedua)" = dua pilihan terpisah */
+  if(!bebas&&rumpang&&ab&&huruf.length){
+   var banyak=huruf.length>1&&huruf.length===rumpang?rumpang:1;
+   tampil=q.replace(PILIHAN,"");kotak=bidang({kunci:kunci,jenis:"ab",soal:q,k:huruf.slice(0,banyak).join(","),n:banyak,opsi:[ab[1],ab[2]],ket:sid});
+  }
+  else if(!bebas&&rumpang)kotak=bidang({kunci:kunci,jenis:"isian",soal:q,k:a,n:rumpang,ket:sid});
+  else kotak=bidang({kunci:kunci,jenis:"tulis",soal:q,label:"Jawabanmu",ket:sid});
+  return '<div class="bj-q"><p class="bj-qt" id="'+sid+'"'+lz(q)+'>'+hl(tampil)+'</p>'+kotak
+   +kunciHtml(bebas?"contoh jawaban":"jawaban",'<p class="bj-za"'+lz(a)+'>'+hl(a)+sp(a)+'</p>'+(n?'<p class="bj-n">'+e(n)+'</p>':""))+'</div>';
+ }
+ /* pertanyaan pemanasan dan tebak judul */
+ function tanyaPq(b){
+  return '<div class="bj-pq"><p class="bj-pql">'+e(b.x)+'</p><ol>'+b.q.map(function(x){return '<li>'+bidang({kunci:"pq|"+x,jenis:"tulis",soal:x,label:e(x),soalLabel:1})+'</li>'}).join("")+'</ol></div>';
+ }
+ /* 话题讨论: satu kotak per pertanyaan */
+ function diskusi(b){
+  return '<ul class="bj-li bj-lisi">'+b.x.map(function(x){return '<li>'+bidang({kunci:"li|"+x,jenis:"tulis",soal:x,label:'<span'+lz(x)+'>'+hl(x)+'</span>',soalLabel:1,baris:3,maks:1500})+'</li>'}).join("")+'</ul>';
+ }
+ function kotakUmum(s,b){return bidang({kunci:"p|"+s.si+"|"+b.x,jenis:"tulis",soal:b.x,label:"Jawabanmu",baris:3,maks:1500})}
+ function karangan(b){
+  var m=/不少于\s*(\d+)\s*字/.exec(b.x);
+  return bidang({kunci:"tulis|"+b.x,jenis:"tulis",soal:b.x,label:"Tulisanmu (dalam bahasa Mandarin)",baris:7,maks:2000,min:m?+m[1]:0});
+ }
+ /* tabel pemanasan yang di buku diisi pelajar: ditampilkan sebagai kotak per sel, bukan tabel, supaya muat di HP */
+ function perluIsi(b){return b.t==="tb"&&isArr(b.r)&&b.r.some(function(r){return isArr(r)&&r.some(function(c){c=String(c==null?"":c);return c===""||ISISENDIRI.test(c)||/……$/.test(c)})})}
+ function tabelIsi(s,b){
+  var kol=isArr(b.c)?b.c:[],berlabel=kol[0]==="",h='<div class="bj-q">'+(b.cap?'<p class="bj-n">'+e(b.cap)+'</p>':"");
+  b.r.forEach(function(r,ri){
+   var nama=berlabel?String(r[0]):(b.r.length>1?"Baris "+(ri+1):"");
+   h+='<div class="bj-brs">'+(nama?'<p class="bj-bn"'+lz(nama)+'>'+e(nama)+'</p>':"");
+   r.forEach(function(c,ci){
+    if(berlabel&&ci===0)return;
+    var t=String(c==null?"":c),m=ISISENDIRI.exec(t),kosong=t===""||!!m,k=String(kol[ci]||"Jawabanmu");
+    if(!kosong)h+='<p class="bj-ada"><span class="k"'+lz(k)+'>'+e(k)+'</span> <span'+lz(t)+'>'+hl(t)+'</span></p>';
+    if(kosong||/……$/.test(t))h+=bidang({kunci:"tb|"+s.si+"|"+ri+"|"+ci,jenis:"tulis",soal:(nama?nama+" · ":"")+k,label:e(k)+(kosong?"":" (tambahkan)"),hint:m&&m[1]||"",maks:500});
+   });
+   h+='</div>';
+  });
+  return h+'</div>';
+ }
+ /* 连线 dan kunci ikon: tiap baris dipasangkan lewat daftar pilihan; tabel aslinya jadi kunci yang tertutup */
+ function perluCocok(s,b){
+  return b.t==="tb"&&isArr(b.r)&&b.r.every(function(r){return isArr(r)&&r.length>=2})&&((s.sec==="练习"&&/连/.test(s.t||""))||(s.sec==="热身"&&/^Kunci/.test(b.cap||"")));
+ }
+ function tanpaContoh(x){return String(x).replace(/\s*[（(][^（()）]*contoh[^（()）]*[)）]/i,"")}
+ function cocokkan(s,b){
+  var contohnya=[],soal=[],opsi=[],judulnya=b.cap&&!/^Kunci/.test(b.cap)?b.cap:String(b.c&&b.c[0]||"Pasangkan");
+  b.r.forEach(function(r){
+   if(r.some(function(c){return/contoh/i.test(String(c))}))contohnya.push(r);
+   else{soal.push(r);if(opsi.indexOf(r[1])<0)opsi.push(r[1])}
+  });
+  opsi.sort(function(x,y){return String(x).localeCompare(String(y),"zh")});
+  return '<div class="bj-q bj-cocok"><p class="bj-bn">'+e(judulnya)+'</p>'
+   +contohnya.map(function(r){var a=tanpaContoh(r[0]),z=tanpaContoh(r[1]);return '<p class="bj-n">Contoh: <span'+lz(a)+'>'+e(a)+'</span> → <span'+lz(z)+'>'+e(z)+'</span></p>'}).join("")
+   +soal.map(function(r){return bidang({kunci:"cocok|"+s.si+"|"+judulnya+"|"+r[0],jenis:"pilih",soal:r[0],label:e(r[0]),k:r[1],opsi:opsi})}).join("")
+   +kunciHtml("kunci",B.tb(b))+'</div>';
+ }
+ /* html versi isian untuk satu blok, atau null bila blok ditampilkan biasa. ada = keadaan slide yang sedang digambar */
+ function latih(s,b,ada){
+  if(b.t==="pq")return ada.qa||!isArr(b.q)?null:tanyaPq(b);          /* "Baca untuk menjawab" sudah punya kotak di soal qa-nya */
+  if(b.t==="tb"){
+   if(perluCocok(s,b))return cocokkan(s,b);
+   return s.sec==="热身"&&s.si!=="Peta teks"&&perluIsi(b)?tabelIsi(s,b):null;
+  }
+  if(s.sec==="运用"){
+   if(b.t==="hd"&&/写作|作文/.test(b.x))ada.karangan=true;
+   if(b.t==="li"&&isArr(b.x))return diskusi(b);
+   if(b.t==="p"&&ada.karangan){ada.karangan=false;return B.p(b)+karangan(b)}
+   if(b.t==="p"&&!ada.li&&/[？?]\s*$/.test(b.x))return B.p(b)+kotakUmum(s,b);
+  }
+  if(s.sec==="热身"&&b.t==="p"&&ada.pKotak){ada.pKotak=false;return B.p(b)+kotakUmum(s,b)}
+  return null;
+ }
+
+ function blocks(s){
+  var ada={qa:s.b.some(function(b){return b.t==="qa"}),li:s.b.some(function(b){return b.t==="li"}),karangan:false,
+   pKotak:s.sec==="热身"&&!s.b.some(function(b){return perluCocok(s,b)||perluIsi(b)})};
+  var h=s.b.map(function(b){
+   try{var x=latih(s,b,ada);if(x!==null)return x}catch(z){}
+   try{return B[b.t]?B[b.t](b):""}catch(z){return ""}
+  }).join("");
+  var ulang=s.sec==="练习"&&s.b.some(function(b){return b.t==="p"&&/复述/.test(b.x)});
+  if(ulang)h+=bidang({kunci:"ulang|"+s.si,jenis:"tulis",soal:"复述课文内容 (ceritakan kembali isi teks)",label:"Ceritamu (dalam bahasa Mandarin)",baris:6,maks:2000});
+  if(ulang||s.sec==="运用"&&h.indexOf("bj-isi")>=0)h+='<p class="bj-n">Untuk dinilai, tulis di chat Claude: “nilai jawaban 课件 pelajaran '+(+s.l)+'”.</p>';
+  return h;
+ }
+ function hasQa(s){return s.b.some(function(b){return b.t==="qa"||b.t==="rv"||b.t==="pos"||perluCocok(s,b)})}
+
+ /* ---- simpan, pulihkan, periksa ---- */
+ function bacaJ(l){try{var o=JSON.parse(localStorage.getItem(KJ+l)||"null");return o&&typeof o==="object"&&!isArr(o)?o:{}}catch(x){return{}}}
+ function nilaiKotak(k){
+  if(k.getAttribute("data-jenis")==="ab"){
+   var p=Array.prototype.map.call(k.querySelectorAll(".bj-ab"),function(g){var b=g.querySelector('[aria-pressed="true"]');return b?b.getAttribute("data-p"):""});
+   return p.some(Boolean)?p.join(","):"";
+  }
+  var v=Array.prototype.map.call(k.querySelectorAll("input,textarea,select"),function(x){return x.value});
+  if(v.length>1)return v.some(function(x){return x.trim()})?v.map(function(x){return x.trim()}).join(" / "):"";
+  return v[0]&&v[0].trim()?v[0]:"";
+ }
+ function status(k,t){var p=k.querySelector(".bj-st");if(p&&p.textContent!==t)p.textContent=t}
+ /* c: 1 sama dengan kunci, 0 belum, null belum diperiksa */
+ function tandai(k,c){
+  if(c===1||c===0){k.setAttribute("data-c",String(c));status(k,c===1?"✓ Benar, sama dengan kunci.":"✗ Belum sama dengan kunci. Coba lagi atau buka jawaban.")}
+  else{k.removeAttribute("data-c");status(k,"")}
+ }
+ function hitung(k){
+  var p=k.querySelector(".bj-hit"),t=k.querySelector("textarea");if(!p||!t)return;
+  var n=(t.value.match(/[㐀-鿿]/g)||[]).length,min=+k.getAttribute("data-min");
+  p.textContent=n+" hanzi · minimal "+min+(n>=min?" ✓":"");
+ }
+ function isiKotak(k,r){
+  var j=r&&isStr(r.j)?r.j:"",jenis=k.getAttribute("data-jenis"),f=k.querySelectorAll("input,textarea,select");
+  if(jenis==="ab"){var pj=j.split(",");k.querySelectorAll(".bj-ab").forEach(function(g,i){g.querySelectorAll("[data-p]").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-p")===pj[i]))})})}
+  else if(f.length>1){var p=j.split(" / ");f.forEach(function(x,i){x.value=p[i]||""})}
+  else if(f[0])f[0].value=j;
+  hitung(k);
+  tandai(k,j&&(r.c===1||r.c===0)?r.c:null);
+ }
+ function isianSemua(){
+  if(!(el&&el.querySelectorAll))return;
+  var semua=el.querySelectorAll(".bj-isi");if(!semua.length)return;
+  var o=bacaJ(ui.l);
+  semua.forEach(function(k){if(!(mengetik(document.activeElement)&&k.contains(document.activeElement)))isiKotak(k,o[k.getAttribute("data-id")])});
+ }
+ /* hasil: "ok" | "besar" (tersimpan, tapi terlalu panjang untuk sinkron) | "gagal" | "" (tidak ada yang disimpan) */
+ function simpanJ(k,c){
+  var l=ui.l,o=bacaJ(l),id=k.getAttribute("data-id"),j=nilaiKotak(k),L=st.by[l],s=L&&L[ui.i];
+  if(!j&&!o[id])return"";
+  var r={j:j,t:Date.now(),q:k.getAttribute("data-q"),s:s?potong(s.sec+" · "+s.si,80):""};
+  if(j&&(c===1||c===0))r.c=c;
+  o[id]=r;                                        /* jawaban yang dikosongkan tetap dicatat, supaya perangkat lain ikut kosong */
+  var teks=JSON.stringify(o);
+  try{localStorage.setItem(KJ+l,teks)}catch(x){return"gagal"}
+  return teks.length>MAKSKIRIM?"besar":"ok";
+ }
+ function pesanSimpan(h){
+  return h==="besar"?"Tersimpan di perangkat ini saja: jawaban pelajaran ini terlalu panjang untuk disinkronkan.":h==="gagal"?"Belum tersimpan: penyimpanan perangkat penuh atau diblokir.":h==="ok"?"Tersimpan.":"";
+ }
+ /* pembanding: abaikan spasi, tanda baca, dan beda lebar karakter */
+ function baku(s){s=String(s==null?"":s);if(s.normalize)s=s.normalize("NFKC");return s.replace(/[\s.,;:!?"'()\-—…·、。“”‘’《》【】]/g,"").toLowerCase()}
+ /* jawaban yang diterima untuk satu kosong, dari cara kunci ditulis di isi:
+    "甲 ✓ (乙 ×)", "甲 ✓ 乙 ✓", "甲 dan 乙, keduanya bisa", "甲 / 乙 (keduanya bisa)", "甲 或 乙" */
+ function diterima(key){
+  var k=String(key).replace(/[（(][^（()）]*[)）]/g,""),rx=/([㐀-鿿]+)\s*✓/g,m,o=[];
+  while((m=rx.exec(k)))o.push(m[1]);
+  return o.length?o:k.replace(/,?\s*keduanya bisa\s*$/i,"").split(/\s+(?:\/|／|或|atau|dan)\s+/);
+ }
+ function cocokKunci(k){
+  var jenis=k.getAttribute("data-jenis"),key=k.getAttribute("data-k"),f=k.querySelectorAll("input,select"),isi=nilaiKotak(k);
+  if(!isi)return null;
+  if(jenis==="ab"||jenis==="pilih")return isi===key?1:0;
+  /* beberapa kosong: "甲 / 乙" berurutan; satu jawaban saja ("甲 (kedua kosong)") berlaku untuk semuanya */
+  if(f.length>1){var p=key.replace(/[（(][^（()）]*[)）]/g,"").split(/\s*[\/／]\s*/);return Array.prototype.every.call(f,function(x,i){return !!baku(x.value)&&baku(x.value)===baku(p.length>1?p[i]:p[0])})?1:0}
+  var v=baku(f[0].value),soal=k.getAttribute("data-q");
+  if(diterima(key).some(function(a){return baku(a)===v}))return 1;
+  /* soal mengubah kalimat ("... → …，______。 (kata)"): kunci berupa kalimat penuh, yang diketik cukup bagian kosongnya */
+  if(soal.indexOf("→")>=0){
+   var penuh=soal.split("→")[1].replace(/\s*[（(][^（()）]*[)）]\s*$/,"").replace(/_{2,}|＿{2,}/,function(){return f[0].value});
+   if(baku(penuh)===baku(key))return 1;
+  }
+  return 0;
+ }
+ function periksa(k){
+  var c=cocokKunci(k);
+  if(c===null){status(k,"Isi dulu jawabanmu.");var f=k.querySelector("input,select");if(f)f.focus();return}
+  tandai(k,c);
+  var h=simpanJ(k,c);
+  if(h==="gagal"||h==="besar")status(k,k.querySelector(".bj-st").textContent+" "+pesanSimpan(h));
+  cue();
+ }
+ function ketik(k){
+  var jenis=k.getAttribute("data-jenis"),h;
+  if(jenis==="pilih"){var c=cocokKunci(k);tandai(k,c);simpanJ(k,c);return}
+  if(jenis==="isian"){tandai(k,null);h=simpanJ(k);if(h==="gagal"||h==="besar")status(k,pesanSimpan(h));return}
+  hitung(k);status(k,pesanSimpan(simpanJ(k)));
+ }
+ function pilihAb(b){
+  var k=b.closest(".bj-isi");
+  b.parentNode.querySelectorAll("[data-p]").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});
+  if(Array.prototype.every.call(k.querySelectorAll(".bj-ab"),function(g){return!!g.querySelector('[aria-pressed="true"]')}))periksa(k);
+  else{tandai(k,null);simpanJ(k)}                 /* dua kosong: baru diperiksa setelah keduanya dipilih */
+ }
+ /* papan ketik layar di HP menutupi separuh layar penuh: pendekkan penampil selama mengetik */
+ function ruangKetik(){
+  if(!pres)return;
+  var v=window.visualViewport,a=document.activeElement,on=!!(ui.full&&v&&mengetik(a)&&pres.contains(a)&&v.height<window.innerHeight-150);
+  pres.style.height=on?Math.round(v.height)+"px":"";pres.style.top=on?Math.round(v.offsetTop)+"px":"";pres.style.bottom=on?"auto":"";
+  if(on)a.scrollIntoView({block:"nearest"});
+ }
  function slideHtml(s,n,tot){
   var foot=s.src?s.src:(s.pg?"Sumber: Buku HSK 标准教程 5 (上), "+s.pg:"");
   G=s.ng?null:(st.gl[s.l]||null);gcount=0;
@@ -462,7 +688,8 @@
   if(!(el&&el.isConnected))return;
   var nh=navH();el.style.setProperty("--bj-nav",nh+"px");
   var g=$("bj-stage"),bar=el.querySelector(".bj-bar"),tp=el.querySelector(".bj-top");
-  if(g&&bar&&tp&&!ui.full){
+  var a=document.activeElement,diKotak=mengetik(a)&&el.contains(a);     /* papan ketik HP mengubah tinggi layar: jangan ubah tinggi panggung saat mengetik */
+  if(g&&bar&&tp&&!ui.full&&!diKotak){
    /* jarak baris judul ke panggung tidak bergantung pada gulir halaman; pembukaan pelajaran menggulir baris judul ke atas layar (alignTop) */
    var off=g.getBoundingClientRect().top-tp.getBoundingClientRect().top;
    var h=Math.round(innerHeight-off-8-bar.offsetHeight-nh-14);
@@ -489,17 +716,17 @@
   if(more)g.setAttribute("data-more","");else g.removeAttribute("data-more");
  }
  function bind(){
-  if(!listening){document.addEventListener("keydown",onKey);document.addEventListener("fullscreenchange",onFs);window.addEventListener("resize",ukur);listening=true}
+  if(!listening){document.addEventListener("keydown",onKey);document.addEventListener("fullscreenchange",onFs);window.addEventListener("resize",ukur);if(window.visualViewport){window.visualViewport.addEventListener("resize",ruangKetik);window.visualViewport.addEventListener("scroll",ruangKetik)}listening=true}
  }
  function cleanup(){
-  if(listening){document.removeEventListener("keydown",onKey);document.removeEventListener("fullscreenchange",onFs);window.removeEventListener("resize",ukur);listening=false}
+  if(listening){document.removeEventListener("keydown",onKey);document.removeEventListener("fullscreenchange",onFs);window.removeEventListener("resize",ukur);if(window.visualViewport){window.visualViewport.removeEventListener("resize",ruangKetik);window.visualViewport.removeEventListener("scroll",ruangKetik)}listening=false}
   inertSet(null,false);stopSay();ui.full=false;
  }
 
  /* daftar pelajaran */
  function drawList(){
   var host=el.parentNode,from=ui.buku===2?PERBUKU+1:1,to=ui.buku===2?MAXL:PERBUKU,h='',l;
-  h+='<div class="bj"><div><h2 class="bj-h2"><span lang="zh">课件</span>Bahan ajar HSK 5</h2><p class="bj-lead">Satu pelajaran satu bahan ajar, mengikuti urutan buku HSK 标准教程 5. Khusus akun pemilik.</p></div>';
+  h+='<div class="bj"><div><h2 class="bj-h2"><span lang="zh">课件</span>Bahan ajar HSK 5</h2><p class="bj-lead">Satu pelajaran satu bahan ajar, mengikuti urutan buku HSK 标准教程 5. Khusus akun pemilik.</p><p class="bj-lead">Latihan bisa diisi langsung di slide. Isian dan pilihan diperiksa dengan kunci; untuk jawaban tulis, minta dinilai di chat Claude: “nilai jawaban 课件 pelajaran 1”.</p></div>';
   h+='<div class="bj-ljs" id="bj-lj"></div>';
   h+='<div class="bj-seg" role="group" aria-label="Pilih buku"><button type="button" data-b="1" aria-pressed="'+(ui.buku===1)+'"><b lang="zh">5 上</b>Pelajaran 1 sampai '+PERBUKU+'</button><button type="button" data-b="2" aria-pressed="'+(ui.buku===2)+'"><b lang="zh">5 下</b>Pelajaran '+(PERBUKU+1)+' sampai '+MAXL+'</button></div>';
   h+='<ul class="bj-grid">';
@@ -597,6 +824,7 @@
   swap(host,h);
   pres=$("bj-pres");
   el.classList.toggle("bj-nopy",!ui.py);el.classList.toggle("bj-id",ui.id);
+  isianSemua();
   $("bj-back").onclick=function(){if(ui.full)setFull(false);stopSay();ui.v="list";ui.buku=ui.l>PERBUKU?2:1;drawList();var t=el.querySelector('.bj-tile[data-l="'+ui.l+'"]');if(t)t.focus()};
   $("bj-prev").onclick=function(){go(-1)};$("bj-next").onclick=function(){go(1)};
   $("bj-sel").onchange=function(ev){ui.i=+ev.target.value;showSlide()};
@@ -606,20 +834,29 @@
   var rl=$("bj-rail");
   if(rl)rl.addEventListener("click",function(ev){var b=ev.target.closest?ev.target.closest(".bj-rl"):null;if(b){ui.i=+b.getAttribute("data-i");showSlide()}});
   var stg=$("bj-stage");
-  stg.addEventListener("toggle",function(){qaLabel();cue()},true);
+  stg.addEventListener("toggle",function(){qaLabel();pasTabel();cue()},true);
+  stg.addEventListener("input",function(ev){var k=ev.target.closest&&ev.target.closest(".bj-isi");if(k&&ev.target.tagName!=="SELECT")ketik(k)});
+  stg.addEventListener("change",function(ev){var k=ev.target.closest&&ev.target.closest(".bj-isi");if(k&&ev.target.tagName==="SELECT")ketik(k)});
+  stg.addEventListener("keydown",function(ev){
+   if(ev.key!=="Enter"||ev.isComposing||ev.keyCode===229||ev.target.tagName!=="INPUT")return;      /* Enter saat memilih hanzi di IME tidak dihitung */
+   var k=ev.target.closest(".bj-isi");if(k){ev.preventDefault();periksa(k)}
+  });
+  stg.addEventListener("focusout",function(){setTimeout(ruangKetik,60)});
   stg.addEventListener("scroll",cue,true);
   stg.addEventListener("click",function(ev){
    var t=ev.target&&ev.target.closest?ev.target:null;if(!t)return;
    var u=t.closest(".bj-zoom button");if(u){ubahUkuran(u.id==="bj-zb"?1:-1);return}
+   var ck=t.closest(".bj-cek");if(ck){periksa(ck.closest(".bj-isi"));return}
+   var ab=t.closest(".bj-ab button");if(ab){pilihAb(ab);return}
    var b=t.closest("[data-say]");if(b){say(b.getAttribute("data-say"));return}
    var w=t.closest(".bj-w");if(w){gloss(w.getAttribute("data-w"));return}
    var c=t.closest(".bj-rc");if(c){flip(c);qaLabel();return}
    var o=t.closest(".bj-po");if(o){var h=posSet(o.closest(".bj-pos"),o.getAttribute("data-p")),lv=$("bj-live");if(lv)lv.textContent=h;qaLabel();cue();return}
    /* ketukan di bagian yang bukan kontrol: munculkan atau sembunyikan menu layar penuh; menyorot teks tidak dihitung */
-   if(ui.full&&!t.closest("button,a,summary,input,select,textarea,label,.bj-gl")&&!String(window.getSelection?window.getSelection():""))toggleMenu();
+   if(ui.full&&!t.closest("button,a,summary,input,select,textarea,label,.bj-gl,.bj-isi")&&!String(window.getSelection?window.getSelection():""))toggleMenu();
   });
   var x0=null,y0=null;
-  stg.addEventListener("touchstart",function(ev){if(ev.touches.length!==1||(ev.target.closest&&ev.target.closest(".bj-tbw"))){x0=null;return}x0=ev.touches[0].clientX;y0=ev.touches[0].clientY},{passive:true});
+  stg.addEventListener("touchstart",function(ev){if(ev.touches.length!==1||(ev.target.closest&&ev.target.closest(".bj-tbw,.bj-isi"))){x0=null;return}x0=ev.touches[0].clientX;y0=ev.touches[0].clientY},{passive:true});
   stg.addEventListener("touchend",function(ev){if(x0===null)return;var t=ev.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6)go(dx<0?1:-1)},{passive:true});
   bcSet(' › '+(z?e(z):"Pelajaran "+ui.l));
   bind();meta();pasangUkuran();ukur();
@@ -649,7 +886,7 @@
   var L=st.by[ui.l],stg=$("bj-stage");if(!L||!stg)return;
   stopSay();
   stg.innerHTML=slideHtml(L[ui.i],ui.i+1,L.length);
-  meta();pasangUkuran();pasTabel();cue();
+  isianSemua();meta();pasangUkuran();pasTabel();cue();
   catat();
  }
  function go(d){
@@ -751,7 +988,7 @@
   draw();muat();
  }
  /* segarkan: dipanggil sinkron setelah data dari perangkat lain masuk */
- window.zBj={render:render,sync:syncChip,kartu:kartu,segarkan:tombolLanjut};
+ window.zBj={render:render,sync:syncChip,kartu:kartu,segarkan:function(){tombolLanjut();isianSemua()}};
  syncChip();
  pindahLama();
  var r0=terakhir();if(r0&&r0.l>PERBUKU)ui.buku=2;
