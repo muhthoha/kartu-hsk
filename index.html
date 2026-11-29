@@ -368,7 +368,7 @@ html.boot-fail #boot .bt-el span{animation:none;opacity:.55}
 @keyframes bt-slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 @media (prefers-reduced-motion:reduce){#boot{transition:none}#boot .bt-el span{animation:none;opacity:1}#boot .bt-bar i{animation:none;width:100%;opacity:.55}}
 </style>
-<link rel="stylesheet" href="aset/tur.css?v=1"><script src="aset/tur.js?v=4" defer></script><link rel="stylesheet" href="aset/bahan-ajar.css?v=4"><script src="aset/bahan-ajar.js?v=4" defer></script></head><body><div id="boot" role="status" aria-live="polite" aria-busy="true">
+<link rel="stylesheet" href="aset/tur.css?v=1"><script src="aset/tur.js?v=4" defer></script><link rel="stylesheet" href="aset/bahan-ajar.css?v=5"><script src="aset/bahan-ajar.js?v=5" defer></script></head><body><div id="boot" role="status" aria-live="polite" aria-busy="true">
  <div class="bt-in">
   <div class="bt-logo" aria-hidden="true"><span class="zl">Zenta<i lang="zh">汉</i></span></div>
   <div class="bt-sub">Belajar Mandarin Harian</div>
@@ -1236,7 +1236,7 @@ const ikL=(n,c)=>'<svg class="lu'+(c?' '+c:'')+'" viewBox="0 0 24 24" fill="none
  var AUTH_URL="https://n8n.zenta.web.id/webhook/hsk-auth";
  var root=document.documentElement,LS=null,A=null,gone=false;
  try{LS=window.localStorage;LS.getItem("acct_auth")}catch(e){LS=null}
- var PROG=["hsk_m","hsk_m3","hsk_gp","hsk_gb","hsk_rr","hsk_rdone","hsk_wr","hsk_wa","hsk_wr3","hsk_wa3","hsk_error_bank_v1","hsk_exam_history","hsk_latihan_v1","hsk_daily_activity_v1","hsk_prep_v1","hsk_srs_v1"];
+ var PROG=["hsk_m","hsk_m3","hsk_gp","hsk_gb","hsk_rr","hsk_rdone","hsk_wr","hsk_wa","hsk_wr3","hsk_wa3","hsk_error_bank_v1","hsk_exam_history","hsk_latihan_v1","hsk_daily_activity_v1","hsk_prep_v1","hsk_srs_v1","hsk_bj_pos"];
  function $g(id){return document.getElementById(id)}
  function jget(k){try{return JSON.parse(LS.getItem(k)||"null")}catch(e){return null}}
  function readAuth(){
@@ -2126,6 +2126,7 @@ function renderHome(v){
 <div class="hb-hi"><h2 class="hmt">Selamat belajar</h2>${last?"":`<p class="hb-sub">Pilih bagian di bawah untuk mulai.</p>`}</div>
 <button type="button" class="sbar" id="hs">${IK.cari}<span>Cari kosakata, tata bahasa, cerita…</span></button>
 ${last?`<button type="button" class="rsm" id="rsm"><span><small>Lanjutkan belajar</small><b>${last}</b></span><span>${IK.maju}</span></button>`:""}
+<div class="hb-slot" id="hb-bj"></div>
 <div class="hb-slot" id="hb-siap"></div>
 <div class="hb-slot" id="hb-hari"></div>
 <section class="hb-sec" id="hb-materi" aria-labelledby="hb-materi-h"><h3 class="hb-sr" id="hb-materi-h">Materi belajar</h3>
@@ -2139,6 +2140,7 @@ ${bms.length?`<section class="hb-sec" aria-labelledby="hb-bm-h"><h3 class="hb-lb
 </div>`;
  v.querySelectorAll(".tl").forEach(b=>b.onclick=()=>goMode(b.dataset.m));$("hs").onclick=openS;
  if($("rsm"))$("rsm").onclick=()=>goMode(LM._,true);
+ if(window.zBj&&window.zBj.kartu)window.zBj.kartu($("hb-bj"),CH[7]||[]);   /* kartu "Lanjutkan 课件" khusus pemilik (aset/bahan-ajar.js) */
  v.querySelectorAll(".bm").forEach(b=>b.onclick=()=>{const[s,l,i]=b.dataset.k.split("|");openGr(s,l,i)});
 }
 function renderGr(v){
@@ -4505,7 +4507,8 @@ STRP.then(function(){try{tkFull()}catch(e){}try{ilFull()}catch(e){}});
      Yang berubah hanya di satu sisi diambil; bila keduanya berubah berbeda, yang di perangkat ini menang; tanpa salinan dasar = gabungan (union).
      Penghapusan massal dari sisi lain (>=10 butir dan >=30%) diabaikan supaya data tidak hilang karena reset/penimpaan data lama.
    - Jadwal ulang kata (hsk_srs_v1) dibagikan dalam bentuk ringkas (hsk_srs_c) dan dengan bot (lewat webhook "hsk-pull"); yang terakhir diulang menang.
-   Posisi belajar terakhir, ukuran huruf, dsb. sengaja tidak disinkronkan (khusus per perangkat). */
+   - Posisi baca 课件 (hsk_bj_pos): per pelajaran, waktu baca terbaru menang.
+   Posisi belajar terakhir bagian lain, ukuran huruf, dsb. sengaja tidak disinkronkan (khusus per perangkat). */
 (function(){
  var LS;try{LS=window.localStorage}catch(e){return}
  var _set=Storage.prototype.setItem,timer=null,firstDirty=0,pulling=false,again=false,rerun=false,pushing=0,lastPull=0,lastSrv=null,failN=0,retryT=null,told=false,okShown=false,lastErr="";
@@ -4567,15 +4570,15 @@ STRP.then(function(){try{tkFull()}catch(e){}try{ilFull()}catch(e){}});
  /* ---- gabungan tiga arah untuk data progres ---- */
  var KINDS={hsk_m:"map",hsk_m3:"map",hsk_gp:"map",hsk_gb:"map",hsk_rr:"map",hsk_rdone:"map",
   hsk_wr:"set",hsk_wa:"set",hsk_error_bank_v1:"err",hsk_exam_history:"hist",hsk_daily_activity_v1:"max",
-  hsk_prep_v1:"prep",hsk_exam_date:"val",hsk_daily_goal_v1:"val"};
+  hsk_prep_v1:"prep",hsk_exam_date:"val",hsk_daily_goal_v1:"val",hsk_bj_pos:"pos"};
  function parseRaw(r){if(r===undefined||r===null)return undefined;try{var v=JSON.parse(r);return v===null?undefined:v}catch(e){return undefined}}
  function okType(kind,v){
   if(v===undefined)return true;
-  if(kind==="map"||kind==="max"||kind==="prep")return isObj(v);
+  if(kind==="map"||kind==="max"||kind==="prep"||kind==="pos")return isObj(v);
   if(kind==="set"||kind==="err"||kind==="hist")return Array.isArray(v);
   return typeof v==="string"||typeof v==="number";
  }
- function emptyOf(kind){return kind==="map"||kind==="max"||kind==="prep"?{}:kind==="val"?undefined:[]}
+ function emptyOf(kind){return kind==="map"||kind==="max"||kind==="prep"||kind==="pos"?{}:kind==="val"?undefined:[]}
  function rk(v){return v===undefined||v===null||v===false||v===""?0:v===0?1:2}   /* dikenali (1/true) > masih belajar (0) > kosong */
  function mapFirst(l,r){return rk(l)>=rk(r)?l:r}
  function localWins(l,r){return l===undefined?r:l}
@@ -4622,6 +4625,13 @@ STRP.then(function(){try{tkFull()}catch(e){}try{ilFull()}catch(e){}});
   for(k in R)if(has(R,k))o[k]=has(o,k)&&typeof o[k]==="number"&&typeof R[k]==="number"?Math.max(o[k],R[k]):(has(o,k)?o[k]:R[k]);
   return o;
  }
+ /* posisi baca 课件: {pelajaran:[slide, waktu ms, ...]}; per pelajaran, waktu baca terbaru menang */
+ function posMerge(L,R){
+  var o={},k,w=function(a){return Array.isArray(a)?+a[1]||0:-1};
+  for(k in L)if(has(L,k))o[k]=L[k];
+  for(k in R)if(has(R,k)&&(!has(o,k)||w(R[k])>w(o[k])))o[k]=R[k];
+  return o;
+ }
  function prepMerge(L,R){
   var dl=String(L.d||""),dr=String(R.d||""),o={},k,done={};
   for(k in R)if(has(R,k))o[k]=R[k];
@@ -4640,6 +4650,7 @@ STRP.then(function(){try{tkFull()}catch(e){}try{ilFull()}catch(e){}});
    case "hist":return histMerge(L,R);
    case "max":return maxMerge(L,R);
    case "prep":return prepMerge(L,R);
+   case "pos":return posMerge(L,R);
    default:return m3(B===null?null:{v:B},{v:L},{v:R},localWins,localWins).v;
   }
  }
@@ -4788,7 +4799,7 @@ STRP.then(function(){try{tkFull()}catch(e){}try{ilFull()}catch(e){}});
   else if(!okShown){okShown=true;toast("Tersinkron","sinkron")}
   if(any)push(c,ps,st?st.nb:null,ka);
   else if(st)saveBase(st.nb);
-  if(changed){try{if(typeof S!=="undefined"&&S.mode==="hm"&&typeof render==="function")render()}catch(e){}}
+  if(changed){try{if(typeof S!=="undefined"&&S.mode==="hm"&&typeof render==="function")render();else if(window.zBj&&window.zBj.segarkan)window.zBj.segarkan()}catch(e){}}
   return nS+(st?st.n.m+st.n.g+st.n.r+st.n.o:0);
  }
  function sync(force){   /* tarik -> gabung -> kirim */

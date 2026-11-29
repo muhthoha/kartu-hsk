@@ -34,7 +34,8 @@
    - Deretan angka di atas slide = peta adegan; ketuk untuk loncat ke awal adegan itu.
    - Pinyin hanya ada untuk kata yang pinyinnya tercetak di buku atau ditulis tangan di kamus. Kalimat tidak diberi pinyin buatan mesin.
    - Kalimat bisa didengar lewat suara peramban (speechSynthesis), sama seperti tombol suara di bagian lain situs.
-   - Posisi slide terakhir tiap pelajaran disimpan di perangkat ini saja (localStorage bj_pos), tidak ikut sinkron. */
+   - Posisi slide terakhir tiap pelajaran disimpan di localStorage hsk_bj_pos dan ikut sinkron per akun (gabung per pelajaran, waktu baca
+     terbaru menang). Yang terakhir dibaca tampil sebagai kartu lanjutkan di beranda dan tombol lanjutkan di daftar pelajaran. */
 (function(){
  "use strict";
  var ISI="https://n8n.zenta.web.id/webhook/hsk-u-isi",PAKET="bj5",CACHE="zenta-isi-v2",MAXL=36,PERBUKU=18,VER=3;
@@ -42,7 +43,7 @@
  var st={s:"idle",slides:[],by:{},gl:{},p:null};          /* s: idle | load | ok | net | bukan | sesi */
  var ui={v:"list",buku:1,l:0,i:0,py:true,id:false,full:false,z:1};
  var UKURAN=[.85,1,1.15,1.3,1.5,1.75];
- var realign=false;
+ var realign=false,titip=0,minta=0;          /* titip, minta: pelajaran yang diminta dibuka lewat kartu lanjutkan di beranda */
  var el=null,titles=[],listening=false,pres=null,inerted=[],G=null,gcount=0;
  var TTS=typeof speechSynthesis!=="undefined"&&typeof SpeechSynthesisUtterance!=="undefined";
  function $(id){return document.getElementById(id)}
@@ -67,13 +68,59 @@
  function akun(){try{var a=window.hskAuth;return{e:String(a.email()||""),t:String(a.token?a.token()||"":"")}}catch(x){return{e:"",t:""}}}
  function syncChip(){var b=$("n-bj");if(b)b.hidden=!owner()}
 
- /* ---- pilihan tampilan dan posisi (per perangkat) ---- */
- var pos={last:0,at:{}};
+ /* ---- pilihan tampilan (per perangkat) ---- */
  try{var o=JSON.parse(localStorage.getItem("bj_opt")||"null");if(o&&typeof o==="object"){ui.py=o.py!==0;ui.id=o.id===1;if(UKURAN.indexOf(o.z)>=0)ui.z=o.z}}catch(x){}
- try{var q=JSON.parse(localStorage.getItem("bj_pos")||"null");if(q&&typeof q==="object"){pos.last=+q.last||0;pos.at=q.at&&typeof q.at==="object"?q.at:{}}}catch(x){}
  function saveOpt(){try{localStorage.setItem("bj_opt",JSON.stringify({py:ui.py?1:0,id:ui.id?1:0,z:ui.z}))}catch(x){}}
- function savePos(){try{localStorage.setItem("bj_pos",JSON.stringify(pos))}catch(x){}}
- if(pos.last>=1&&pos.last<=MAXL)ui.buku=pos.last>PERBUKU?2:1;
+
+ /* ---- posisi terakhir (ikut sinkron per akun) ----
+    localStorage hsk_bj_pos = {pelajaran: [slide dari 0, waktu baca ms, jumlah slide, bagian, nama slide]}.
+    Pelajaran dengan waktu terbaru = yang terakhir dibaca. Selalu dibaca ulang dari penyimpanan, karena sinkron bisa mengubahnya kapan saja. */
+ var KPOS="hsk_bj_pos";
+ function bacaPos(){
+  var o={};
+  try{
+   var q=JSON.parse(localStorage.getItem(KPOS)||"null");
+   if(q&&typeof q==="object"&&!isArr(q))Object.keys(q).forEach(function(k){var l=+k,a=q[k];if(l>=1&&l<=MAXL&&Math.floor(l)===l&&isArr(a)&&a[0]>=0&&Math.floor(a[0])===a[0])o[l]=a});
+  }catch(x){}
+  return o;
+ }
+ function posisi(l){
+  var a=bacaPos()[l];
+  return a?{l:+l,i:a[0],t:+a[1]||0,n:+a[2]||0,sec:isStr(a[3])?a[3]:"",nm:isStr(a[4])?a[4]:""}:null;
+ }
+ function terakhir(){
+  var o=bacaPos(),b=0,t=-1;
+  Object.keys(o).forEach(function(k){var w=+o[k][1]||0;if(w>t){t=w;b=+k}});
+  return b?posisi(b):null;
+ }
+ function potong(s,n){return String(s==null?"":s).slice(0,n)}
+ function catat(){
+  var L=st.by[ui.l],s=L&&L[ui.i];if(!s)return;
+  var o=bacaPos();
+  o[ui.l]=[ui.i,Date.now(),L.length,potong(s.sec,40),potong(plain(namaSlide(s)),60)];
+  try{localStorage.setItem(KPOS,JSON.stringify(o))}catch(x){}
+ }
+ /* isi pelajaran bisa direvisi sehingga nomor slide bergeser: cari slide dengan bagian dan nama yang sama, yang terdekat dari nomor lama */
+ function cariSlide(L,r){
+  if(!r)return 0;
+  var i=r.i<L.length?r.i:L.length-1;
+  if(!r.sec&&!r.nm)return i;
+  function cocok(j){return!!L[j]&&potong(L[j].sec,40)===r.sec&&potong(plain(namaSlide(L[j])),60)===r.nm}
+  for(var d=0;d<L.length;d++){if(cocok(i-d))return i-d;if(cocok(i+d))return i+d}
+  return i;
+ }
+ /* posisi lama (bj_pos, hanya di perangkat ini) dipindahkan sekali. Waktunya 0 atau 1 supaya posisi dari server selalu menang. */
+ function pindahLama(){
+  try{
+   var lama=localStorage.getItem("bj_pos");
+   if(lama===null||!owner())return;
+   var q=JSON.parse(lama),o=bacaPos();
+   if(q&&q.at&&typeof q.at==="object")Object.keys(q.at).forEach(function(k){var l=+k,i=+q.at[k];if(!o[l]&&l>=1&&l<=MAXL&&i>=0&&Math.floor(i)===i)o[l]=[i,+q.last===l?1:0,0,"",""]});
+   if(q&&+q.last>=1&&+q.last<=MAXL&&!o[+q.last])o[+q.last]=[0,1,0,"",""];
+   if(Object.keys(o).length)localStorage.setItem(KPOS,JSON.stringify(o));
+   localStorage.removeItem("bj_pos");
+  }catch(x){}
+ }
 
  /* ---- validasi isi dari server ---- */
  function blokOk(b){return !!b&&typeof b==="object"&&isStr(b.t)}
@@ -393,6 +440,7 @@
   if(st.s==="bukan"){bcSet("");swap(host,msg('<p>Akun ini tidak punya akses ke bahan ajar.</p>'));return}
   if((st.s==="load"||st.s==="idle")&&!st.slides.length){bcSet("");swap(host,msg('<p>Memuat bahan ajar…</p>'));return}
   if(st.s==="net"&&!st.slides.length){bcSet("");swap(host,msg('<p>Bahan ajar belum bisa dimuat. Periksa koneksi, lalu coba lagi.</p><p><button type="button" id="bj-ulang">Coba lagi</button></p>'));var u=$("bj-ulang");if(u)u.onclick=function(){muat(true)};return}
+  if(minta&&st.slides.length){var m=minta;minta=0;if(st.by[m]){open(m);return}ui.v="list"}
   if(ui.v==="pres"&&st.by[ui.l]&&st.by[ui.l].length)drawPres();else{ui.v="list";drawList()}
  }
  function swap(host,html){
@@ -449,6 +497,7 @@
  function drawList(){
   var host=el.parentNode,from=ui.buku===2?PERBUKU+1:1,to=ui.buku===2?MAXL:PERBUKU,h='',l;
   h+='<div class="bj"><div><h2 class="bj-h2"><span lang="zh">课件</span>Bahan ajar HSK 5</h2><p class="bj-lead">Satu pelajaran satu bahan ajar, mengikuti urutan buku HSK 标准教程 5. Khusus akun pemilik.</p></div>';
+  h+='<div class="bj-ljs" id="bj-lj"></div>';
   h+='<div class="bj-seg" role="group" aria-label="Pilih buku"><button type="button" data-b="1" aria-pressed="'+(ui.buku===1)+'"><b lang="zh">5 上</b>Pelajaran 1 sampai '+PERBUKU+'</button><button type="button" data-b="2" aria-pressed="'+(ui.buku===2)+'"><b lang="zh">5 下</b>Pelajaran '+(PERBUKU+1)+' sampai '+MAXL+'</button></div>';
   h+='<ul class="bj-grid">';
   for(l=from;l<=to;l++){
@@ -456,15 +505,41 @@
    h+='<li><button type="button" class="bj-tile" data-l="'+l+'"'+(n?"":" disabled")+'><span class="n" aria-hidden="true">'+l+'</span><span class="z" lang="zh">'+(z?e(z):"Pelajaran "+l)+'</span><span class="s">'+(n?n+" slide":"Belum ada")+'</span></button></li>';
   }
   h+='</ul></div>';
-  swap(host,h);bcSet("");
+  swap(host,h);bcSet("");tombolLanjut();
   el.querySelectorAll(".bj-seg button").forEach(function(b){b.onclick=function(){ui.buku=+b.dataset.b;drawList();var t=el.querySelector('.bj-seg button[aria-pressed="true"]');if(t)t.focus()}});
   el.querySelectorAll(".bj-tile").forEach(function(b){b.onclick=function(){open(+b.dataset.l)}});
  }
  function open(l){
   if(!st.by[l])return;
-  ui.l=l;ui.v="pres";
-  var i=+pos.at[l]||0;ui.i=i>=0&&i<st.by[l].length?i:0;
-  pos.last=l;savePos();realign=true;drawPres();
+  ui.l=l;ui.v="pres";ui.i=cariSlide(st.by[l],posisi(l));
+  realign=true;drawPres();catat();
+ }
+
+ /* ---- lanjutkan: kartu di beranda dan tombol di daftar pelajaran ---- */
+ function isiLanjut(r,i,n){
+  var z=judul(r.l),bagian=[r.sec,r.nm].filter(function(x,k,a){return x&&a.indexOf(x)===k});
+  return '<small>Lanjutkan <span lang="zh">课件</span> · slide '+(i+1)+(n?" dari "+n:"")+'</small>'
+   +'<b>Pelajaran '+r.l+(z?' · <span lang="zh">'+e(z)+'</span>':"")+'</b>'
+   +(bagian.length?'<span class="d">'+bagian.map(function(x){return'<span'+lz(x)+'>'+e(x)+'</span>'}).join(" · ")+'</span>':"");
+ }
+ /* beranda: isi pelajaran belum tentu dimuat, jadi nomor slide diambil dari catatan terakhir */
+ function kartu(slot,t){
+  if(isArr(t))titles=t;
+  else if(!titles.length&&typeof CH!=="undefined"&&CH&&isArr(CH[7]))titles=CH[7];
+  if(!slot)return;
+  var r=owner()?terakhir():null;
+  if(!r){slot.innerHTML="";return}
+  slot.innerHTML='<button type="button" class="rsm bj-rsm" id="rsm-bj"><span>'+isiLanjut(r,r.i,r.n)+'</span><span>'+IC.kanan+'</span></button>';
+  slot.firstChild.onclick=function(){titip=r.l;var b=$("n-bj");if(b)b.click()};
+  /* bila "Lanjutkan belajar" umum juga menunjuk 课件, kartu ini menggantikannya supaya tidak dobel */
+  var g=$("rsm");if(g&&typeof LM!=="undefined"&&LM._==="bj")g.remove();
+ }
+ function tombolLanjut(){
+  var s=$("bj-lj");if(!s)return;
+  var r=terakhir(),L=r&&st.by[r.l];
+  if(!L){s.innerHTML="";return}
+  s.innerHTML='<button type="button" class="bj-lj"><span>'+isiLanjut(r,cariSlide(L,r),L.length)+'</span>'+IC.kanan+'</button>';
+  s.firstChild.onclick=function(){open(r.l)};
  }
 
  /* peta adegan di atas slide: satu tombol per adegan, diambil dari sc/scl/scn pada slide */
@@ -568,7 +643,7 @@
   stopSay();
   stg.innerHTML=slideHtml(L[ui.i],ui.i+1,L.length);
   meta();pasangUkuran();pasTabel();cue();
-  pos.at[ui.l]=ui.i;savePos();
+  catat();
  }
  function go(d){
   var L=st.by[ui.l];if(!L)return;
@@ -643,6 +718,7 @@
 
  /* ---- titik masuk dari index.html ---- */
  function render(view,ctx){
+  if(titip){minta=titip;titip=0}else if(!(el&&el.isConnected))minta=0;   /* permintaan dari kartu berlaku sampai bagian ini ditinggalkan */
   titles=(ctx&&isArr(ctx.t))?ctx.t:[];
   syncChip();
   var d=document.createElement("div");d.className="bj-slot";view.innerHTML="";view.appendChild(d);
@@ -652,8 +728,12 @@
   if(st.s==="bukan"||st.s==="sesi"){draw();return}
   draw();muat();
  }
- window.zBj={render:render,sync:syncChip};
+ /* segarkan: dipanggil sinkron setelah data dari perangkat lain masuk */
+ window.zBj={render:render,sync:syncChip,kartu:kartu,segarkan:tombolLanjut};
  syncChip();
+ pindahLama();
+ var r0=terakhir();if(r0&&r0.l>PERBUKU)ui.buku=2;
+ kartu($("hb-bj"));                                          /* beranda bisa sudah digambar sebelum berkas ini jalan */
  try{if(window.hskAuth&&window.hskAuth.onMasa)window.hskAuth.onMasa(syncChip)}catch(x){}
  /* keluar akun / ganti akun di tab lain: isi yang sudah dimuat tidak boleh tertinggal untuk akun berikutnya */
  window.addEventListener("storage",function(ev){if(ev.key==="acct_auth"){syncChip();if(!owner())lepas()}});
