@@ -403,6 +403,8 @@ body:has(#n-bj.on){--acc:var(--ink);--acct:var(--soft);--accf:var(--btn);--accfi
 @container (min-width:880px){.bj-pres.bj-full .bj-slide{--u0:19px}}
 .bj-pres.bj-full .bj-rn{min-height:1.4em}
 body:has(.bj-pres.bj-full){overflow:hidden}
+/* ketuk dua kali = layar penuh: matikan zoom ketuk ganda bawaan peramban HP di materi (cubit untuk zoom tetap jalan) */
+.bj-stage,.bj-stage *{touch-action:manipulation}
 /* menu layar penuh disembunyikan sampai materi ditekan; tombol .bj-mn hanya terlihat saat difokus papan ketik */
 .bj-pres.bj-full.bj-bersih .bj-map,.bj-pres.bj-full.bj-bersih .bj-tools{display:none}
 .bj-mn{display:none}
