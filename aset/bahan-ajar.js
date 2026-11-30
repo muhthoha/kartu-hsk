@@ -32,8 +32,11 @@
    - Panah kiri/kanan, PageUp/PageDown, Home/End pindah slide; F layar penuh; P pinyin; T terjemahan; + dan - ukuran materi; Esc keluar layar penuh. Geser jari di HP.
    - Ukuran materi (A− / A+) disimpan di perangkat ini (bj_opt.z).
    - Deretan angka di atas slide = peta adegan; ketuk untuk loncat ke awal adegan itu.
+   - Ketuk dua kali (klik ganda di laptop) pada materi masuk atau keluar layar penuh. Tombol, kata bergaris titik, kartu, jawaban, dan
+     kotak latihan tidak ikut. Karena itu klik ganda tidak lagi memblok satu kata; teks tetap bisa diblok dengan menyeret.
    - Layar penuh dimulai tanpa peta adegan dan tanpa alat bawah (daftar slide, Pinyin, Terjemahan, Buka jawaban, Keluar), supaya materi lebih lega.
-     Tekan area materi untuk memunculkan, tekan lagi untuk menyembunyikan. Tombol, kata bergaris titik, kartu, dan jawaban tetap bekerja seperti biasa.
+     Tekan area materi untuk memunculkan, tekan lagi untuk menyembunyikan (menu muncul sekitar 0,3 detik kemudian,
+     menunggu apakah ada ketukan kedua). Tombol, kata bergaris titik, kartu, dan jawaban tetap bekerja seperti biasa.
      Geser slide dan panah bawah tetap ada. Untuk papan ketik dan pembaca layar: tombol "Tampilkan menu" muncul saat difokus dengan Tab.
    - Pinyin hanya ada untuk kata yang pinyinnya tercetak di buku atau ditulis tangan di kamus. Kalimat tidak diberi pinyin buatan mesin.
    - Kalimat bisa didengar lewat suara peramban (speechSynthesis), sama seperti tombol suara di bagian lain situs.
@@ -720,7 +723,7 @@
  }
  function cleanup(){
   if(listening){document.removeEventListener("keydown",onKey);document.removeEventListener("fullscreenchange",onFs);window.removeEventListener("resize",ukur);if(window.visualViewport){window.visualViewport.removeEventListener("resize",ruangKetik);window.visualViewport.removeEventListener("scroll",ruangKetik)}listening=false}
-  inertSet(null,false);stopSay();ui.full=false;
+  inertSet(null,false);stopSay();batalKetuk();ui.full=false;
  }
 
  /* daftar pelajaran */
@@ -810,6 +813,7 @@
   return L.map(function(s,i){return '<option value="'+i+'"'+(i===ui.i?" selected":"")+'>'+(i+1)+'. '+e(s.sec)+' · '+e(namaSlide(s))+'</option>'}).join("");
  }
  function drawPres(){
+  batalKetuk();
   var host=el.parentNode,L=st.by[ui.l],z=judul(ui.l),s=L[ui.i];
   var h='<div class="bj"><div class="bj-top"><button type="button" class="bj-back" id="bj-back" aria-label="Kembali ke daftar pelajaran">'+IC.kiri+'Daftar</button><p class="bj-tt">Pelajaran <b>'+ui.l+'</b> '+(z?'<b lang="zh">'+e(z)+'</b>':"")+'</p></div>'
    +'<div class="bj-pres" id="bj-pres" role="group" aria-roledescription="penampil slide" aria-label="Pelajaran '+ui.l+(z?": "+e(z):"")+'">'
@@ -825,7 +829,7 @@
   pres=$("bj-pres");
   el.classList.toggle("bj-nopy",!ui.py);el.classList.toggle("bj-id",ui.id);
   isianSemua();
-  $("bj-back").onclick=function(){if(ui.full)setFull(false);stopSay();ui.v="list";ui.buku=ui.l>PERBUKU?2:1;drawList();var t=el.querySelector('.bj-tile[data-l="'+ui.l+'"]');if(t)t.focus()};
+  $("bj-back").onclick=function(){if(ui.full)setFull(false);stopSay();batalKetuk();ui.v="list";ui.buku=ui.l>PERBUKU?2:1;drawList();var t=el.querySelector('.bj-tile[data-l="'+ui.l+'"]');if(t)t.focus()};
   $("bj-prev").onclick=function(){go(-1)};$("bj-next").onclick=function(){go(1)};
   $("bj-sel").onchange=function(ev){ui.i=+ev.target.value;showSlide()};
   $("bj-py").onclick=togglePy;$("bj-id").onclick=toggleId;$("bj-fs").onclick=function(){setFull(!ui.full)};
@@ -845,6 +849,7 @@
   stg.addEventListener("scroll",cue,true);
   stg.addEventListener("click",function(ev){
    var t=ev.target&&ev.target.closest?ev.target:null;if(!t)return;
+   var sblm=ketukLalu;ketukLalu=null;                    /* ketukan pada kontrol memutus hitungan ketuk dua kali */
    var u=t.closest(".bj-zoom button");if(u){ubahUkuran(u.id==="bj-zb"?1:-1);return}
    var ck=t.closest(".bj-cek");if(ck){periksa(ck.closest(".bj-isi"));return}
    var ab=t.closest(".bj-ab button");if(ab){pilihAb(ab);return}
@@ -852,9 +857,11 @@
    var w=t.closest(".bj-w");if(w){gloss(w.getAttribute("data-w"));return}
    var c=t.closest(".bj-rc");if(c){flip(c);qaLabel();return}
    var o=t.closest(".bj-po");if(o){var h=posSet(o.closest(".bj-pos"),o.getAttribute("data-p")),lv=$("bj-live");if(lv)lv.textContent=h;qaLabel();cue();return}
-   /* ketukan di bagian yang bukan kontrol: munculkan atau sembunyikan menu layar penuh; menyorot teks tidak dihitung */
-   if(ui.full&&!t.closest("button,a,summary,input,select,textarea,label,.bj-gl,.bj-isi")&&!String(window.getSelection?window.getSelection():""))toggleMenu();
+   /* menyorot teks tidak dihitung sebagai ketukan */
+   if(!t.closest(BUKAN_MATERI)&&!String(window.getSelection?window.getSelection():""))ketukMateri(ev,sblm);
   });
+  /* klik ganda di materi dipakai untuk layar penuh: jangan sekalian memblok kata */
+  stg.addEventListener("mousedown",function(ev){if(ev.detail>1&&ev.target.closest&&!ev.target.closest(BUKAN_MATERI))ev.preventDefault()});
   var x0=null,y0=null;
   stg.addEventListener("touchstart",function(ev){if(ev.touches.length!==1||(ev.target.closest&&ev.target.closest(".bj-tbw,.bj-isi"))){x0=null;return}x0=ev.touches[0].clientX;y0=ev.touches[0].clientY},{passive:true});
   stg.addEventListener("touchend",function(ev){if(x0===null)return;var t=ev.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6)go(dx<0?1:-1)},{passive:true});
@@ -935,6 +942,20 @@
   if(!ui.full)return;
   ui.menu=!ui.menu;pasangMenu();pasTabel();cue();
   var lv=$("bj-live");if(lv)lv.textContent=ui.menu?"Menu ditampilkan.":"Menu disembunyikan.";
+ }
+ /* ketukan pada materi (bukan kontrol): dua kali berdekatan = masuk atau keluar layar penuh; sekali di layar penuh = menu.
+    Dideteksi dari click, bukan dblclick, karena dblclick tidak bisa diandalkan di layar sentuh. */
+ var BUKAN_MATERI="button,a,summary,input,select,textarea,label,.bj-gl,.bj-isi",JEDA=300,ketukLalu=null,tunda=0;
+ function batalKetuk(){clearTimeout(tunda);ketukLalu=null}
+ function ketukMateri(ev,sblm){
+  if(sblm&&ev.timeStamp-sblm.t<=JEDA&&Math.abs(ev.clientX-sblm.x)<40&&Math.abs(ev.clientY-sblm.y)<40){
+   clearTimeout(tunda);
+   var s=window.getSelection&&window.getSelection();if(s)s.removeAllRanges();
+   setFull(!ui.full);
+   return;
+  }
+  ketukLalu={t:ev.timeStamp,x:ev.clientX,y:ev.clientY};
+  if(ui.full)tunda=setTimeout(toggleMenu,JEDA);
  }
  function setFull(on,dariApi){
   if(on&&!ui.full)ui.menu=false;            /* setiap masuk layar penuh mulai tanpa menu; gambar ulang saat sudah penuh tidak mengubahnya */
