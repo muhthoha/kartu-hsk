@@ -14,7 +14,7 @@
  try{LS=window.localStorage;LS.getItem("ui_tema")}catch(e){LS=null}
  try{var t=LS&&LS.getItem("ui_tema");if(t==="terang")document.documentElement.setAttribute("data-theme","light");else if(t==="gelap")document.documentElement.setAttribute("data-theme","dark")}catch(e){}
 
- var TG="axntsu",NAMA="Zenta 汉+",HARGA="Rp 30.000",DUR="1 bulan";
+ var TG="axntsu",NAMA="Zenta 汉+",HARGA="Rp 79.000",DUR="1 bulan";
  var RE_EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
  /* sesi dari halaman depan: sah bila token, email, dan masa berlaku masih ada (aturan sama dengan readAuth di index.html) */
