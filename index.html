@@ -1616,7 +1616,7 @@ const ikL=(n,c)=>'<svg class="lu'+(c?' '+c:'')+'" viewBox="0 0 24 24" fill="none
 <template id="byr-tpl">
 <div class="byr-grid">
     <div class="byr-card">
-     <div class="byr-pk"><div><div class="byr-k">Paket</div><div class="byr-v">Zenta 汉+<small>1 bulan</small></div></div><div class="byr-r"><div class="byr-k">Nominal</div><div class="byr-amt">Rp 30.000</div></div></div>
+     <div class="byr-pk"><div><div class="byr-k">Paket</div><div class="byr-v">Zenta 汉+<small>1 bulan</small></div></div><div class="byr-r"><div class="byr-k">Nominal</div><div class="byr-amt">Rp 79.000</div></div></div>
      <hr class="byr-hr">
      <div class="byr-qr"><img src="icons/qris-zenta.png" width="720" height="863" alt="Kode QRIS pembayaran Zenta, atas nama ZENTA" loading="lazy" decoding="async"></div>
      <p class="byr-nm">Atas nama <b>ZENTA</b></p>
@@ -1632,7 +1632,7 @@ const ikL=(n,c)=>'<svg class="lu'+(c?' '+c:'')+'" viewBox="0 0 24 24" fill="none
      <button type="button" class="byr-go" data-byr-sudah><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>Sudah bayar</button>
      <p class="byr-st" role="status" aria-live="polite" data-byr-st></p>
      <div class="byr-lb">Pesan yang terisi otomatis</div>
-     <div class="byr-msg"><div class="to">Dikirim ke Telegram <b>@axntsu</b></div><div>Halo, saya sudah bayar langganan Zenta 汉.</div><div>Paket: Zenta 汉+ (Rp 30.000, 1 bulan)</div><div>Email akun: <span data-byr-email>(terisi setelah kamu masuk)</span></div><div>Bukti bayar saya lampirkan di bawah.</div></div>
+     <div class="byr-msg"><div class="to">Dikirim ke Telegram <b>@axntsu</b></div><div>Halo, saya sudah bayar langganan Zenta 汉.</div><div>Paket: Zenta 汉+ (Rp 79.000, 1 bulan)</div><div>Email akun: <span data-byr-email>(terisi setelah kamu masuk)</span></div><div>Bukti bayar saya lampirkan di bawah.</div></div>
      <div class="byr-wt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Pengelola mengecek bukti bayar lalu mengaktifkan akunmu paling lambat 1x24 jam. Selama menunggu, bagian gratis tetap bisa dipakai.</span></div>
     </div>
    </div>
@@ -1648,7 +1648,7 @@ const ikL=(n,c)=>'<svg class="lu'+(c?' '+c:'')+'" viewBox="0 0 24 24" fill="none
    - Mengubah nama paket, harga, atau kontak: ubah konstanta di sini, isi <template id="byr-tpl">, fungsi kunciHTML (panel gembok),
      serta langganan.html, cara-berlangganan.html, dan aset/halaman.js. */
 (function(){
- var TG="axntsu",NAMA="Zenta 汉+",HARGA="Rp 30.000",DUR="1 bulan";
+ var TG="axntsu",NAMA="Zenta 汉+",HARGA="Rp 79.000",DUR="1 bulan";
  var dlg=null,opener=null;
  function fn(e,i){try{window.hskFunnel&&window.hskFunnel.ev(e,i||"")}catch(x){}}   /* pencatatan funnel (skrip funnel-ui) */
  function who(){try{return window.hskAuth&&window.hskAuth.email?String(window.hskAuth.email()||""):""}catch(e){return""}}
@@ -4296,7 +4296,7 @@ function rdOk(s){return penuh()||RD.filter(function(x){return x.l==s.l}).indexOf
 function ajakHTML(teks,apa){return '<div class="h3up"><span>'+teks+'</span><button class="lk-a" data-langganan="'+hskEsc(apa)+'">Berlangganan</button></div>'}
 function kunciHTML(judul,teks,apa){
  try{window.hskFunnel&&window.hskFunnel.gembok(apa)}catch(e){}
- return '<div class="lockp" role="note"><div class="lk-i" aria-hidden="true">'+IKK0+'</div><h3>'+judul+'</h3><p>'+teks+'</p><div class="lk-pk"><div><b>Zenta 汉+</b><small>1 bulan</small></div><strong>Rp 30.000</strong></div><div class="lk-bt"><button type="button" class="lk-go" data-langganan="'+hskEsc(apa)+'">Lihat paket langganan</button><button type="button" class="lk-no" data-nanti>Nanti saja</button></div><p class="lk-s">Kosakata HSK 2.0 dan 汉字 tetap gratis.</p></div>'}
+ return '<div class="lockp" role="note"><div class="lk-i" aria-hidden="true">'+IKK0+'</div><h3>'+judul+'</h3><p>'+teks+'</p><div class="lk-pk"><div><b>Zenta 汉+</b><small>1 bulan</small></div><strong>Rp 79.000</strong></div><div class="lk-bt"><button type="button" class="lk-go" data-langganan="'+hskEsc(apa)+'">Lihat paket langganan</button><button type="button" class="lk-no" data-nanti>Nanti saja</button></div><p class="lk-s">Kosakata HSK 2.0 dan 汉字 tetap gratis.</p></div>'}
 function ajakLangganan(apa,el){
  if(!penuh()){try{if(window.hskBayar&&window.hskBayar.buka(apa,el))return}catch(e){}}
  var t="Halo, saya ingin berlangganan Zenta 汉"+(apa?" untuk membuka "+apa:"")+". Mohon info cara dan biayanya.";
