@@ -3065,7 +3065,7 @@ function render(){
  /* Tombol kembali hanya selama kartu yang dibuka dari chip 语法 masih tampil; pindah kartu atau menu menghapusnya. */
  if(S.gb&&(S.gb.c!==c||S.review))S.gb=null;
  v.innerHTML=`${S.gb?`<div class="rt"><button type="button" class="gkb" id="gkb">← Kembali ke 语法</button><span class="pos">${S.gb.ket}</span></div>`:""}${S.review?`<div class="srs-panel"><h3>Pengulangan terjadwal</h3><p>Kartu yang jatuh tempo diprioritaskan. Nilai berdasarkan seberapa mudah Anda mengingatnya.</p><span class="srs-badge">Jadwal adaptif</span></div>`:""}<div class="card" id="cd"><span class="tag">${c[3]==7?"HSK 5":c[3]==8?"HSK 6":c[3]>=5?"Teknis":"HSK "+c[3]} ·${CH[c[3]][c[4]-1]}</span><div class="hz" style="font-size:${hzs(c[0].length)}px">${c[0]}</div>${posC(c)}${abr(c)}
- ${S.flip?`<div class="py">${pyHTML(c[1])}</div><div class="ar">${c[2]}</div>${c[5]?`<div class="ex">${c[5]}${AU[c[5]]?` <button class="pl sm" data-aud="${enc(c[5])}">${IKA0}</button>`:""}</div>`:""}`:`<div class="hint">Ketuk untuk membuka</div>`}</div>
+ ${S.flip?`<div class="py">${pyHTML(c[1])}</div><div class="ar">${c[2]}</div>${c[5]?`<div class="ex">${c[5]}${AU[c[5]]?` <button class="pl sm" data-aud="${enc(c[5])}">${IKA0}</button>`:tkSen(c)}</div>`:""}`:`<div class="hint">Ketuk untuk membuka</div>`}</div>
  <div class="pos">${S.i+1} / ${L.length}</div>
  <div class="row acts"><button class="no" id="b0">Masih belajar</button><button class="yes" id="b1">Sudah tahu</button></div>
  <div class="row"><button id="pv">← Sebelumnya</button><button id="nx">Berikutnya →</button></div>`;
@@ -3159,6 +3159,12 @@ function h3Abr(c,ix){
  else if(!dup&&h3AuW(c))b=`<button class="pl sm" data-aud="${enc(c[0])}">${IKA}Dengar</button>`;
  else b=kwB(c);
  return `<div class="abr">${b}</div>`}
+/* Tombol kalimat contoh pada kartu Kosakata Teknis: MP3 MeloTTS bila kodenya ada di audio/kalimat/index.json (H3.ks). Daftar dimuat sekali
+   lewat ksMuat; kartu digambar ulang sekali setelah daftar siap. Kalimat tanpa MP3 tetap tanpa tombol, seperti sebelumnya. */
+function tkSen(c){
+ if(S.mode!="tek")return"";
+ if(!H3.kd){if(!H3.kt){H3.kt=1;ksMuat().then(()=>{if(S.mode=="tek"&&S.tab=="study")render()})}return""}
+ return H3.ks&&H3.ks.has(kaH("s|"+c[5]))?` <button class="pl sm" data-ks="${hskEsc(c[5])}">${IKA0}</button>`:""}
 function h3Sen(c,ix){
  if(!c[5])return"";const id=ix+1;
  if(H3.as&&H3.as.has(id))return ` <button class="pl sm" data-a3="s${id}">${IKA0}</button>`;
@@ -3184,10 +3190,10 @@ function kwPlay(key,btn){
  let ng=0;const fin=()=>{if(A3===a)A3=null;btn.classList.remove("on")},bad=()=>{if(ng)return;ng=1;fin();say(z)};
  try{a=new Audio("audio/kata/"+kaH(key)+".mp3");A3=a;a.onended=fin;a.onerror=bad;const p=a.play();if(p&&p.catch)p.catch(bad)}catch(e){bad()}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-kw]");if(!b)return;e.stopPropagation();e.preventDefault();if(b.classList.contains("on")){a3Stop();return}kwPlay(b.dataset.kw,b)},true);
-/* Daftar kode MP3 kalimat (audio/kalimat/index.json), dipakai HSK 3.0 dan Dengar & pilih HSK 5. Dimuat sekali. H3.kd menandai selesai
+/* Daftar kode MP3 kalimat (audio/kalimat/index.json), dipakai HSK 3.0, Dengar & pilih HSK 5, dan kartu Kosakata Teknis. Dimuat sekali. H3.kd menandai selesai
    (berhasil atau gagal); H3.ks berisi kodenya bila berhasil. Naikkan angka ?v= bila isi indeks bertambah. */
 function ksMuat(){
- if(!H3.kp)H3.kp=fetch("audio/kalimat/index.json?v=5").then(r=>r.ok?r.json():null).then(x=>{if(Array.isArray(x))H3.ks=new Set(x.filter(k=>typeof k==="string"))}).catch(()=>{}).then(()=>{H3.kd=1});
+ if(!H3.kp)H3.kp=fetch("audio/kalimat/index.json?v=6").then(r=>r.ok?r.json():null).then(x=>{if(Array.isArray(x))H3.ks=new Set(x.filter(k=>typeof k==="string"))}).catch(()=>{}).then(()=>{H3.kd=1});
  return H3.kp}
 /* Audio kalimat contoh (audio/kalimat/<kode>.mp3, MeloTTS). Kode = kaH("s|"+hanzi kalimat); daftar kode yang ada ada di
    audio/kalimat/index.json (H3.ks), jadi hanzi kalimat tidak tercantum di berkas publik. Bila berkas gagal dimuat,
