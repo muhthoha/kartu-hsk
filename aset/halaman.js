@@ -14,7 +14,7 @@
  try{LS=window.localStorage;LS.getItem("ui_tema")}catch(e){LS=null}
  try{var t=LS&&LS.getItem("ui_tema");if(t==="terang")document.documentElement.setAttribute("data-theme","light");else if(t==="gelap")document.documentElement.setAttribute("data-theme","dark")}catch(e){}
 
- var TG="axntsu",NAMA="Zenta 汉+",HARGA="Rp 79.000",DUR="1 bulan";
+ var TG="axntsu",NAMA="Zenta 汉+",HARGA="Rp 79.000";
  var RE_EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
  /* sesi dari halaman depan: sah bila token, email, dan masa berlaku masih ada (aturan sama dengan readAuth di index.html) */
@@ -49,7 +49,7 @@
  })();
  function sekaliSesi(k){try{if(sessionStorage.getItem(k))return false;sessionStorage.setItem(k,"1");return true}catch(e){return false}}
 
- function pesan(e){return["Halo, saya sudah bayar langganan Zenta 汉.","Paket: "+NAMA+" ("+HARGA+", "+DUR+")","Email akun: "+e,"Bukti bayar saya lampirkan di bawah."].join("\n")}
+ function pesan(e){return["Halo, saya sudah bayar langganan Zenta 汉.","Paket: "+NAMA+" ("+HARGA+"/ bulan)","Email akun: "+e,"Bukti bayar saya lampirkan di bawah."].join("\n")}
  function tautan(e){return"https://t.me/"+TG+"?text="+encodeURIComponent(pesan(e))}
  function bukaBaru(u){var a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener noreferrer";a.style.display="none";document.body.appendChild(a);a.click();document.body.removeChild(a)}
 
