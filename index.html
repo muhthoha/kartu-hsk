@@ -379,7 +379,7 @@ html.boot-fail #boot .bt-el span{animation:none;opacity:.55}
 @keyframes bt-slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 @media (prefers-reduced-motion:reduce){#boot{transition:none}#boot .bt-el span{animation:none;opacity:1}#boot .bt-bar i{animation:none;width:100%;opacity:.55}}
 </style>
-<link rel="stylesheet" href="aset/tur.css?v=1"><script src="aset/tur.js?v=4" defer></script><link rel="stylesheet" href="aset/bahan-ajar.css?v=8"><script src="aset/bahan-ajar.js?v=8" defer></script></head><body><div id="boot" role="status" aria-live="polite" aria-busy="true">
+<link rel="stylesheet" href="aset/tur.css?v=1"><script src="aset/tur.js?v=6" defer></script><link rel="stylesheet" href="aset/bahan-ajar.css?v=8"><script src="aset/bahan-ajar.js?v=8" defer></script></head><body><div id="boot" role="status" aria-live="polite" aria-busy="true">
  <div class="bt-in">
   <div class="bt-logo" aria-hidden="true"><span class="zl">Zenta<i lang="zh">汉</i></span></div>
   <div class="bt-sub">Belajar Mandarin Harian</div>
@@ -761,6 +761,45 @@ body.hm .wrap{max-width:1040px}
 .hj-p{font-size:12px;color:var(--acc)}
 .hj-a{max-width:100%;overflow-wrap:anywhere;text-align:center;font-size:11px;line-height:1.35;color:var(--mute)}
 .hj-j{font-size:10.5px;color:var(--mute)}
+/* Kotak kosakata (tampilan awal tab Belajar di HSK 2.0, HSK 3.0, Teknis): gaya kotak radikal 汉字, isi hanzi + pinyin.
+   Jumlah kotak per baris mengikuti tata letak situs: HP (< 640 px) 4 kotak; tablet dan laptop (>= 640 px) 6 kotak.
+   Ukuran hanzi = --f (dari vgFs, menurut jumlah huruf) x --vk (pengali per lebar layar).
+   Titik di pojok kanan atas = status kartu (hijau sudah tahu, jingga masih belajar). Garis tebal = kartu terakhir yang dibuka. */
+.vg{text-align:left}
+.vg-leg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:12px;line-height:1.5;color:var(--mute);margin:10px 0 0}
+.vg-leg span{display:inline-flex;align-items:center;gap:6px}
+.vg-leg span:first-child{flex-basis:100%}
+/* baris keterangan + sakelar Pinyin (mati = kotak hanya hanzi, untuk menguji diri). Pilihan disimpan di localStorage "ui_vg_py". */
+.vg-top{display:flex;align-items:flex-end;gap:10px;margin:10px 0 0}
+.vg-top .vg-leg{flex:1;min-width:0;margin:0}
+.vg-sw{flex:none;display:inline-flex;align-items:center;gap:8px;margin:0;padding:6px 12px 6px 7px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none}
+.vg-sw i{position:relative;flex:0 0 30px;height:18px;border-radius:9px;background:var(--line);transition:background .15s}
+.vg-sw i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--ink);transition:transform .15s}
+.vg-sw[aria-checked="true"]{border-color:var(--acc);color:var(--ink)}
+.vg-sw[aria-checked="true"] i{background:var(--acc)}
+.vg-sw[aria-checked="true"] i::after{transform:translateX(12px);background:var(--bg)}
+.vg-sw:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.vg.np .vg-p{display:none}
+.vg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.vg .hj-gh{gap:10px}
+.vg .hj-gh small{flex:none}
+.vg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.vg-t{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:86px;margin:0;padding:10px 3px 9px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:inherit;letter-spacing:0;text-transform:none}
+@media(hover:hover){.vg-t:hover{border-color:var(--acc)}}   /* di HP, :hover menempel setelah diketuk */
+.vg-t:active{background:var(--acct)}
+.vg-t.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.vg-t:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.vg-h{max-width:100%;font-size:calc(var(--f,22)*var(--vk,1)*1px);font-family:'Noto Serif SC',serif;font-weight:500;line-height:1.15;text-align:center;overflow-wrap:anywhere;text-wrap:balance}
+/* pinyin dipotong di batas suku kata (<wbr> dari vgDraw), bukan di tengah suku kata */
+.vg-p{max-width:100%;font-size:11.5px;line-height:1.3;color:var(--acc);text-align:center;overflow-wrap:break-word;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.vg-t.k1::after,.vg-t.k0::after,.vg-d{content:"";display:block;width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.vg-t.k1::after,.vg-t.k0::after{position:absolute;top:6px;right:6px}
+.vg-t.k0::after,.vg-d.k0{background:var(--e4d)}
+.vg-d{display:inline-block;width:7px;height:7px}
+.vg-more{height:1px}
+.vg-bk{display:block;margin:4px 0 -6px}
+@media(min-width:640px){.vg-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.vg{--vk:1.05}.vg-t{min-height:92px;border-radius:16px}.vg-p{font-size:12px}}   /* tablet: kotak ~90 px */
+@media(min-width:1024px){.vg{--vk:1.3}.vg-t{min-height:108px}.vg-p{font-size:13px}}   /* laptop (bilah samping): kotak ~115 px */
 .hj-det{background:var(--card);border:1.5px solid var(--line);border-radius:28px;padding:26px 18px 20px;margin:12px 0;text-align:center}
 .hj-big{font:500 104px/1.1 'Noto Serif SC',serif;color:var(--ink)}
 .hj-py{font-size:24px;color:var(--acc)}
@@ -1190,9 +1229,9 @@ const ikL=(n,c)=>'<svg class="lu'+(c?' '+c:'')+'" viewBox="0 0 24 24" fill="none
    g.k[k]=1;sv();ev("gembok",k.slice(1));
   }
  };
- /* kartu pertama: ketuk kartu atau tombol Masih belajar / Sudah tahu, sekali per perangkat */
+ /* kartu pertama: ketuk kotak kata, kartu, atau tombol Masih belajar / Sudah tahu, sekali per perangkat */
  document.addEventListener("click",function(e){
-  var t=e.target&&e.target.closest?e.target.closest("#cd,#b0,#b1"):null;
+  var t=e.target&&e.target.closest?e.target.closest("#cd,#b0,#b1,.vg-t"):null;
   if(t&&masuk()&&sekali("kartu"))ev("kartu");
  },true);
  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")kirim()});
@@ -2066,9 +2105,9 @@ if(GL&&GL.s=="H5")GL.s=gres("H5",GL.l);
 const gdone=x=>{let n=0;x.p.forEach((_,i)=>{if(GP[gkey(x.l,i)])n++});if(x.c&&GP[gkey(x.l,"c")])n++;return n};
 function noteLast(m,t){LM[m]=t;LM._=m;try{localStorage.setItem("hsk_lm",JSON.stringify(LM))}catch(e){}}
 function goMode(m,rs){
- if(S.mode!="hm")S.mem[S.mode]={ch:S.ch,i:S.i,tab:S.tab};
+ if(S.mode!="hm")S.mem[S.mode]={ch:S.ch,i:S.i,tab:S.tab,cv:S.cv===cvKey()};
  if(m=="vc")m=S.vm;S.mode=m;
- if(m!="hm"){const x=S.mem[m]||{ch:0,i:0,tab:"study"};S.ch=x.ch||0;S.i=x.i||0;S.tab=(m=="hsk"||m=="tek"||m=="h3")?(x.tab||"study"):S.tab;if(m=="hsk"||m=="tek"||m=="h3")S.vm=m;const kk=K();if(m!="lt"&&m!="h3"&&S.ch>((CH[kk]||[]).length))S.ch=0;
+ if(m!="hm"){const x=S.mem[m]||{ch:0,i:0,tab:"study"};S.ch=x.ch||0;S.i=x.i||0;S.tab=(m=="hsk"||m=="tek"||m=="h3")?(x.tab||"study"):S.tab;if(m=="hsk"||m=="tek"||m=="h3")S.vm=m;const kk=K();if(m!="lt"&&m!="h3"&&S.ch>((CH[kk]||[]).length))S.ch=0;S.cv=x.cv?cvKey():null;
   if(m=="gr"&&GL&&GL.s==S.gs&&S.ch&&GR.d[S.gs]&&GR.d[S.gs][S.ch-1]&&GR.d[S.gs][S.ch-1].l==GL.l)S.gt=GL.i}
   if(m=="gr"&&rs&&GL&&GR.d[GL.s]){S.gs=GL.s;const ix=GR.d[GL.s].findIndex(y=>y.l==GL.l);if(ix>=0){S.ch=ix+1;S.gt=GL.i}}
  S.flip=false;scrollTo(0,0);render()}
@@ -3023,11 +3062,53 @@ function hzOrder(v){
   v.querySelectorAll(".hj-u .wctl button").forEach(b=>b.onclick=()=>{const w=W[+b.dataset.i];if(w)w.animateCharacter()});
  });
 }
+/* === Kotak kosakata: tampilan awal tab Belajar (HSK 2.0, HSK 3.0, Teknis) ===
+   Tab Belajar dibuka dengan kotak 4 per baris di HP / 6 per baris di tablet dan laptop (hanzi + pinyin), dikelompokkan per set / pelajaran / bagian. Ketuk kotak -> kartu.
+   S.cv = cvKey() saat kartu dibuka. Kartu tampil hanya selama S.cv masih sama dengan cvKey(), jadi ganti mode, level, bidang, atau set
+   otomatis kembali ke kotak. Pengulangan terjadwal (S.review) selalu kartu. Kartu dari pencarian / chip 语法 (goVocab) langsung kartu.
+   S.vo = cvKey() saat kartu terakhir dibuka: kotak S.i diberi garis tebal. S.vf = baru kembali dari kartu: gulir ke kotak itu.
+   Daftar panjang (Semua level = 5.000+ kata) digambar bertahap VG_STEP kata per tahap saat digulir, supaya HP tidak tersendat. */
+const cvKey=()=>S.mode+"|"+(S.mode=="tek"?S.tk:S.mode=="h3"?S.hl:S.lv)+"|"+S.ch;
+const cvOn=()=>!!S.review||S.cv===cvKey();
+const vgFs=n=>n<=1?30:n<=2?26:n<=3?21:n<=4?17:13;   /* ukuran dasar untuk kotak HP (~80 px); layar lebih lebar dikali --vk di CSS */
+const vgSt=x=>x==1?1:(x!=null&&x!==""&&x==0)?0:-1;
+const VG_STEP=360;let VGO=null;
+/* sakelar Pinyin di atas kotak: true = pinyin tampil (bawaan), false = kotak hanya hanzi. Berlaku untuk HSK 2.0, HSK 3.0, dan Teknis. */
+const vgPyOn=()=>{try{return localStorage.getItem("ui_vg_py")!=="0"}catch(e){return true}};
+/* o: n jumlah kata; hz(i), py(i); st(i) 1 sudah tahu / 0 masih belajar / -1 belum dinilai; gk(i) kunci kelompok; gn(i) nama kelompok;
+   unit "kata" / "istilah"; pre / post: HTML di atas / di bawah kotak. Indeks i = posisi di daftar kartu yang sama (S.i). */
+function vgDraw(v,o){
+ if(VGO){try{VGO.disconnect()}catch(e){}VGO=null}
+ const key=cvKey(),on=S.vo===key&&o.n?Math.min(S.i,o.n-1):-1,G=[],M=new Map();
+ for(let i=0;i<o.n;i++){const k=o.gk(i);let g=M.get(k);if(!g){g={nm:o.gn(i),ix:[]};M.set(k,g);G.push(g)}g.ix.push(i)}
+ const gOn=on<0?-1:G.findIndex(g=>g.ix.includes(on));
+ const pyOn=vgPyOn();
+ v.innerHTML=`${o.pre||""}<div class="vg${pyOn?"":" np"}"><div class="vg-top"><p class="vg-leg"><span>Ketuk kotak untuk membuka kartunya.</span><span><i class="vg-d k1"></i>Sudah tahu</span><span><i class="vg-d k0"></i>Masih belajar</span></p><button type="button" id="vgpy" class="vg-sw" role="switch" aria-checked="${pyOn}" title="Tampilkan atau sembunyikan pinyin di kotak"><i aria-hidden="true"></i>Pinyin</button></div><div id="vgl"></div></div>${o.post||""}`;
+ const el=$("vgl");let gi=0;
+ /* tanpa aria-label: pembaca layar membaca isi kotak, jadi pinyin ikut tersembunyi saat sakelar Pinyin mati (display:none) */
+ const tile=i=>{const h=String(o.hz(i)||""),py=String(o.py(i)||""),st=o.st(i);return `<button type="button" class="vg-t${st===1?" k1":st===0?" k0":""}${i===on?" on":""}" data-i="${i}"><span class="vg-h" lang="zh" style="--f:${vgFs([...h].length)}">${hskEsc(h)}</span><span class="vg-p">${pyHTML(py).replace(/<\/span>(?=<span)/g,"</span><wbr>")}</span>${st===1?'<span class="vg-sr">, sudah tahu</span>':st===0?'<span class="vg-sr">, masih belajar</span>':""}</button>`};
+ $("vgpy").onclick=e=>{const b=e.currentTarget,nyala=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",String(nyala));b.closest(".vg").classList.toggle("np",!nyala);try{localStorage.setItem("ui_vg_py",nyala?"1":"0")}catch(_){}};
+ const more=upto=>{
+  let h="",c=0;
+  while(gi<G.length&&(c<VG_STEP||gi<=upto)){const g=G[gi++];h+=`<section class="vg-g"><h2 class="hj-gh">${hskEsc(g.nm)}<small>${g.ix.length} ${o.unit}</small></h2><div class="vg-grid">${g.ix.map(tile).join("")}</div></section>`;c+=g.ix.length}
+  const s=el.querySelector(".vg-more");if(s)s.remove();
+  el.insertAdjacentHTML("beforeend",h+(gi<G.length?'<div class="vg-more" aria-hidden="true"></div>':""));
+  const z=el.querySelector(".vg-more");if(!z)return;
+  if(!("IntersectionObserver" in window)){more(G.length);return}
+  VGO=new IntersectionObserver(es=>{if(!el.isConnected){VGO.disconnect();VGO=null;return}if(es.some(e=>e.isIntersecting)){VGO.disconnect();VGO=null;more(-1)}},{rootMargin:"800px 0px"});
+  VGO.observe(z)};
+ more(gOn);
+ el.onclick=e=>{const b=e.target.closest(".vg-t");if(!b)return;S.i=+b.dataset.i;S.flip=false;S.cv=S.vo=key;render();scrollTo(0,0)};
+ if(S.vf){S.vf=0;requestAnimationFrame(()=>{const t=el.isConnected&&el.querySelector(".vg-t.on");if(!t)return;t.scrollIntoView({block:"center"});try{t.focus({preventScroll:true})}catch(e){}})}
+}
+/* tombol "‹ Semua kata" di atas kartu (bukan di pengulangan terjadwal) */
+const vgBack=()=>S.review?"":'<button type="button" id="vgbk" class="hj-bk vg-bk">‹ Semua kata</button>';
+const vgBackOn=()=>{const b=$("vgbk");if(b)b.onclick=()=>{S.cv=null;S.gb=null;S.flip=false;S.vf=1;render()}};
 function render(){
  if(S.gb&&(S.tab!="study"||(S.mode!="hsk"&&S.mode!="tek")))S.gb=null;
  if(S.mode==="exam"){clearInterval(LTI);stopAud();$("sheet").style.display="none";renderExam($("view"));return}
  if(S.mode==="pg"){clearInterval(LTI);stopAud();$("sheet").style.display="none";if(typeof renderProgres==="function")renderProgres($("view"));return}
- const H3M=S.mode=="h3";H3M?headH3():head();const L=H3M?[]:S.review?srsReviewList():list(),v=$("view");if(S.mode!="hm"){S.lastm=S.mode;S.mem[S.mode]={ch:S.ch,i:S.i,tab:S.tab}}try{localStorage.setItem("hsk_s",JSON.stringify({mode:S.lastm,tk:S.tk,rl:S.rl,lk:S.lk,zk:S.zk,gs:S.gs,hl:S.hl,lv:S.lv,ch:S.ch,tab:S.tab,i:S.i}));localStorage.setItem("hsk_mem",JSON.stringify(S.mem))}catch(e){}
+ const H3M=S.mode=="h3";H3M?headH3():head();const L=H3M?[]:S.review?srsReviewList():list(),v=$("view");if(S.mode!="hm"){S.lastm=S.mode;S.mem[S.mode]={ch:S.ch,i:S.i,tab:S.tab,cv:S.cv===cvKey()}}try{localStorage.setItem("hsk_s",JSON.stringify({mode:S.lastm,tk:S.tk,rl:S.rl,lk:S.lk,zk:S.zk,gs:S.gs,hl:S.hl,lv:S.lv,ch:S.ch,tab:S.tab,i:S.i}));localStorage.setItem("hsk_mem",JSON.stringify(S.mem))}catch(e){}
  stopAud();clearInterval(LTI);$("sheet").style.display="none";
  if(S.mode=="hm"){renderHome(v);return}
  if(H3M){renderH3(v);return}
@@ -3036,21 +3117,26 @@ function render(){
  if(S.mode=="lt"){noteLast("lt","练习 · "+({su:"Susun kalimat",is:"Isian kata",ur:"Urutan kalimat",tu:"Buat kalimat",hk:"HSKK",po:"Pola kalimat",ar:"Arti kata",de:"Dengar & pilih",pi:"Pinyin & nada",pa:"Pasangkan",h5:"Workbook"})[S.lk]);renderLt(v);return}
  if(S.mode=="rd"){const st=RD.filter(s=>s.l==+S.rl.slice(1))[S.ch-1];noteLast("rd","阅读 · "+rdLn(+S.rl.slice(1))+(st?" · "+st.t:""));renderRd(v);return}
  if(S.mode=="gr"){renderGr(v);return}
- {const kk=S.mode=="tek"?TEKN[S.tk]:(S.lv?lvT(S.lv):"Semua level"),sc=K()&&CH[K()]&&S.ch?CH[K()][S.ch-1]:"semua bagian";noteLast(S.mode,(S.mode=="tek"?"Kosakata Teknis":"Kosakata HSK 2.0")+" · "+kk+" · "+sc+(S.tab=="study"?" · kartu "+(Math.min(S.i,Math.max(L.length-1,0))+1)+"/"+L.length:S.tab=="write"?" · tulis":" · ringkasan"))}
+ {const kk=S.mode=="tek"?TEKN[S.tk]:(S.lv?lvT(S.lv):"Semua level"),sc=K()&&CH[K()]&&S.ch?CH[K()][S.ch-1]:"semua bagian";noteLast(S.mode,(S.mode=="tek"?"Kosakata Teknis":"Kosakata HSK 2.0")+" · "+kk+" · "+sc+(S.tab=="study"?(cvOn()?" · kartu "+(Math.min(S.i,Math.max(L.length-1,0))+1)+"/"+L.length:" · daftar kata"):S.tab=="write"?" · tulis":" · ringkasan"))}
  if(S.tab=="write"){renderWrite(L.filter(c=>c[3]<5||(()=>{const z=c[0].match(/[\u4e00-\u9fff]/g)||[];return z.length>0&&z.length<=6&&z.every(x=>STR[x])})()),v);return}
  if(S.tab=="sum"){
   v.innerHTML=`<table class="vl">${L.map(c=>`<tr><td class="hzs">${c[0]}</td><td>${c[1]}</td><td style="text-align:left">${c[2]}${posT(c)?`<br><small style="color:var(--acc)">${posT(c)}</small>`:""}</td><td class="st-${S.m["k"+D.indexOf(c)]}">${S.m["k"+D.indexOf(c)]==1?ikL("cek"):S.m["k"+D.indexOf(c)]==0?"…":"–"}</td></tr>`).join("")}</table><div class="row"><button id="rs">Reset progres</button></div>`;
   $("rs").onclick=()=>{if(confirm("Hapus semua progres?")){S.m={};save();render()}};return}
  if(!L.length){v.innerHTML="<p>Tidak ada kartu.</p>";return}
+ if(!cvOn()){   /* kotak kosakata; nama kelompok = nama set / pelajaran / bagian, ditambah level bila "Semua level" */
+  const IX=new Map(),all=S.mode=="hsk"&&!S.lv;D.forEach((x,i)=>IX.set(x,i));
+  vgDraw(v,{n:L.length,hz:i=>L[i][0],py:i=>L[i][1],st:i=>vgSt(S.m["k"+IX.get(L[i])]),gk:i=>L[i][3]+"-"+L[i][4],
+   gn:i=>{const x=L[i],t=(CH[x[3]]||[])[x[4]-1]||"Bagian "+x[4];return all?lvT(x[3])+" · "+t:t},unit:S.mode=="tek"?"istilah":"kata"});
+  return}
  if(S.i>=L.length)S.i=0;const c=L[S.i];
  /* Tombol kembali hanya selama kartu yang dibuka dari chip 语法 masih tampil; pindah kartu atau menu menghapusnya. */
  if(S.gb&&(S.gb.c!==c||S.review))S.gb=null;
- v.innerHTML=`${S.gb?`<div class="rt"><button type="button" class="gkb" id="gkb">← Kembali ke 语法</button><span class="pos">${S.gb.ket}</span></div>`:""}${S.review?`<div class="srs-panel"><h3>Pengulangan terjadwal</h3><p>Kartu yang jatuh tempo diprioritaskan. Nilai berdasarkan seberapa mudah Anda mengingatnya.</p><span class="srs-badge">Jadwal adaptif</span></div>`:""}<div class="card" id="cd"><span class="tag">${c[3]==7?"HSK 5":c[3]==8?"HSK 6":c[3]>=5?"Teknis":"HSK "+c[3]} ·${CH[c[3]][c[4]-1]}</span><div class="hz" style="font-size:${hzs(c[0].length)}px">${c[0]}</div>${posC(c)}${abr(c)}
+ v.innerHTML=`${vgBack()}${S.gb?`<div class="rt"><button type="button" class="gkb" id="gkb">← Kembali ke 语法</button><span class="pos">${S.gb.ket}</span></div>`:""}${S.review?`<div class="srs-panel"><h3>Pengulangan terjadwal</h3><p>Kartu yang jatuh tempo diprioritaskan. Nilai berdasarkan seberapa mudah Anda mengingatnya.</p><span class="srs-badge">Jadwal adaptif</span></div>`:""}<div class="card" id="cd"><span class="tag">${c[3]==7?"HSK 5":c[3]==8?"HSK 6":c[3]>=5?"Teknis":"HSK "+c[3]} ·${CH[c[3]][c[4]-1]}</span><div class="hz" style="font-size:${hzs(c[0].length)}px">${c[0]}</div>${posC(c)}${abr(c)}
  ${S.flip?`<div class="py">${pyHTML(c[1])}</div><div class="ar">${c[2]}</div>${c[5]?`<div class="ex">${c[5]}${AU[c[5]]?` <button class="pl sm" data-aud="${enc(c[5])}">${IKA0}</button>`:tkSen(c)}</div>`:""}`:`<div class="hint">Ketuk untuk membuka</div>`}</div>
  <div class="pos">${S.i+1} / ${L.length}</div>
  <div class="row acts"><button class="no" id="b0">Masih belajar</button><button class="yes" id="b1">Sudah tahu</button></div>
  <div class="row"><button id="pv">← Sebelumnya</button><button id="nx">Berikutnya →</button></div>`;
- $("cd").onclick=()=>{S.flip=!S.flip;render()};
+ $("cd").onclick=()=>{S.flip=!S.flip;render()};vgBackOn();
  if($("gkb"))$("gkb").onclick=()=>{S.gb=null;goMode("gr",true)};
  const go=d=>{S.gb=null;S.i=(S.i+d+L.length)%L.length;S.flip=false;render()};
  $("b0").onclick=()=>{S.m["k"+D.indexOf(c)]=0;save();srsGrade(c,false);if(S.review){S.i=Math.min(S.i,Math.max(0,srsReviewList().length-1));S.flip=false;render()}else go(1)};$("b1").onclick=()=>{S.m["k"+D.indexOf(c)]=1;save();srsGrade(c,true);if(S.review){S.i=Math.min(S.i,Math.max(0,srsReviewList().length-1));S.flip=false;render()}else go(1)};
@@ -3226,19 +3312,23 @@ function renderH3(v){
   if(penuh()&&(H3.fp||H3.fe)){v.innerHTML=note||`<p class="h3n" role="status">Memuat isi lengkap HSK 3.0…</p>`;hook();return}
   v.innerHTML=kunciHTML(sc+" khusus pelanggan",`Akun gratis bisa membuka <b>Set 1</b> (50 kata pertama) di setiap level HSK 3.0. Dengan berlangganan, seluruh <b>${H3.tot.toLocaleString("id-ID")}</b> kata HSK 3.0 Level 1–5 terbuka, lengkap dengan arti, contoh kalimat, dan audio.`,"HSK 3.0")+`<div class="row"><button id="h3s1">Buka Set 1</button></div>`;
   $("h3s1").onclick=()=>{S.ch=1;S.i=0;S.flip=false;render()};return}
- noteLast("h3","Kosakata HSK 3.0 · Level "+S.hl+" · "+sc+(S.tab=="study"?" · kartu "+(Math.min(S.i,Math.max(A.length-1,0))+1)+"/"+A.length:S.tab=="write"?" · tulis":" · ringkasan"));
+ noteLast("h3","Kosakata HSK 3.0 · Level "+S.hl+" · "+sc+(S.tab=="study"?(cvOn()?" · kartu "+(Math.min(S.i,Math.max(A.length-1,0))+1)+"/"+A.length:" · daftar kata"):S.tab=="write"?" · tulis":" · ringkasan"));
  if(S.tab=="write"){renderWrite(A.map(i=>D3[i]).filter(c=>{const z=c[0].match(/[一-鿿]/g)||[];return z.length>0&&z.length<=6&&z.every(x=>STR[x])}),v);if(note||h3Ajak()){v.insertAdjacentHTML("afterbegin",note);v.insertAdjacentHTML("beforeend",h3Ajak());hook()}return}
  if(S.tab=="sum"){
   v.innerHTML=note+`<table class="vl">${A.map(i=>{const c=D3[i],m=M3["w"+i];return `<tr><td class="hzs">${hskEsc(c[0])}</td><td>${hskEsc(c[1])}</td><td style="text-align:left">${hskEsc(c[2])}${posT(c)?`<br><small style="color:var(--acc)">${posT(c)}</small>`:""}</td><td class="st-${m}">${m==1?ikL("cek"):m==0?"…":"–"}</td></tr>`}).join("")}</table>${h3Ajak()}<div class="row"><button id="rs">Reset progres HSK 3.0</button></div>`;
   $("rs").onclick=()=>{if(confirm("Hapus semua progres HSK 3.0? Progres HSK 2.0 tidak terpengaruh.")){M3={};save3();render()}};hook();return}
  if(!A.length){v.innerHTML=note+"<p>Tidak ada kartu.</p>";hook();return}
+ if(!cvOn()){   /* kotak kosakata per set (set terkunci tidak ada di A; ajakan berlangganan di bawah kotak) */
+  vgDraw(v,{n:A.length,hz:i=>D3[A[i]][0],py:i=>D3[A[i]][1],st:i=>vgSt(M3["w"+A[i]]),gk:i=>D3[A[i]][4],
+   gn:i=>((CH3[S.hl]||[])[D3[A[i]][4]-1]||"Set "+D3[A[i]][4]).replace(" · terkunci",""),unit:"kata",pre:note,post:h3Ajak()});
+  hook();return}
  if(S.i>=A.length)S.i=0;const ix=A[S.i],c=D3[ix];
- v.innerHTML=note+`<div class="card" id="cd"><span class="tag">HSK 3.0 · Level ${c[3]} · Set ${c[4]}</span><div class="hz" style="font-size:${hzs(c[0].length)}px">${hskEsc(c[0])}</div>${posC(c)}${h3Abr(c,ix)}
+ v.innerHTML=note+`${vgBack()}<div class="card" id="cd"><span class="tag">HSK 3.0 · Level ${c[3]} · Set ${c[4]}</span><div class="hz" style="font-size:${hzs(c[0].length)}px">${hskEsc(c[0])}</div>${posC(c)}${h3Abr(c,ix)}
  ${S.flip?`<div class="py">${pyHTML(c[1])}</div><div class="ar">${hskEsc(c[2])}</div>${c[5]?`<div class="ex">${hskEsc(c[5])}${h3Sen(c,ix)}</div>`:""}`:`<div class="hint">Ketuk untuk membuka</div>`}</div>
  <div class="pos">${S.i+1} / ${A.length}</div>
  <div class="row acts"><button class="no" id="b0">Masih belajar</button><button class="yes" id="b1">Sudah tahu</button></div>
  <div class="row"><button id="pv">← Sebelumnya</button><button id="nx">Berikutnya →</button></div>${h3Ajak()}`;
- $("cd").onclick=()=>{S.flip=!S.flip;render()};
+ $("cd").onclick=()=>{S.flip=!S.flip;render()};vgBackOn();
  const go=d=>{S.i=(S.i+d+A.length)%A.length;S.flip=false;render()};
  $("b0").onclick=()=>{M3["w"+ix]=0;save3();go(1)};$("b1").onclick=()=>{M3["w"+ix]=1;save3();go(1)};
  $("pv").onclick=()=>go(-1);$("nx").onclick=()=>go(1);hook();
@@ -3246,10 +3336,10 @@ function renderH3(v){
 }
 ["n-hm","n-vc","n-gr","n-rd","n-lt","n-hz"].forEach((id,i)=>$(id).onclick=()=>{S.review=false;if(id==="n-hz"&&S.mode==="hz")S.zd=0;goMode(["hm","vc","gr","rd","lt","hz"][i])});
 $("n-bj").onclick=()=>{S.review=false;goMode("bj")};
-$("t-study").onclick=()=>{S.review=false;S.tab="study";render();scrollTo(0,0)};$("t-write").onclick=()=>{S.review=false;S.tab="write";S.i=0;render();scrollTo(0,0)};$("t-sum").onclick=()=>{S.review=false;S.tab="sum";render();scrollTo(0,0)};
+$("t-study").onclick=()=>{S.review=false;S.tab="study";S.cv=null;render();scrollTo(0,0)};$("t-write").onclick=()=>{S.review=false;S.tab="write";S.i=0;render();scrollTo(0,0)};$("t-sum").onclick=()=>{S.review=false;S.tab="sum";render();scrollTo(0,0)};
 const nz=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 let SX=null,SFLT="all";
-function goVocab(c,buka){if(!buka)S.gb=null;const t=TEKL.includes(c[3]);S.mode=t?"tek":"hsk";S.vm=S.mode;if(t)S.tk=c[3];else S.lv=c[3];S.ch=c[4];S.tab="study";S.flip=!!buka;const L=list();S.i=Math.max(0,L.indexOf(c));render();scrollTo(0,0)}
+function goVocab(c,buka){if(!buka)S.gb=null;const t=TEKL.includes(c[3]);S.mode=t?"tek":"hsk";S.vm=S.mode;if(t)S.tk=c[3];else S.lv=c[3];S.ch=c[4];S.tab="study";S.flip=!!buka;const L=list();S.i=Math.max(0,L.indexOf(c));S.cv=S.vo=cvKey();render();scrollTo(0,0)}
 function goRd(s){S.mode="rd";S.rl="r"+s.l;S.ch=RD.filter(x=>x.l==s.l).indexOf(s)+1;render();scrollTo(0,0)}
 function goLt(k,qi){S.mode="lt";S.lk=k;if(k=="hk"){LS.hk=LS.hk||{};LS.hk.t=qi===undefined?"ul":"qa";if(qi!==undefined){LS.hk.qi=qi;LS.hk.ans=false}}render();scrollTo(0,0)}
 function buildSx(){
