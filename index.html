@@ -761,7 +761,9 @@ body.hm .wrap{max-width:1040px}
 .hj-p{font-size:12px;color:var(--acc)}
 .hj-a{max-width:100%;overflow-wrap:anywhere;text-align:center;font-size:11px;line-height:1.35;color:var(--mute)}
 .hj-j{font-size:10.5px;color:var(--mute)}
-/* Kotak kosakata (tampilan awal tab Belajar di HSK 2.0, HSK 3.0, Teknis): gaya kotak radikal 汉字, tetapi 5 kotak per baris, isi hanzi + pinyin.
+/* Kotak kosakata (tampilan awal tab Belajar di HSK 2.0, HSK 3.0, Teknis): gaya kotak radikal 汉字, isi hanzi + pinyin.
+   Jumlah kotak per baris mengikuti tata letak situs: HP (< 640 px) 4 kotak; tablet dan laptop (>= 640 px) 6 kotak.
+   Ukuran hanzi = --f (dari vgFs, menurut jumlah huruf) x --vk (pengali per lebar layar).
    Titik di pojok kanan atas = status kartu (hijau sudah tahu, jingga masih belajar). Garis tebal = kartu terakhir yang dibuka. */
 .vg{text-align:left}
 .vg-leg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:12px;line-height:1.5;color:var(--mute);margin:10px 0 0}
@@ -769,23 +771,23 @@ body.hm .wrap{max-width:1040px}
 .vg-leg span:first-child{flex-basis:100%}
 .vg .hj-gh{gap:10px}
 .vg .hj-gh small{flex:none}
-.vg-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.vg-t{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:76px;margin:0;padding:10px 3px 9px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:inherit;letter-spacing:0;text-transform:none}
+.vg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.vg-t{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:86px;margin:0;padding:10px 3px 9px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:inherit;letter-spacing:0;text-transform:none}
 @media(hover:hover){.vg-t:hover{border-color:var(--acc)}}   /* di HP, :hover menempel setelah diketuk */
 .vg-t:active{background:var(--acct)}
 .vg-t.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .vg-t:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .vg-h{max-width:100%;font-size:calc(var(--f,22)*var(--vk,1)*1px);font-family:'Noto Serif SC',serif;font-weight:500;line-height:1.15;text-align:center;overflow-wrap:anywhere;text-wrap:balance}
 /* pinyin dipotong di batas suku kata (<wbr> dari vgDraw), bukan di tengah suku kata */
-.vg-p{max-width:100%;font-size:10.5px;line-height:1.3;color:var(--acc);text-align:center;overflow-wrap:break-word;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.vg-p{max-width:100%;font-size:11.5px;line-height:1.3;color:var(--acc);text-align:center;overflow-wrap:break-word;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .vg-t.k1::after,.vg-t.k0::after,.vg-d{content:"";display:block;width:6px;height:6px;border-radius:50%;background:var(--ok)}
 .vg-t.k1::after,.vg-t.k0::after{position:absolute;top:6px;right:6px}
 .vg-t.k0::after,.vg-d.k0{background:var(--e4d)}
 .vg-d{display:inline-block;width:7px;height:7px}
 .vg-more{height:1px}
 .vg-bk{display:block;margin:4px 0 -6px}
-@media(min-width:480px){.vg-grid{gap:8px}.vg-t{min-height:88px;border-radius:16px}.vg-p{font-size:11.5px}}
-@media(min-width:700px){.vg{--vk:1.35}.vg-t{min-height:104px}.vg-p{font-size:13px}}   /* layar lebar: kotak ~140 px, hanzi ikut membesar */
+@media(min-width:640px){.vg-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.vg{--vk:1.05}.vg-t{min-height:92px;border-radius:16px}.vg-p{font-size:12px}}   /* tablet: kotak ~90 px */
+@media(min-width:1024px){.vg{--vk:1.3}.vg-t{min-height:108px}.vg-p{font-size:13px}}   /* laptop (bilah samping): kotak ~115 px */
 .hj-det{background:var(--card);border:1.5px solid var(--line);border-radius:28px;padding:26px 18px 20px;margin:12px 0;text-align:center}
 .hj-big{font:500 104px/1.1 'Noto Serif SC',serif;color:var(--ink)}
 .hj-py{font-size:24px;color:var(--acc)}
@@ -3049,14 +3051,14 @@ function hzOrder(v){
  });
 }
 /* === Kotak kosakata: tampilan awal tab Belajar (HSK 2.0, HSK 3.0, Teknis) ===
-   Tab Belajar dibuka dengan kotak 5 per baris (hanzi + pinyin), dikelompokkan per set / pelajaran / bagian. Ketuk kotak -> kartu.
+   Tab Belajar dibuka dengan kotak 4 per baris di HP / 6 per baris di tablet dan laptop (hanzi + pinyin), dikelompokkan per set / pelajaran / bagian. Ketuk kotak -> kartu.
    S.cv = cvKey() saat kartu dibuka. Kartu tampil hanya selama S.cv masih sama dengan cvKey(), jadi ganti mode, level, bidang, atau set
    otomatis kembali ke kotak. Pengulangan terjadwal (S.review) selalu kartu. Kartu dari pencarian / chip 语法 (goVocab) langsung kartu.
    S.vo = cvKey() saat kartu terakhir dibuka: kotak S.i diberi garis tebal. S.vf = baru kembali dari kartu: gulir ke kotak itu.
    Daftar panjang (Semua level = 5.000+ kata) digambar bertahap VG_STEP kata per tahap saat digulir, supaya HP tidak tersendat. */
 const cvKey=()=>S.mode+"|"+(S.mode=="tek"?S.tk:S.mode=="h3"?S.hl:S.lv)+"|"+S.ch;
 const cvOn=()=>!!S.review||S.cv===cvKey();
-const vgFs=n=>n<=1?26:n<=2?22:n<=3?17:n<=4?14:11;
+const vgFs=n=>n<=1?30:n<=2?26:n<=3?21:n<=4?17:13;   /* ukuran dasar untuk kotak HP (~80 px); layar lebih lebar dikali --vk di CSS */
 const vgSt=x=>x==1?1:(x!=null&&x!==""&&x==0)?0:-1;
 const VG_STEP=360;let VGO=null;
 /* o: n jumlah kata; hz(i), py(i); st(i) 1 sudah tahu / 0 masih belajar / -1 belum dinilai; gk(i) kunci kelompok; gn(i) nama kelompok;
