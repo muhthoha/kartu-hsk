@@ -379,7 +379,7 @@ html.boot-fail #boot .bt-el span{animation:none;opacity:.55}
 @keyframes bt-slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 @media (prefers-reduced-motion:reduce){#boot{transition:none}#boot .bt-el span{animation:none;opacity:1}#boot .bt-bar i{animation:none;width:100%;opacity:.55}}
 </style>
-<link rel="stylesheet" href="aset/tur.css?v=1"><script src="aset/tur.js?v=5" defer></script><link rel="stylesheet" href="aset/bahan-ajar.css?v=8"><script src="aset/bahan-ajar.js?v=8" defer></script></head><body><div id="boot" role="status" aria-live="polite" aria-busy="true">
+<link rel="stylesheet" href="aset/tur.css?v=1"><script src="aset/tur.js?v=6" defer></script><link rel="stylesheet" href="aset/bahan-ajar.css?v=8"><script src="aset/bahan-ajar.js?v=8" defer></script></head><body><div id="boot" role="status" aria-live="polite" aria-busy="true">
  <div class="bt-in">
   <div class="bt-logo" aria-hidden="true"><span class="zl">Zenta<i lang="zh">汉</i></span></div>
   <div class="bt-sub">Belajar Mandarin Harian</div>
@@ -769,6 +769,18 @@ body.hm .wrap{max-width:1040px}
 .vg-leg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:12px;line-height:1.5;color:var(--mute);margin:10px 0 0}
 .vg-leg span{display:inline-flex;align-items:center;gap:6px}
 .vg-leg span:first-child{flex-basis:100%}
+/* baris keterangan + sakelar Pinyin (mati = kotak hanya hanzi, untuk menguji diri). Pilihan disimpan di localStorage "ui_vg_py". */
+.vg-top{display:flex;align-items:flex-end;gap:10px;margin:10px 0 0}
+.vg-top .vg-leg{flex:1;min-width:0;margin:0}
+.vg-sw{flex:none;display:inline-flex;align-items:center;gap:8px;margin:0;padding:6px 12px 6px 7px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none}
+.vg-sw i{position:relative;flex:0 0 30px;height:18px;border-radius:9px;background:var(--line);transition:background .15s}
+.vg-sw i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--ink);transition:transform .15s}
+.vg-sw[aria-checked="true"]{border-color:var(--acc);color:var(--ink)}
+.vg-sw[aria-checked="true"] i{background:var(--acc)}
+.vg-sw[aria-checked="true"] i::after{transform:translateX(12px);background:var(--bg)}
+.vg-sw:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.vg.np .vg-p{display:none}
+.vg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .vg .hj-gh{gap:10px}
 .vg .hj-gh small{flex:none}
 .vg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -3061,6 +3073,8 @@ const cvOn=()=>!!S.review||S.cv===cvKey();
 const vgFs=n=>n<=1?30:n<=2?26:n<=3?21:n<=4?17:13;   /* ukuran dasar untuk kotak HP (~80 px); layar lebih lebar dikali --vk di CSS */
 const vgSt=x=>x==1?1:(x!=null&&x!==""&&x==0)?0:-1;
 const VG_STEP=360;let VGO=null;
+/* sakelar Pinyin di atas kotak: true = pinyin tampil (bawaan), false = kotak hanya hanzi. Berlaku untuk HSK 2.0, HSK 3.0, dan Teknis. */
+const vgPyOn=()=>{try{return localStorage.getItem("ui_vg_py")!=="0"}catch(e){return true}};
 /* o: n jumlah kata; hz(i), py(i); st(i) 1 sudah tahu / 0 masih belajar / -1 belum dinilai; gk(i) kunci kelompok; gn(i) nama kelompok;
    unit "kata" / "istilah"; pre / post: HTML di atas / di bawah kotak. Indeks i = posisi di daftar kartu yang sama (S.i). */
 function vgDraw(v,o){
@@ -3068,9 +3082,12 @@ function vgDraw(v,o){
  const key=cvKey(),on=S.vo===key&&o.n?Math.min(S.i,o.n-1):-1,G=[],M=new Map();
  for(let i=0;i<o.n;i++){const k=o.gk(i);let g=M.get(k);if(!g){g={nm:o.gn(i),ix:[]};M.set(k,g);G.push(g)}g.ix.push(i)}
  const gOn=on<0?-1:G.findIndex(g=>g.ix.includes(on));
- v.innerHTML=`${o.pre||""}<div class="vg"><p class="vg-leg"><span>Ketuk kotak untuk membuka kartunya.</span><span><i class="vg-d k1"></i>Sudah tahu</span><span><i class="vg-d k0"></i>Masih belajar</span></p><div id="vgl"></div></div>${o.post||""}`;
+ const pyOn=vgPyOn();
+ v.innerHTML=`${o.pre||""}<div class="vg${pyOn?"":" np"}"><div class="vg-top"><p class="vg-leg"><span>Ketuk kotak untuk membuka kartunya.</span><span><i class="vg-d k1"></i>Sudah tahu</span><span><i class="vg-d k0"></i>Masih belajar</span></p><button type="button" id="vgpy" class="vg-sw" role="switch" aria-checked="${pyOn}" title="Tampilkan atau sembunyikan pinyin di kotak"><i aria-hidden="true"></i>Pinyin</button></div><div id="vgl"></div></div>${o.post||""}`;
  const el=$("vgl");let gi=0;
- const tile=i=>{const h=String(o.hz(i)||""),py=String(o.py(i)||""),st=o.st(i);return `<button type="button" class="vg-t${st===1?" k1":st===0?" k0":""}${i===on?" on":""}" data-i="${i}" aria-label="${hskEsc(h+", "+py+(st===1?", sudah tahu":st===0?", masih belajar":""))}"><span class="vg-h" lang="zh" style="--f:${vgFs([...h].length)}">${hskEsc(h)}</span><span class="vg-p">${pyHTML(py).replace(/<\/span>(?=<span)/g,"</span><wbr>")}</span></button>`};
+ /* tanpa aria-label: pembaca layar membaca isi kotak, jadi pinyin ikut tersembunyi saat sakelar Pinyin mati (display:none) */
+ const tile=i=>{const h=String(o.hz(i)||""),py=String(o.py(i)||""),st=o.st(i);return `<button type="button" class="vg-t${st===1?" k1":st===0?" k0":""}${i===on?" on":""}" data-i="${i}"><span class="vg-h" lang="zh" style="--f:${vgFs([...h].length)}">${hskEsc(h)}</span><span class="vg-p">${pyHTML(py).replace(/<\/span>(?=<span)/g,"</span><wbr>")}</span>${st===1?'<span class="vg-sr">, sudah tahu</span>':st===0?'<span class="vg-sr">, masih belajar</span>':""}</button>`};
+ $("vgpy").onclick=e=>{const b=e.currentTarget,nyala=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",String(nyala));b.closest(".vg").classList.toggle("np",!nyala);try{localStorage.setItem("ui_vg_py",nyala?"1":"0")}catch(_){}};
  const more=upto=>{
   let h="",c=0;
   while(gi<G.length&&(c<VG_STEP||gi<=upto)){const g=G[gi++];h+=`<section class="vg-g"><h2 class="hj-gh">${hskEsc(g.nm)}<small>${g.ix.length} ${o.unit}</small></h2><div class="vg-grid">${g.ix.map(tile).join("")}</div></section>`;c+=g.ix.length}
