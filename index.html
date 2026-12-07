@@ -2945,7 +2945,7 @@ const hzSaveF=()=>{try{localStorage.setItem("hz_f",HZF)}catch(e){}};
 const hzx=s=>window.hskEsc(s);
 function hzLoad(){
  if(HZ)return Promise.resolve(HZ);
- if(!HZP)HZP=fetch("data/hanzi.json?v=1").then(r=>{if(!r.ok)throw new Error("http "+r.status);return r.json()}).then(j=>{if(!j||j.v!==1||!Array.isArray(j.rad)||!j.rad.length||!Array.isArray(j.gor)||!Array.isArray(j.urut))throw new Error("format");HZ=j;return j}).catch(e=>{HZP=null;throw e});
+ if(!HZP)HZP=fetch("data/hanzi.json?v=2").then(r=>{if(!r.ok)throw new Error("http "+r.status);return r.json()}).then(j=>{if(!j||j.v!==1||!Array.isArray(j.rad)||!j.rad.length||!Array.isArray(j.gor)||!Array.isArray(j.urut))throw new Error("format");HZ=j;return j}).catch(e=>{HZP=null;throw e});
  return HZP;
 }
 function renderHz(v){
@@ -2957,19 +2957,19 @@ function renderHz(v){
  if(S.zk==="bi")hzStrokes(v);else if(S.zk==="sn")hzOrder(v);else hzRad(v);
 }
 const hzMatch=(r,q)=>nz([r.n,r.h,r.k,r.py,r.nm,r.np,r.ar,r.mk,r.en,...r.vr.map(x=>x[0]+" "+x[1])].join(" ")).includes(q);
-const hzTile=r=>`<button class="hj-tile${r.hk?"":" jr"}" data-n="${r.n}" aria-label="Radikal ${r.n}: ${hzx(r.h)}, ${hzx(r.ar)}${r.hk?"":", jarang di HSK 1-4"}"><span class="hj-c">${hzx(r.h)}</span><span class="hj-p">${hzx(r.py)}</span><span class="hj-a">${hzx(r.ar)}</span>${r.hk?"":`<span class="hj-j">jarang</span>`}</button>`;
+const hzTile=r=>`<button class="hj-tile${r.hk?"":" jr"}" data-n="${r.n}" aria-label="Radikal ${r.n}: ${hzx(r.h)}, ${hzx(r.ar)}${r.hk?"":", jarang di HSK 1-6"}"><span class="hj-c">${hzx(r.h)}</span><span class="hj-p">${hzx(r.py)}</span><span class="hj-a">${hzx(r.ar)}</span>${r.hk?"":`<span class="hj-j">jarang</span>`}</button>`;
 function hzRad(v){
  const R=HZ.rad;
  if(S.zd){const r=R.find(x=>x.n===S.zd);if(r){hzRadDet(v,r);return}S.zd=0}
  const nb=R.filter(r=>r.hk).length;
  v.innerHTML=`<div class="hj"><p class="hj-note">${R.length} radikal Kangxi, dikelompokkan menurut jumlah goresan bentuk Kangxi. Bentuk sederhana yang kamu lihat bisa lebih sedikit goresannya, misalnya 见 (4) dari 見 (7).</p>
 <div class="hj-tools"><input id="hjq" class="hj-q" type="search" placeholder="Cari huruf, pinyin, nama, atau arti" aria-label="Cari radikal" autocomplete="off" value="${hzx(HZQ)}">
-<button id="hjf" class="hj-sw" role="switch" aria-checked="${HZF==="1"}"><i aria-hidden="true"></i><span>Hanya yang berguna untuk HSK 1-4 <small>(${nb} dari ${R.length})</small></span></button></div>
-<p class="hj-leg">Kotak bergaris putus-putus bertanda “jarang”: radikal itu belum punya contoh di 1.200 kata HSK 1-4 situs ini.</p>
+<button id="hjf" class="hj-sw" role="switch" aria-checked="${HZF==="1"}"><i aria-hidden="true"></i><span>Hanya yang berguna untuk HSK 1-6 <small>(${nb} dari ${R.length})</small></span></button></div>
+<p class="hj-leg">Kotak bergaris putus-putus bertanda “jarang”: radikal itu belum punya contoh di kosakata HSK 1-6 situs ini.</p>
 <div id="hjlist"></div></div>`;
  const draw=()=>{
   const q=nz(HZQ.trim()),on=HZF==="1",L=R.filter(r=>(!on||r.hk)&&(!q||hzMatch(r,q))),el=$("hjlist");
-  if(!L.length){el.innerHTML=`<div class="hj-msg"><p>Tidak ada radikal yang cocok${HZQ.trim()?` dengan “${hzx(HZQ.trim())}”`:""}${on?" di daftar yang berguna untuk HSK 1-4":""}.</p><button id="hjclr">Tampilkan semua radikal</button></div>`;$("hjclr").onclick=()=>{HZQ="";HZF="0";hzSaveF();$("hjq").value="";$("hjf").setAttribute("aria-checked","false");draw()};return}
+  if(!L.length){el.innerHTML=`<div class="hj-msg"><p>Tidak ada radikal yang cocok${HZQ.trim()?` dengan “${hzx(HZQ.trim())}”`:""}${on?" di daftar yang berguna untuk HSK 1-6":""}.</p><button id="hjclr">Tampilkan semua radikal</button></div>`;$("hjclr").onclick=()=>{HZQ="";HZF="0";hzSaveF();$("hjq").value="";$("hjf").setAttribute("aria-checked","false");draw()};return}
   const cnt={};L.forEach(r=>{cnt[r.g]=(cnt[r.g]||0)+1});
   let g=-1,h="";
   L.forEach(r=>{if(r.g!==g){if(g!==-1)h+="</div>";g=r.g;h+=`<h2 class="hj-gh">${g} goresan<small>${cnt[g]} radikal</small></h2><div class="hj-grid">`}h+=hzTile(r)});
@@ -2986,9 +2986,9 @@ function hzRadDet(v,r){
  const kang=r.k!==r.h?`<span><b>Bentuk Kangxi</b> <span class="z">${hzx(r.k)}</span> ${r.g} goresan</span>`:`<span><b>Goresan</b> ${r.g} (hitungan Kangxi)</span>`;
  const nama=`<span><b>Nama</b> ${hzx(r.nm)}${r.np?` (${hzx(r.np)})`:""}${r.nj==="sebutan kamus"?` <small>sebutan kamus</small>`:""}</span>`;
  const vr=r.vr.length?`<div class="hj-sec"><h3>Bentuk lain (${r.vr.length})</h3>${r.vr.map(x=>`<div class="hj-v"><span class="z">${hzx(x[0])}</span><p>${hzx(x[1])||"nama belum ditemukan"}${x[2]?` · ${hzx(x[2])}`:""}<br><small>${hzx(x[3])} · ${x[4]} goresan</small></p></div>`).join("")}</div>`:"";
- const ex=r.ex.length?`<div class="hj-sec"><h3>Huruf yang memuat ${hzx(r.h)}${r.vr.length?" atau bentuk lainnya":""} di kosakata HSK 1-4 situs ini</h3>${r.ex.map(e=>row(e[0],e[1],e[2],e[3],e[4])).join("")}</div>`:"";
+ const ex=r.ex.length?`<div class="hj-sec"><h3>Huruf yang memuat ${hzx(r.h)}${r.vr.length?" atau bentuk lainnya":""} di kosakata HSK 1-6 situs ini</h3>${r.ex.map(e=>row(e[0],e[1],e[2],e[3],e[4])).join("")}</div>`:"";
  const sd=r.sd.length?`<div class="hj-sec"><h3>${r.ex.length?"Juga berdiri sebagai huruf":"Radikal ini berdiri sebagai huruf"}</h3>${r.sd.map(s=>row(s[0],"",s[1],s[2],s[3])).join("")}</div>`:"";
- const kos=!r.ex.length&&!r.sd.length?`<div class="hj-sec"><p class="hj-note">Belum ada contoh di 1.200 kata HSK 1-4 situs ini. Radikal ini jarang muncul di tingkat tersebut.</p></div>`:"";
+ const kos=!r.ex.length&&!r.sd.length?`<div class="hj-sec"><p class="hj-note">Belum ada contoh di kosakata HSK 1-6 situs ini. Radikal ini jarang muncul di tingkat tersebut.</p></div>`:"";
  v.innerHTML=`<div class="hj"><button id="hjbk" class="hj-bk">‹ Semua radikal</button>
 <div class="hj-det"><div class="hj-j">Radikal Kangxi nomor ${r.n} dari ${R.length}</div><div class="hj-big">${hzx(r.h)}</div><div class="hj-py">${hzx(r.py)}</div><div class="hj-ar">${hzx(r.ar)}</div><p class="hj-mk">${hzx(r.mk)}</p>
 <div class="hj-kv">${nama}${kang}</div></div>
