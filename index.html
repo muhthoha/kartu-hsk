@@ -1881,7 +1881,10 @@ body.vk #vbar{display:flex;gap:8px;margin:10px 0 0;text-align:left}
 #vk-filter.on::after{content:"";position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--acc)}
 #vk-filter:active{transform:scale(.97)}
 #vk-filter:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-@media(hover:hover){.vk-pick:hover,#vk-filter:hover{border-color:var(--acc)}}
+@media(hover:hover){.vk-pick:hover,#vk-filter:hover{border-color:var(--acc)}#vt.seg button:hover:not(.on){background:var(--soft);color:var(--ink)}.vk-reset:hover{text-decoration-thickness:2px}}
+.vk-pick:active{background:var(--acct)}
+#vt.seg button:active{transform:scale(.98)}
+.vk-reset:active{opacity:.65}
 body.vk #vfil{display:none}
 body.vk.vk-buka #vfil{display:block;margin:8px 0 0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left}
 body.vk #vfil select{min-height:44px;margin:0 0 8px;background:var(--bg)}
@@ -1906,7 +1909,7 @@ body.vk #vt{margin:8px 0 0}
 }
 /* tablet dan laptop: baris pilihan, tab, dan panel tidak direntangkan selebar halaman */
 @media(min-width:640px){body.vk #vbar,body.vk #vt,body.vk.vk-buka #vfil{max-width:560px}}
-@media(prefers-reduced-motion:reduce){#vk-filter:active{transform:none}}
+@media(prefers-reduced-motion:reduce){#vk-filter:active,#vt.seg button:active{transform:none}}
 </style>
 <nav id="nav" aria-label="Menu utama"><button type="button" id="n-hm"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg><b lang="zh">主页</b> <small>Beranda</small></button><button type="button" id="n-mt"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/></svg><b lang="zh">教材</b> <small>Materi</small></button><button type="button" id="n-lt"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg><b lang="zh">练习</b> <small>Latihan</small></button><button type="button" id="n-pr"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20v-6"/><path d="M12 20V6"/><path d="M18 20v-10"/></svg><b lang="zh">进度</b> <small>Progres</small></button></nav>
 <script id="menu-4-tab-js">
