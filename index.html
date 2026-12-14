@@ -801,6 +801,7 @@ body{padding:28px 28px 48px 228px}
 .vg-h{max-width:100%;font-size:calc(var(--f,22)*var(--vk,1)*1px);font-family:'Noto Serif SC',serif;font-weight:500;line-height:1.15;text-align:center;overflow-wrap:anywhere;text-wrap:balance}
 /* pinyin dipotong di batas suku kata (<wbr> dari vgDraw), bukan di tengah suku kata */
 .vg-p{max-width:100%;font-size:11.5px;line-height:1.3;color:var(--acc);text-align:center;overflow-wrap:break-word;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.vg-pj{align-self:stretch;text-align:left}   /* pinyin kalimat panjang: rata tengah membuat tanda "..." terpotong */
 .vg-j{max-width:100%;font-size:10.5px;line-height:1.3;color:var(--mute);text-align:center;overflow-wrap:anywhere;text-wrap:balance}
 /* tombol saring jenis kata: HP satu baris digeser, layar >= 640 px dibungkus (tetikus tidak bisa menggeser ke samping dengan mudah) */
 .jkb{display:flex;gap:6px;overflow-x:auto;margin:10px -16px 0;padding:3px 16px}
@@ -3109,7 +3110,7 @@ function vgDraw(v,o){
  v.innerHTML=`${o.pre||""}<div class="vg${pyOn?"":" np"}"><div class="vg-top"><p class="vg-leg"><span>Ketuk kotak untuk membuka kartunya.</span><span><i class="vg-d k1"></i>Sudah tahu</span><span><i class="vg-d k0"></i>Masih belajar</span></p><button type="button" id="vgpy" class="vg-sw" role="switch" aria-checked="${pyOn}" title="Tampilkan atau sembunyikan pinyin di kotak"><i aria-hidden="true"></i>Pinyin</button></div><div id="vgl"></div></div>${o.post||""}`;
  const el=$("vgl");let gi=0;
  /* tanpa aria-label: pembaca layar membaca isi kotak, jadi pinyin ikut tersembunyi saat sakelar Pinyin mati (display:none) */
- const tile=i=>{const h=String(o.hz(i)||""),py=String(o.py(i)||""),st=o.st(i);return `<button type="button" class="vg-t${st===1?" k1":st===0?" k0":""}${i===on?" on":""}" data-i="${i}"><span class="vg-h" lang="zh" style="--f:${vgFs([...h].length)}">${hskEsc(h)}</span><span class="vg-p">${pyHTML(py).replace(/<\/span>(?=<span)/g,"</span><wbr>")}</span>${o.jk?`<span class="vg-j">${hskEsc(o.jk(i))}</span>`:""}${st===1?'<span class="vg-sr">, sudah tahu</span>':st===0?'<span class="vg-sr">, masih belajar</span>':""}</button>`};
+ const tile=i=>{const h=String(o.hz(i)||""),py=String(o.py(i)||""),st=o.st(i);return `<button type="button" class="vg-t${st===1?" k1":st===0?" k0":""}${i===on?" on":""}" data-i="${i}"><span class="vg-h" lang="zh" style="--f:${vgFs([...h].length)}">${hskEsc(h)}</span><span class="vg-p${py.length>26?" vg-pj":""}">${pyHTML(py).replace(/<\/span>(?=<span)/g,"</span><wbr>")}</span>${o.jk?`<span class="vg-j">${hskEsc(o.jk(i))}</span>`:""}${st===1?'<span class="vg-sr">, sudah tahu</span>':st===0?'<span class="vg-sr">, masih belajar</span>':""}</button>`};
  $("vgpy").onclick=e=>{const b=e.currentTarget,nyala=b.getAttribute("aria-checked")!=="true";b.setAttribute("aria-checked",String(nyala));b.closest(".vg").classList.toggle("np",!nyala);try{localStorage.setItem("ui_vg_py",nyala?"1":"0")}catch(_){}};
  const more=upto=>{
   let h="",c=0;
