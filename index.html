@@ -33,8 +33,6 @@ h1,.ap-t{font-family:'Noto Serif SC',serif;color:var(--acc);font-size:44px;margi
 .ap-t{font-weight:700}
 .zl{display:inline-grid;grid-template-columns:auto auto;justify-content:start;align-items:center;column-gap:.14em;row-gap:.2em;font-family:'Fraunces',Georgia,serif;font-weight:700;letter-spacing:-.02em;line-height:1;white-space:nowrap}.zl i{font-style:normal;font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif;font-weight:700;letter-spacing:0}.zl::after{content:"";grid-column:1/-1;height:max(.11em,3px);background:linear-gradient(var(--e1),var(--e1)) 0% 0/calc((100% - .36em)/5) 100% no-repeat,linear-gradient(var(--e2),var(--e2)) 25% 0/calc((100% - .36em)/5) 100% no-repeat,linear-gradient(var(--e3),var(--e3)) 50% 0/calc((100% - .36em)/5) 100% no-repeat,linear-gradient(var(--e4),var(--e4)) 75% 0/calc((100% - .36em)/5) 100% no-repeat,linear-gradient(var(--e5),var(--e5)) 100% 0/calc((100% - .36em)/5) 100% no-repeat}
 .sub{letter-spacing:.15em;font-size:12px;color:var(--mute);text-transform:uppercase}
-.stats{margin:16px 0;font-size:14px;color:var(--mute)}.stats b{color:var(--ink);font-size:18px}
-.stats .k b{color:var(--acc)}
 .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
 button,select{font:inherit;letter-spacing:.08em;text-transform:uppercase;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:12px 16px;cursor:pointer}
 button.on{background:var(--acct);border-color:var(--acc);color:var(--acc)}
@@ -57,10 +55,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}td,th{p
 
 body{padding:12px 16px calc(92px + env(safe-area-inset-bottom,0px))}
 h1,.ap-t{font-size:34px;margin:0}.sub{font-size:10px;letter-spacing:.12em;margin-top:2px}
-.stats{margin:12px 0 10px;font-size:12px}.pbar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:6px}.pbar i{display:block;height:100%;background:var(--acc)}
-#md{display:flex;flex-wrap:nowrap;gap:0;margin:0;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
-#md button{flex:1;border:0;border-radius:999px;padding:11px 8px;font-size:14px;font-weight:600;letter-spacing:.02em;text-transform:none;color:var(--mute)}
-#md button.on{background:var(--accf);color:var(--accfi)}
+.pbar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:6px}.pbar i{display:block;height:100%;background:var(--acc)}
 #lv{flex-wrap:nowrap;gap:6px;justify-content:flex-start;overflow-x:auto;margin:12px -16px 4px;padding:2px 16px}
 #lv button{flex:0 0 auto;border-radius:999px;padding:7px 11px;font-size:13px;letter-spacing:0;text-transform:none;color:var(--mute)}
 #lv button.on{background:color-mix(in srgb,var(--acc) 14%,transparent);border-color:var(--acc);color:var(--acc)}
@@ -69,7 +64,6 @@ select{padding:10px 12px;font-size:14px}.card{min-height:300px;margin:12px 0}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 #nav button{flex:1;border:0;border-radius:0;background:none;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 9px;font-size:11px;letter-spacing:.06em}
 #nav button.on{background:none;color:var(--acc);box-shadow:inset 0 2px 0 var(--acc)}
-#md button{font-size:12.5px;padding:11px 4px;white-space:nowrap}
 .gl h3{font-size:13px;letter-spacing:.05em;color:var(--acc);text-align:left;margin:22px 0 6px;font-weight:600}
 .gp{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:8px 0;text-align:left}
 .gp summary{padding:12px 14px;cursor:pointer;list-style:none}.gp summary::-webkit-details-marker{display:none}
@@ -79,7 +73,6 @@ select{padding:10px 12px;font-size:14px}.card{min-height:300px;margin:12px 0}
 .gz{font-family:'Noto Serif SC',serif;font-size:18px;line-height:1.5}.gpy{font-size:12px;color:var(--acc);margin-top:2px}.gi{font-size:13px;margin-top:3px}.tg{font-size:11px;color:var(--mute);margin-top:3px}
 .gn{font-size:11px;color:var(--mute);margin:18px 0;line-height:1.5;text-align:left}
 .wl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.wl span{display:flex;flex-direction:column;align-items:center;min-width:64px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:rgba(128,128,128,.07)}.wl .wlb{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;min-height:44px;margin:0;padding:5px 8px;border:1px solid color-mix(in srgb,var(--acc) 40%,var(--line));border-radius:8px;background:rgba(128,128,128,.07);color:var(--ink);font:inherit;letter-spacing:0;text-transform:none;text-align:center;cursor:pointer}.wl .wlb:active{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}.wl .wlb:focus-visible{outline:2px solid var(--acc);outline-offset:2px}@media(hover:hover){.wl .wlb:hover{border-color:var(--acc)}}.gkb{min-height:44px;font-family:inherit;letter-spacing:0;text-transform:none;font-size:14px}.gkb:active{border-color:var(--acc)}.gkb:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.wlh{font-size:11px;color:var(--mute);margin:10px 0 -2px;line-height:1.4}.wl b{font-family:'Noto Serif SC',serif;font-size:17px;font-weight:600;line-height:1.3}.wl small{font-size:11px;color:var(--acc);white-space:nowrap}.wl i{font-size:10.5px;font-style:normal;color:var(--mute);text-align:center;max-width:130px;line-height:1.25;margin-top:1px}.wlc{font-size:11px;font-weight:600;color:var(--mute);margin:12px 0 -4px;letter-spacing:.02em}
-#md button{flex:1 1 auto}
 .rc{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.rc button{padding:7px 12px;font-size:12px;letter-spacing:.02em;text-transform:none;border-radius:999px;color:var(--mute)}.rc button.on{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .st{text-align:left;margin:14px 0 28px}.st h3{font-family:'Noto Serif SC',serif;font-size:22px;margin:6px 0;color:var(--ink)}
 .rd{font-family:'Noto Serif SC',serif;line-height:2.1;margin-top:10px}.rd p{margin:0 0 14px}.rw{cursor:pointer;border-radius:4px}.rw:active{background:color-mix(in srgb,var(--acc) 25%,transparent)}
@@ -102,7 +95,6 @@ button:disabled{opacity:.35;cursor:default}
 .pl.on{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .wd{display:none}body.hasv .wd{display:inline-block}
 .abr{display:flex;gap:8px;justify-content:center;margin-top:6px;flex-wrap:wrap}.abr .sm{margin:0}
-#md{overflow-x:auto}#md button{padding:11px 7px;font-size:12px}
 .ltb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0 8px}.ltb .pl{padding:7px 12px;font-size:12px;text-transform:none;letter-spacing:0;border-radius:999px}.ltb .pos{margin-left:auto}
 /* Workbook: target sentuh minimal 44px (pil level, bagian, jenis soal, tombol aksi, kata susun) */
 .ltb.h5r{margin:8px 0 0}
@@ -144,7 +136,7 @@ textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);bord
 .vl td:nth-child(3){grid-area:2/2;align-self:start;padding-top:2px}
 .vl td:nth-child(4){grid-area:1/3/3/4}
 }
-.seg{display:flex;gap:6px;margin:10px 0 4px}.seg button{flex:1;padding:9px 6px;font-size:12px;border-radius:999px;text-transform:none;letter-spacing:.04em}.seg button.on{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.seg{display:flex;gap:2px;margin:8px 0 4px;padding:2px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.seg button{flex:1;min-height:44px;margin:0;padding:6px;border:0;border-radius:10px;background:none;color:var(--mute);font-size:13px;text-transform:none;letter-spacing:0}.seg button.on{color:var(--acc);background:var(--acct)}
 #nav button{font-size:10.5px;letter-spacing:.02em;padding:9px 2px 8px}
 body:not(.hm) h1,body:not(.hm) .ap-t{font-size:26px}body:not(.hm) .sub{display:none}
 .hmt{font-size:22px;font-weight:600;text-align:left;margin:14px 0 4px}.hms{font-size:13px;letter-spacing:.06em;color:var(--mute);text-align:left;margin:22px 0 8px;font-weight:600}
@@ -333,13 +325,6 @@ body.tone-on .tn2{color:var(--e3d)}
 body.tone-on .tn3{color:var(--e1d)}
 body.tone-on .tn4{color:var(--e2d)}
 body.tone-on .tn5{color:var(--mute)}
-/* Rincian progres per level */
-.lvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:10px 0 2px}
-.lvcell{background:rgba(128,128,128,.07);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.lvcell b{font-size:14px}
-.lvcell .lvbar{height:5px;border-radius:99px;background:rgba(128,128,128,.18);overflow:hidden;margin-top:6px}
-.lvcell .lvbar i{display:block;height:100%;background:var(--acc);border-radius:99px}
-.lvsum{font-size:12.5px;color:var(--mute);margin-top:6px}
 /* Kartu info versi daftar */
 .vchip{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.04em;padding:2px 7px;border-radius:99px;background:var(--e5t);color:var(--e5d);border:1px solid var(--line);vertical-align:middle}
 .thint{font-size:12.5px;color:var(--mute);line-height:1.5}
@@ -803,8 +788,8 @@ body{padding:28px 28px 48px 228px}
 .vg-p{max-width:100%;font-size:11.5px;line-height:1.3;color:var(--acc);text-align:center;overflow-wrap:break-word;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .vg-pj{align-self:stretch;text-align:left}   /* pinyin kalimat panjang: rata tengah membuat tanda "..." terpotong */
 .vg-j{max-width:100%;font-size:10.5px;line-height:1.3;color:var(--mute);text-align:center;overflow-wrap:anywhere;text-wrap:balance}
-/* tombol saring jenis kata: HP satu baris digeser, layar >= 640 px dibungkus (tetikus tidak bisa menggeser ke samping dengan mudah) */
-.jkb{display:flex;gap:6px;overflow-x:auto;margin:10px -16px 0;padding:3px 16px}
+/* tombol saring jenis kata, di dalam panel filter: dibungkus supaya semua pilihan terlihat tanpa digeser */
+.jkb{display:flex;flex-wrap:wrap;gap:6px}
 .jkb button{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;margin:0;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;cursor:pointer}
 .jkb button small{font-size:11.5px;font-weight:500;font-variant-numeric:tabular-nums}
 .jkb button[aria-pressed="true"]{background:color-mix(in srgb,var(--acc) 14%,transparent);border-color:var(--acc);color:var(--acc)}
@@ -817,7 +802,7 @@ body{padding:28px 28px 48px 228px}
 .vg-d{display:inline-block;width:7px;height:7px}
 .vg-more{height:1px}
 .vg-bk{display:block;margin:4px 0 -6px}
-@media(min-width:640px){.vg-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}.vg{--vk:1.05}.vg-t{min-height:92px;border-radius:16px}.vg-p{font-size:12px}.vg-j{font-size:11px}.jkb{flex-wrap:wrap;margin-left:0;margin-right:0;padding:3px 0}}   /* tablet dan laptop: jumlah kolom mengikuti lebar, kotak minimal 112 px */
+@media(min-width:640px){.vg-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}.vg{--vk:1.05}.vg-t{min-height:92px;border-radius:16px}.vg-p{font-size:12px}.vg-j{font-size:11px}}   /* tablet dan laptop: jumlah kolom mengikuti lebar, kotak minimal 112 px */
 @media(min-width:1024px){.vg{--vk:1.3}.vg-t{min-height:108px}.vg-p{font-size:13px}.vg-j{font-size:12px}}   /* laptop (bilah samping): kotak ~115 px */
 .hj-det{background:var(--card);border:1.5px solid var(--line);border-radius:28px;padding:26px 18px 20px;margin:12px 0;text-align:center}
 .hj-big{font:500 104px/1.1 'Noto Serif SC',serif;color:var(--ink)}
@@ -1769,11 +1754,10 @@ const ikL=(n,c)=>'<svg class="lu'+(c?' '+c:'')+'" viewBox="0 0 24 24" fill="none
 <div class="wrap"><button id="sbtn" type="button" aria-label="Cari"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
 <div class="ap-t" role="heading" aria-level="1"><span class="zl">Zenta<i lang="zh">汉</i></span></div><div class="sub">Belajar Mandarin Harian</div>
 <div id="mt-seg" role="group" aria-label="Bagian materi"><button type="button" id="n-vc"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14h5"/></svg><b lang="zh">词汇</b> <small>Kosakata</small></button><button type="button" id="n-gr"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M9 9h6M9 13h4"/></svg><b lang="zh">语法</b> <small>Tata bahasa</small></button><button type="button" id="n-rd"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6c3-1.5 6-1.5 9 0 3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0-3-1.5-6-1.5-9 0z"/><path d="M12 6v13"/></svg><b lang="zh">阅读</b> <small>Membaca</small></button><button type="button" id="n-hz"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16" stroke-dasharray="2 2.4"/></svg><b lang="zh">汉字</b> <small>Aksara</small></button><button type="button" id="n-bj" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></svg><b lang="zh">课件</b> <small>Bahan ajar</small></button></div>
-<div class="stats" id="stats"></div>
-<div class="row" id="md"></div>
+<div id="vbar"></div>
 <div class="row" id="lv"></div>
 <div class="crumb" id="bc"></div>
-<select id="ch"></select>
+<div id="vfil"><select id="ch" aria-label="Pilih set, bagian, atau pelajaran"></select><div id="vfil-jk"></div></div>
 <div class="seg" id="vt"><button id="t-study" class="on">Belajar</button><button id="t-write">Tulis</button><button id="t-sum">Ringkasan</button></div>
 <div id="pr-head"><h2 class="hmt">Progres</h2><p>Analitik penguasaan materi, rencana belajar, dan bookmark tata bahasa.</p></div>
 <div id="view"><div id="fb" class="pos" style="margin:28px 0;line-height:1.6;font-size:15px"><noscript>JavaScript nonaktif. Aktifkan JavaScript di browser untuk memakai Zenta 汉.<br></noscript>Memuat kartu…</div></div>
@@ -1871,6 +1855,61 @@ body.hm:not(.pr-on) #view .hb>#hb-rencana,body.hm:not(.pr-on) #view .hb>#hb-prog
 body.hm.pr-on #view .hb>#hb-rencana{grid-column:1/-1}
 body.hm:not(.pr-on) #view .hb>#hb-uji{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+</style>
+<style id="kosakata-ringkas">
+/* Halaman Kosakata ringkas (15 Des 2026): satu baris pilihan (daftar, level, filter) supaya kotak kata langsung terlihat.
+   body.vk = halaman Kosakata (HSK 2.0, HSK 3.0, Teknis); body.vk-buka = panel filter terbuka. */
+#vbar{display:none}
+body.vk #vbar{display:flex;gap:8px;margin:10px 0 0;text-align:left}
+.vk-pick{position:relative;display:flex;align-items:center;min-width:0;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.vk-ver{flex:none}
+.vk-lv{flex:1}
+.vk-pick:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+/* ruang bawah 6px di kedua kotak (tempat garis progres) supaya tulisan keduanya sejajar */
+.vk-face{display:flex;align-items:center;gap:6px;width:100%;min-width:0;padding:0 10px 6px 12px;font-size:14px;line-height:1.2}
+.vk-face b{min-width:0;font-weight:600}
+/* nama panjang (bidang Teknis) atau layar sempit: angka turun ke baris kedua, nama tidak dipotong */
+.vk-t{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;padding:3px 0;line-height:1.15}
+.vk-face small{flex:none;font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.vk-face svg{flex:none;color:var(--mute)}
+.vk-prog{position:absolute;left:12px;right:12px;bottom:7px;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.vk-prog i{display:block;height:100%;background:var(--acc)}
+/* select asli menutupi seluruh kotak (tak terlihat): sentuhan dan papan ketik tetap memakai kontrol bawaan */
+.vk-pick select{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;font-size:16px;cursor:pointer;-webkit-appearance:none;appearance:none}
+#vk-filter{position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:48px;min-height:48px;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer}
+#vk-filter[aria-expanded="true"],#vk-filter.on{border-color:var(--acc);color:var(--acc);background:var(--acct)}
+#vk-filter.on::after{content:"";position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+#vk-filter:active{transform:scale(.97)}
+#vk-filter:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(hover:hover){.vk-pick:hover,#vk-filter:hover{border-color:var(--acc)}#vt.seg button:hover:not(.on){background:var(--soft);color:var(--ink)}.vk-reset:hover{text-decoration-thickness:2px}}
+.vk-pick:active{background:var(--acct)}
+#vt.seg button:active{transform:scale(.98)}
+.vk-reset:active{opacity:.65}
+body.vk #vfil{display:none}
+body.vk.vk-buka #vfil{display:block;margin:8px 0 0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left}
+body.vk #vfil select{min-height:44px;margin:0 0 8px;background:var(--bg)}
+body.vk #vfil .jkb button{padding:6px 12px;background:var(--bg)}
+body.vk #view>.h3n{margin-top:8px}
+body.vk #vfil .jkb button[aria-pressed="true"]{background:var(--acct)}
+.vk-kosong{margin:0;font-size:13px;line-height:1.5;color:var(--mute)}
+body.vk #vt{margin:8px 0 0}
+.vg-leg .vg-n{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;flex-basis:100%;font-size:13px}
+.vg-leg .vg-n>span{display:inline;flex-basis:auto}
+.vg-leg .vg-n b{color:var(--ink);font-weight:600}
+.vg-leg .vg-tip{flex-basis:100%}
+.vk-reset{min-height:44px;margin:-13px 0;padding:0;border:0;background:none;color:var(--acc);font:inherit;font-weight:600;letter-spacing:0;text-transform:none;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.vk-reset:focus-visible{outline:2px solid var(--acc);outline-offset:0}
+/* HP: sub-menu Materi dipendekkan; kolom mengikuti isi supaya "Tata bahasa" tetap satu baris. Ikon, hanzi, dan label tetap. */
+@media(max-width:639px){
+/* selektor kedua menimpa aturan 5 kolom sama rata di aset/bahan-ajar.css */
+#mt-seg,#mt-seg:has(#n-bj:not([hidden])){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(44px,auto);gap:2px;margin:10px 0 0;padding:3px;border-radius:14px}
+#mt-seg button{min-width:max-content;min-height:54px;padding:5px 1px;row-gap:1px;border-radius:11px}
+#mt-seg button svg{width:18px;height:18px}
+#mt-seg button small{white-space:nowrap}
+}
+/* tablet dan laptop: baris pilihan, tab, dan panel tidak direntangkan selebar halaman */
+@media(min-width:640px){body.vk #vbar,body.vk #vt,body.vk.vk-buka #vfil{max-width:560px}}
+@media(prefers-reduced-motion:reduce){#vk-filter:active,#vt.seg button:active{transform:none}}
 </style>
 <nav id="nav" aria-label="Menu utama"><button type="button" id="n-hm"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg><b lang="zh">主页</b> <small>Beranda</small></button><button type="button" id="n-mt"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/></svg><b lang="zh">教材</b> <small>Materi</small></button><button type="button" id="n-lt"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg><b lang="zh">练习</b> <small>Latihan</small></button><button type="button" id="n-pr"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20v-6"/><path d="M12 20V6"/><path d="M18 20v-10"/></svg><b lang="zh">进度</b> <small>Progres</small></button></nav>
 <script id="menu-4-tab-js">
@@ -2048,36 +2087,60 @@ function srsGrade(c,known){
   }
  }catch(e){}
 }
-/* Ringkasan progres per level HSK, dihitung dari penanda "dikenali" (S.m). */
-function lvProgress(){
- try{
-  if(S.mode!=="hsk")return "";
-  const rows=HSKV.levels.map(L=>{
-   let tot=0,kn=0;
-   for(let i=0;i<D.length;i++){if(D[i][3]!==L)continue;tot++;if(S.m["k"+i]==1)kn++}
-   return {L,tot,kn};
-  });
-  const tot=rows.reduce((x,r)=>x+r.tot,0),kn=rows.reduce((x,r)=>x+r.kn,0);
-  if(!tot)return "";
-  return `<div class="lvgrid">`+rows.map(r=>`<div class="lvcell"><b>${lvT(r.L)}</b> <span style="color:var(--mute);font-size:12.5px">${r.kn}/${r.tot}</span><div class="lvbar"><i style="width:${r.tot?Math.round(r.kn/r.tot*100):0}%"></i></div></div>`).join("")
-   +`</div><div class="lvsum">Daftar <b>${HSKV.std}</b> \u00b7 HSK 1\u20136 \u00b7 ${HSKV.total.toLocaleString("id-ID")} kata${tot>HSKV.total?` + ${(tot-HSKV.total).toLocaleString("id-ID")} tambahan buku`:""}</div>`;
- }catch(e){return ""}
+/* === Baris pilihan halaman Kosakata (HSK 2.0, HSK 3.0, Teknis) ===
+   Satu baris: daftar, level atau bidang beserta kemajuannya, dan tombol filter (set + jenis kata). Progres semua level ada di tab \u8fdb\u5ea6 Progres.
+   Pilihan memakai <select> asli yang ditumpuk transparan di atas tampilannya, jadi di HP terbuka daftar pilihan bawaan perangkat.
+   S.vfo = panel filter sedang terbuka. body.vk = halaman Kosakata; body.vk-buka = panel terbuka. */
+const VK_VER=[["hsk","HSK 2.0"],["h3","HSK 3.0"],["tek","Teknis"]];
+const VK_BAWAH='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+const VK_SARING='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>';
+const vkHalaman=()=>S.mode==="hsk"||S.mode==="tek"||S.mode==="h3";
+const vkTutup=()=>{S.vfo=false;document.body.classList.remove("vk-buka");const b=$("vk-filter");if(b)b.setAttribute("aria-expanded","false")};
+const vkFokus=id=>{const e=vkHalaman()&&$(id||"vk-filter");if(e)e.focus({preventScroll:true})};
+/* tanda "filter sedang dipakai" di tombol filter; dipanggil lagi oleh vgDraw karena jkSaring bisa mengosongkan jenis kata */
+function vkTanda(){const b=$("vk-filter");if(!b)return;
+ const aktif=!!(S.ch||(S.jk&&S.jkm===S.mode&&S.tab==="study"&&!S.review));
+ b.classList.toggle("on",aktif);b.setAttribute("aria-label","Filter set dan jenis kata"+(aktif?", sedang dipakai":""))}
+/* isi pilihan level / bidang: nama, kata dikenali (kn, null = belum dimuat), jumlah kata yang terbuka */
+function vkData(){
+ if(S.mode==="h3")return {cur:S.hl,rows:[1,2,3,4,5].map(l=>{const a=H3.ok?H3.by[l]||[]:[];return {v:l,nama:"Level "+l,kn:H3.ok?h3Cnt(a)[0]:null,tot:a.length}})};
+ const tek=S.mode==="tek",lv=tek?TEKL:HSKV.levels,n={};lv.forEach(l=>n[l]=[0,0]);
+ for(let i=0;i<D.length;i++){const c=D[i],r=n[c[3]];if(!r||(tek&&!tekOk(c)))continue;r[1]++;if(S.m["k"+i]==1)r[0]++}
+ const rows=lv.map(l=>({v:l,nama:tek?TEKN[l]:lvT(l),kn:n[l][0],tot:n[l][1]}));
+ if(!tek)rows.unshift({v:0,nama:"Semua level",kn:rows.reduce((x,r)=>x+r.kn,0),tot:rows.reduce((x,r)=>x+r.tot,0)});
+ return {cur:tek?S.tk:S.lv,rows};
 }
+function vkBar(){
+ const el=$("vbar");
+ if(!vkHalaman()){el.innerHTML="";vkTutup();return}
+ const d=vkData(),r=d.rows.find(x=>x.v==d.cur)||d.rows[0],ver=VK_VER.find(v=>v[0]===S.mode)[1],
+  angka=x=>x.kn==null?"":x.kn+"/"+x.tot,pct=r.kn!=null&&r.tot?Math.round(r.kn/r.tot*100):0;
+ /* gambar ulang (termasuk setelah data HSK 3.0 / Teknis selesai dimuat) tidak boleh menjatuhkan fokus papan ketik */
+ const fokus=el.contains(document.activeElement)?document.activeElement.id:"";
+ el.innerHTML=`<div class="vk-pick vk-ver"><span class="vk-face" aria-hidden="true"><b>${ver}</b>${VK_BAWAH}</span><select id="vk-ver" aria-label="Daftar kosakata">${VK_VER.map(([v,t])=>`<option value="${v}"${v===S.mode?" selected":""}>${t}</option>`).join("")}</select></div>`
+  +`<div class="vk-pick vk-lv"><span class="vk-face" aria-hidden="true"><span class="vk-t"><b>${hskEsc(r.nama)}</b><small>${angka(r)}</small></span>${VK_BAWAH}</span><span class="vk-prog" aria-hidden="true"><i style="width:${pct}%"></i></span><select id="vk-lv" aria-label="${S.mode==="tek"?"Bidang":"Level"}, angka menunjukkan kata yang dikenali">${d.rows.map(x=>`<option value="${x.v}"${x.v==d.cur?" selected":""}>${hskEsc(x.nama)}${x.kn==null?"":" \u00b7 "+angka(x)}</option>`).join("")}</select></div>`
+  +`<button type="button" id="vk-filter" aria-expanded="${!!S.vfo}" aria-controls="vfil">${VK_SARING}</button>`;
+ vkTanda();
+ document.body.classList.toggle("vk-buka",!!S.vfo);
+ /* tanpa set untuk dipilih (Semua level) di tab Tulis / Ringkasan: panel diberi petunjuk, bukan dibiarkan kosong. Tab Belajar menimpanya dengan jenis kata. */
+ $("vfil-jk").innerHTML=S.mode!=="h3"&&!K()?'<p class="vk-kosong">Pilih level dulu untuk memilih set.</p>':"";
+ $("vk-ver").onchange=e=>{S.mode=S.vm=e.target.value;S.lv=0;S.ch=0;S.i=0;S.flip=false;vkTutup();render();vkFokus("vk-ver")};
+ $("vk-lv").onchange=e=>{const n=+e.target.value;if(S.mode==="h3")S.hl=n;else if(S.mode==="tek")S.tk=n;else S.lv=n;S.ch=0;S.i=0;S.flip=false;vkTutup();render();vkFokus("vk-lv")};
+ $("vk-filter").onclick=e=>{S.vfo=!S.vfo;document.body.classList.toggle("vk-buka",S.vfo);e.currentTarget.setAttribute("aria-expanded",String(S.vfo))};
+ if(fokus)$(fokus).focus({preventScroll:true});
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.vfo){vkTutup();vkFokus()}});
 
 function head(){const hm=S.mode=="hm",vc=S.mode=="hsk"||S.mode=="tek";
- const M=D.map((c,i)=>[c,S.m["k"+i]]).filter(x=>inMode(x[0])),k=M.filter(x=>x[1]==1).length,l=M.filter(x=>x[1]==0).length;
- $("stats").innerHTML=`<div class="pbar"><i style="width:${M.length?Math.round(k/M.length*100):0}%"></i></div><b>${k}</b> dari <b>${M.length}</b> kartu dikenali · ${l} masih belajar`+lvProgress();
- const cn=K()&&CH[K()]&&S.ch?CH[K()][S.ch-1]:(K()?"Semua bagian":"");$("bc").innerHTML=`<b>${S.mode=="tek"?"Kosakata Teknis":"Kosakata HSK"}</b> › ${S.mode=="tek"?((TEKN[S.tk]||"").replace("&","&amp;")):(S.lv?lvT(S.lv):"Semua level")}${cn?" › "+cn:""}${S.mode=="hsk"?` <span class="vchip" title="Daftar kosakata yang dipakai situs ini">${HSKV.std}</span>`:""}`;
- $("md").innerHTML=[["hsk","HSK 2.0"],["h3","HSK 3.0"],["tek","Teknis"]].map(([v,t])=>`<button class="${S.mode==v?"on":""}" data-v="${v}">${t}</button>`).join("");
- $("md").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.mode=S.vm=b.dataset.v;S.lv=0;S.ch=0;S.i=0;S.flip=false;render()});
- $("lv").innerHTML=(S.mode=="hz"?[["bu","部首 · Radikal"],["bi","笔画 · Goresan"],["sn","笔顺 · Urutan"]]:S.mode=="lt"?[["su","Susun kalimat"],["is","Isian kata"],["po","Pola kalimat"],["ar","Arti kata"],["de","Dengar & pilih"],["ur","Urutan"],["tu","Buat kalimat"],["hk","HSKK"],["pi","Pinyin & nada"],["pa","Pasangkan"],["h5","Workbook"]]:S.mode=="rd"?[["r1","Level 1"],["r2","Level 2"],["r3","Level 3"],["r4","Level 4"],["r7","HSK 5"],["r8","HSK 6"],["r5","Bandara"]]:S.mode=="gr"?[["H2","HSK 2"],["H3","HSK 3"],["上","HSK 4 · 上"],["下","HSK 4 · 下"],["H5上","HSK 5 · 上"],["H5下","HSK 5 · 下"],["H6上","HSK 6 · 上"],["H6下","HSK 6 · 下"],["T","Tips"]]:S.mode=="tek"?TEKL.map(l=>[l,TEKN[l]]):[[0,"Semua"],[1,"HSK 1"],[2,"HSK 2"],[3,"HSK 3"],[4,"HSK 4"],[7,"HSK 5"],[8,"HSK 6"]]).map(([v,t])=>`<button class="${K()==v?"on":""}" data-v="${v}">${t}</button>`).join("");
- $("lv").querySelectorAll("button").forEach(b=>b.onclick=()=>{const n=+b.dataset.v;if(S.mode=="tek")S.tk=n;else if(S.mode=="gr")S.gs=b.dataset.v;else if(S.mode=="rd")S.rl=b.dataset.v;else if(S.mode=="lt")S.lk=b.dataset.v;else if(S.mode=="hz"){S.zk=b.dataset.v;S.zd=0}else S.lv=n;S.ch=0;S.i=0;S.flip=false;render()});
+ $("bc").innerHTML="";   /* diisi oleh tiap menu materi; halaman Kosakata memakai #vbar */
+ $("lv").innerHTML=vc?"":(S.mode=="hz"?[["bu","部首 · Radikal"],["bi","笔画 · Goresan"],["sn","笔顺 · Urutan"]]:S.mode=="lt"?[["su","Susun kalimat"],["is","Isian kata"],["po","Pola kalimat"],["ar","Arti kata"],["de","Dengar & pilih"],["ur","Urutan"],["tu","Buat kalimat"],["hk","HSKK"],["pi","Pinyin & nada"],["pa","Pasangkan"],["h5","Workbook"]]:S.mode=="rd"?[["r1","Level 1"],["r2","Level 2"],["r3","Level 3"],["r4","Level 4"],["r7","HSK 5"],["r8","HSK 6"],["r5","Bandara"]]:S.mode=="gr"?[["H2","HSK 2"],["H3","HSK 3"],["上","HSK 4 · 上"],["下","HSK 4 · 下"],["H5上","HSK 5 · 上"],["H5下","HSK 5 · 下"],["H6上","HSK 6 · 上"],["H6下","HSK 6 · 下"],["T","Tips"]]:[]).map(([v,t])=>`<button class="${K()==v?"on":""}" data-v="${v}">${t}</button>`).join("");
+ $("lv").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(S.mode=="gr")S.gs=b.dataset.v;else if(S.mode=="rd")S.rl=b.dataset.v;else if(S.mode=="lt")S.lk=b.dataset.v;else if(S.mode=="hz"){S.zk=b.dataset.v;S.zd=0}S.ch=0;S.i=0;S.flip=false;render()});
  {const o=$("lv"),on=o.querySelector("button.on");if(on){const a=on.getBoundingClientRect(),z=o.getBoundingClientRect();if(a.right>z.right-8||a.left<z.left+8)o.scrollLeft+=a.left-z.left-(o.clientWidth-a.width)/2}}/* jalur level satu baris: bawa chip aktif ke tengah supaya HSK 5 tidak hilang di layar sempit setelah dipilih */
   $("ch").innerHTML=`<option value="0">${K()?(S.mode=="rd"?"Semua cerita":S.mode=="gr"?"Semua pelajaran":S.mode=="tek"?"Semua Bagian":(S.lv==7||S.lv==8)?"Semua Pelajaran":"Semua Set"):"Pilih level untuk filter bab"}</option>`+(K()?CH[K()]:[]).map((t,i)=>`<option value="${i+1}" ${S.ch==i+1?"selected":""}>${t}</option>`).join("");
  $("ch").style.display=K()&&S.mode!="rd"&&S.mode!="lt"?"":"none";
- $("ch").onchange=e=>{S.ch=+e.target.value;S.i=0;S.flip=false;render()};
+ $("ch").onchange=e=>{S.ch=+e.target.value;S.i=0;S.flip=false;vkTutup();render();vkFokus()};
  $("t-study").className=S.tab=="study"?"on":"";$("t-sum").className=S.tab=="sum"?"on":"";$("t-write").className=S.tab=="write"?"on":"";
- $("md").style.display=vc?"":"none";$("vt").style.display=vc?"":"none";$("stats").style.display=vc?"":"none";$("lv").style.display=hm||S.mode=="bj"?"none":"";$("bc").style.display=hm?"none":"";$("ch").style.display=vc&&K()?"":"none";
+ $("vt").style.display=vc?"":"none";$("lv").style.display=hm||vc||S.mode=="bj"?"none":"";$("bc").style.display=hm||vc?"none":"";$("ch").style.display=vc&&K()?"":"none";
  document.body.classList.toggle("hm",hm);const nm={hm:"n-hm",hsk:"n-vc",tek:"n-vc",gr:"n-gr",rd:"n-rd",lt:"n-lt",hz:"n-hz",bj:"n-bj"}[S.mode];["n-hm","n-vc","n-gr","n-rd","n-lt","n-hz","n-bj"].forEach(id=>$(id).classList.toggle("on",id==nm));
 }
 
@@ -3107,7 +3170,10 @@ function vgDraw(v,o){
  for(let i=0;i<o.n;i++){const k=o.gk(i);let g=M.get(k);if(!g){g={nm:o.gn(i),ix:[]};M.set(k,g);G.push(g)}g.ix.push(i)}
  const gOn=on<0?-1:G.findIndex(g=>g.ix.includes(on));
  const pyOn=vgPyOn();
- v.innerHTML=`${o.pre||""}<div class="vg${pyOn?"":" np"}"><div class="vg-top"><p class="vg-leg"><span>Ketuk kotak untuk membuka kartunya.</span><span><i class="vg-d k1"></i>Sudah tahu</span><span><i class="vg-d k0"></i>Masih belajar</span></p><button type="button" id="vgpy" class="vg-sw" role="switch" aria-checked="${pyOn}" title="Tampilkan atau sembunyikan pinyin di kotak"><i aria-hidden="true"></i>Pinyin</button></div><div id="vgl"></div></div>${o.post||""}`;
+ /* petunjuk ketuk hanya tampil sampai pengguna pernah membuka satu kartu (ui_vg_tip) */
+ let tip=false;try{tip=localStorage.getItem("ui_vg_tip")!=="1"}catch(e){}
+ const saring=!S.review&&!!(S.jk||S.ch);
+ v.innerHTML=`${o.pre||""}<div class="vg${pyOn?"":" np"}"><div class="vg-top"><p class="vg-leg"><span class="vg-n"><span><b>${o.n.toLocaleString("id-ID")} ${o.unit}</b>${S.jk?" · "+POSL[S.jk]:""}${o.info||""}</span>${saring?'<button type="button" id="vk-reset" class="vk-reset">Hapus filter</button>':""}</span><span><i class="vg-d k1"></i>Sudah tahu</span><span><i class="vg-d k0"></i>Masih belajar</span>${tip?'<span class="vg-tip">Ketuk kotak untuk membuka kartunya.</span>':""}</p><button type="button" id="vgpy" class="vg-sw" role="switch" aria-checked="${pyOn}" title="Tampilkan atau sembunyikan pinyin di kotak"><i aria-hidden="true"></i>Pinyin</button></div><div id="vgl"></div></div>${o.post||""}`;
  const el=$("vgl");let gi=0;
  /* tanpa aria-label: pembaca layar membaca isi kotak, jadi pinyin ikut tersembunyi saat sakelar Pinyin mati (display:none) */
  const tile=i=>{const h=String(o.hz(i)||""),py=String(o.py(i)||""),st=o.st(i);return `<button type="button" class="vg-t${st===1?" k1":st===0?" k0":""}${i===on?" on":""}" data-i="${i}"><span class="vg-h" lang="zh" style="--f:${vgFs([...h].length)}">${hskEsc(h)}</span><span class="vg-p${py.length>26?" vg-pj":""}">${pyHTML(py).replace(/<\/span>(?=<span)/g,"</span><wbr>")}</span>${o.jk?`<span class="vg-j">${hskEsc(o.jk(i))}</span>`:""}${st===1?'<span class="vg-sr">, sudah tahu</span>':st===0?'<span class="vg-sr">, masih belajar</span>':""}</button>`};
@@ -3122,7 +3188,9 @@ function vgDraw(v,o){
   VGO=new IntersectionObserver(es=>{if(!el.isConnected){VGO.disconnect();VGO=null;return}if(es.some(e=>e.isIntersecting)){VGO.disconnect();VGO=null;more(-1)}},{rootMargin:"800px 0px"});
   VGO.observe(z)};
  more(gOn);
- el.onclick=e=>{const b=e.target.closest(".vg-t");if(!b)return;S.i=+b.dataset.i;S.flip=false;S.cv=S.vo=key;render();scrollTo(0,0)};
+ el.onclick=e=>{const b=e.target.closest(".vg-t");if(!b)return;try{localStorage.setItem("ui_vg_tip","1")}catch(_){}S.i=+b.dataset.i;S.flip=false;S.cv=S.vo=key;render();scrollTo(0,0)};
+ const rs=$("vk-reset");if(rs)rs.onclick=()=>{S.jk="";S.ch=0;S.i=0;S.vo="";render();vkFokus()};
+ vkTanda();
  if(S.vf){S.vf=0;requestAnimationFrame(()=>{const t=el.isConnected&&el.querySelector(".vg-t.on");if(!t)return;t.scrollIntoView({block:"center"});try{t.focus({preventScroll:true})}catch(e){}})}
 }
 /* Saring jenis kata di kotak HSK 2.0, HSK 3.0, dan Teknis: S.jk = kode POSL terpilih, "" = semua; S.jkm = menu tempat saringan dipilih.
@@ -3142,17 +3210,18 @@ function jkSaring(L,kartu=x=>x){if(S.jkm!==S.mode)S.jk="";if(!S.jk||S.tab!="stud
 function jkBar(A,kartu=x=>x){const n={};A.forEach(x=>new Set(jkKode(kartu(x))).forEach(k=>n[k]=(n[k]||0)+1));
  const b=(k,nama,jml)=>`<button type="button" data-jk="${k}" aria-pressed="${S.jk===k}">${nama}<small>${jml}</small></button>`;
  return `<div class="jkb" id="jkb" role="group" aria-label="Saring menurut jenis kata">${b("","Semua",A.length)}${JK_URUT.filter(k=>n[k]).map(k=>b(k,POSL[k],n[k])).join("")}</div>`}
+/* tombol jenis kata ada di panel filter (#vfil-jk); memilih satu menutup panel supaya hasilnya langsung terlihat */
 function jkPasang(){const bar=$("jkb");if(!bar)return;
- const on=bar.querySelector('[aria-pressed="true"]');if(on){const a=on.getBoundingClientRect(),z=bar.getBoundingClientRect();if(a.right>z.right-8||a.left<z.left+8)bar.scrollLeft+=a.left-z.left-(bar.clientWidth-a.width)/2}
- bar.onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.jk===S.jk)return;const x=bar.scrollLeft;S.jk=b.dataset.jk;S.jkm=S.mode;S.i=0;S.vo="";render();const baru=$("jkb");if(!baru)return;baru.scrollLeft=x;const t=baru.querySelector('[aria-pressed="true"]');if(t)t.focus({preventScroll:true})}}
+ bar.onclick=e=>{const b=e.target.closest("button");if(!b)return;vkTutup();if(b.dataset.jk!==S.jk){S.jk=b.dataset.jk;S.jkm=S.mode;S.i=0;S.vo="";render()}vkFokus()}}
 /* tombol "‹ Semua kata" di atas kartu (bukan di pengulangan terjadwal) */
 const vgBack=()=>S.review?"":'<button type="button" id="vgbk" class="hj-bk vg-bk">‹ Semua kata</button>';
 const vgBackOn=()=>{const b=$("vgbk");if(b)b.onclick=()=>{S.cv=null;S.gb=null;S.flip=false;S.vf=1;render()}};
 function render(){
+ document.body.classList.toggle("vk",vkHalaman());if(!vkHalaman())vkTutup();
  if(S.gb&&(S.tab!="study"||(S.mode!="hsk"&&S.mode!="tek")))S.gb=null;
  if(S.mode==="exam"){clearInterval(LTI);stopAud();$("sheet").style.display="none";renderExam($("view"));return}
  if(S.mode==="pg"){clearInterval(LTI);stopAud();$("sheet").style.display="none";if(typeof renderProgres==="function")renderProgres($("view"));return}
- const H3M=S.mode=="h3";H3M?headH3():head();const LA=H3M?[]:S.review?srsReviewList():list(),L=S.mode=="hsk"||S.mode=="tek"?jkSaring(LA):LA,v=$("view");if(S.mode!="hm"){S.lastm=S.mode;S.mem[S.mode]={ch:S.ch,i:S.i,tab:S.tab,cv:S.cv===cvKey()}}try{localStorage.setItem("hsk_s",JSON.stringify({mode:S.lastm,tk:S.tk,rl:S.rl,lk:S.lk,zk:S.zk,gs:S.gs,hl:S.hl,lv:S.lv,ch:S.ch,tab:S.tab,i:S.i}));localStorage.setItem("hsk_mem",JSON.stringify(S.mem))}catch(e){}
+ const H3M=S.mode=="h3";H3M?headH3():head();vkBar();const LA=H3M?[]:S.review?srsReviewList():list(),L=S.mode=="hsk"||S.mode=="tek"?jkSaring(LA):LA,v=$("view");if(S.mode!="hm"){S.lastm=S.mode;S.mem[S.mode]={ch:S.ch,i:S.i,tab:S.tab,cv:S.cv===cvKey()}}try{localStorage.setItem("hsk_s",JSON.stringify({mode:S.lastm,tk:S.tk,rl:S.rl,lk:S.lk,zk:S.zk,gs:S.gs,hl:S.hl,lv:S.lv,ch:S.ch,tab:S.tab,i:S.i}));localStorage.setItem("hsk_mem",JSON.stringify(S.mem))}catch(e){}
  stopAud();clearInterval(LTI);$("sheet").style.display="none";
  if(S.mode=="hm"){renderHome(v);return}
  if(H3M){renderH3(v);return}
@@ -3169,9 +3238,10 @@ function render(){
  if(!L.length){v.innerHTML="<p>Tidak ada kartu.</p>";return}
  if(!cvOn()){   /* kotak kosakata; nama kelompok = nama set / pelajaran / bagian, ditambah level bila "Semua level" */
   const IX=new Map(),all=S.mode=="hsk"&&!S.lv;D.forEach((x,i)=>IX.set(x,i));
+  $("vfil-jk").innerHTML=jkBar(LA);
   vgDraw(v,{n:L.length,hz:i=>L[i][0],py:i=>L[i][1],st:i=>vgSt(S.m["k"+IX.get(L[i])]),gk:i=>L[i][3]+"-"+L[i][4],
    gn:i=>{const x=L[i],t=(CH[x[3]]||[])[x[4]-1]||"Bagian "+x[4];return all?lvT(x[3])+" · "+t:t},unit:S.mode=="tek"?"istilah":"kata",
-   jk:i=>jkLabel(L[i]),pre:jkBar(LA)});
+   jk:i=>jkLabel(L[i])});
   jkPasang();return}
  if(S.i>=L.length)S.i=0;const c=L[S.i];
  /* Tombol kembali hanya selama kartu yang dibuka dari chip 语法 masih tampil; pindah kartu atau menu menghapusnya. */
@@ -3317,19 +3387,12 @@ function ksPlay(z,btn){
  try{a=new Audio("audio/kalimat/"+kaH("s|"+z)+".mp3");A3=a;a.onended=fin;a.onerror=bad;const p=a.play();if(p&&p.catch)p.catch(bad)}catch(e){bad()}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ks]");if(!b)return;e.stopPropagation();e.preventDefault();if(b.classList.contains("on")){a3Stop();return}ksPlay(b.dataset.ks,b)},true);
 function headH3(){
- h3Fix();const ok=H3.ok,a=ok?H3.by[S.hl]||[]:[],kl=ok?h3Cnt(a):[0,0],n=ok?a.length:0,sisa=ok?h3Sisa():0;
- $("stats").innerHTML=ok?`<div class="pbar"><i style="width:${n?Math.round(kl[0]/n*100):0}%"></i></div><b>${kl[0]}</b> dari <b>${n}</b> kartu ${sisa?"cuplikan ":""}Level ${S.hl} dikenali · ${kl[1]} masih belajar${sisa?` · ${IKK}${sisa} kata lagi`:""}`:`<div class="pbar"><i style="width:0%"></i></div>Memuat kosakata HSK 3.0…`;
- const cn=ok&&S.ch&&CH3[S.hl]?CH3[S.hl][S.ch-1]:"";
- $("bc").innerHTML=`<b>Kosakata HSK</b> › HSK 3.0 › Level ${S.hl}${cn?" › "+cn:""} <span class="vchip" title="Daftar kosakata HSK 3.0, terpisah dari HSK 2.0">HSK 3.0</span>`;
- $("md").innerHTML=[["hsk","HSK 2.0"],["h3","HSK 3.0"],["tek","Teknis"]].map(([v,t])=>`<button class="${S.mode==v?"on":""}" data-v="${v}">${t}</button>`).join("");
- $("md").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.mode=S.vm=b.dataset.v;S.lv=0;S.ch=0;S.i=0;S.flip=false;render()});
- $("lv").innerHTML=[1,2,3,4,5].map(l=>`<button class="${S.hl==l?"on":""}" data-v="${l}">Level ${l}</button>`).join("");
- $("lv").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.hl=+b.dataset.v;S.ch=0;S.i=0;S.flip=false;render()});
- {const o=$("lv"),on=o.querySelector("button.on");if(on){const a=on.getBoundingClientRect(),z=o.getBoundingClientRect();if(a.right>z.right-8||a.left<z.left+8)o.scrollLeft+=a.left-z.left-(o.clientWidth-a.width)/2}}/* jalur level satu baris: bawa chip aktif ke tengah di layar sempit */
+ h3Fix();const ok=H3.ok,sisa=ok?h3Sisa():0;
+ $("bc").innerHTML="";$("lv").innerHTML="";
  $("ch").innerHTML=`<option value="0">${sisa?"Semua set yang terbuka":"Semua Set"}</option>`+(ok&&CH3[S.hl]?CH3[S.hl]:[]).map((t,i)=>`<option value="${i+1}" ${S.ch==i+1?"selected":""}>${t}</option>`).join("");
- $("ch").onchange=e=>{S.ch=+e.target.value;S.i=0;S.flip=false;render()};
+ $("ch").onchange=e=>{S.ch=+e.target.value;S.i=0;S.flip=false;vkTutup();render();vkFokus()};
  $("t-study").className=S.tab=="study"?"on":"";$("t-sum").className=S.tab=="sum"?"on":"";$("t-write").className=S.tab=="write"?"on":"";
- $("md").style.display="";$("vt").style.display="";$("stats").style.display="";$("lv").style.display="";$("bc").style.display="";$("ch").style.display="";
+ $("vt").style.display="";$("lv").style.display="none";$("bc").style.display="none";$("ch").style.display="";
  document.body.classList.toggle("hm",false);["n-hm","n-vc","n-gr","n-rd","n-lt","n-hz","n-bj"].forEach(id=>$(id).classList.toggle("on",id=="n-vc"));
 }
 /* catatan status isi penuh (hanya untuk akun yang seharusnya berakses penuh) dan ajakan berlangganan (akun lain) */
@@ -3364,8 +3427,11 @@ function renderH3(v){
   $("rs").onclick=()=>{if(confirm("Hapus semua progres HSK 3.0? Progres HSK 2.0 tidak terpengaruh.")){M3={};save3();render()}};hook();return}
  if(!A.length){v.innerHTML=note+"<p>Tidak ada kartu.</p>";hook();return}
  if(!cvOn()){   /* kotak kosakata per set (set terkunci tidak ada di A; ajakan berlangganan di bawah kotak) */
+  $("vfil-jk").innerHTML=jkBar(AS,i=>D3[i]);
+  const sisa=h3Sisa();
   vgDraw(v,{n:A.length,hz:i=>D3[A[i]][0],py:i=>D3[A[i]][1],st:i=>vgSt(M3["w"+A[i]]),gk:i=>D3[A[i]][4],
-   gn:i=>((CH3[S.hl]||[])[D3[A[i]][4]-1]||"Set "+D3[A[i]][4]).replace(" · terkunci",""),unit:"kata",jk:i=>jkLabel(D3[A[i]]),pre:note+jkBar(AS,i=>D3[i]),post:h3Ajak()});
+   gn:i=>((CH3[S.hl]||[])[D3[A[i]][4]-1]||"Set "+D3[A[i]][4]).replace(" · terkunci",""),unit:"kata",jk:i=>jkLabel(D3[A[i]]),pre:note,post:h3Ajak(),
+   info:sisa?` · ${IKK}${sisa.toLocaleString("id-ID")} kata lagi terkunci`:""});
   jkPasang();hook();return}
  if(S.i>=A.length)S.i=0;const ix=A[S.i],c=D3[ix];
  v.innerHTML=note+`${vgBack()}<div class="card" id="cd"><span class="tag">HSK 3.0 · Level ${c[3]} · Set ${c[4]}</span><div class="hz" style="font-size:${hzs(c[0].length)}px">${hskEsc(c[0])}</div>${posC(c)}${h3Abr(c,ix)}
