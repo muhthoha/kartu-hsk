@@ -1883,7 +1883,7 @@ body.vk #vbar{display:flex;gap:8px;margin:10px 0 0;text-align:left}
 #vbar .vk-pick:active{background:var(--acct)}
 #vt.seg button:active{transform:scale(.98)}
 .vk-reset:active{opacity:.65}
-body.vk #vfil{display:none}
+#vfil{display:none}   /* panel filter milik Kosakata saja: tanpa aturan ini tombol jenis kata ikut tampil di menu lain */
 body.vk.vk-buka #vfil{display:block;margin:8px 0 0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left}
 body.vk #vfil select{display:none}
 #vk-set{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;margin:0 0 8px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;text-align:left;cursor:pointer}
