@@ -1757,7 +1757,7 @@ const ikL=(n,c)=>'<svg class="lu'+(c?' '+c:'')+'" viewBox="0 0 24 24" fill="none
 <div id="vbar"></div>
 <div class="row" id="lv"></div>
 <div class="crumb" id="bc"></div>
-<div id="vfil"><select id="ch" aria-label="Pilih set, bagian, atau pelajaran"></select><div id="vfil-jk"></div></div>
+<div id="vfil"><button type="button" id="vk-set" aria-haspopup="dialog" hidden></button><select id="ch" aria-label="Pilih set, bagian, atau pelajaran"></select><div id="vfil-jk"></div></div>
 <div class="seg" id="vt"><button id="t-study" class="on">Belajar</button><button id="t-write">Tulis</button><button id="t-sum">Ringkasan</button></div>
 <div id="pr-head"><h2 class="hmt">Progres</h2><p>Analitik penguasaan materi, rencana belajar, dan bookmark tata bahasa.</p></div>
 <div id="view"><div id="fb" class="pos" style="margin:28px 0;line-height:1.6;font-size:15px"><noscript>JavaScript nonaktif. Aktifkan JavaScript di browser untuk memakai Zenta 汉.<br></noscript>Memuat kartu…</div></div>
@@ -1861,10 +1861,10 @@ body.hm:not(.pr-on) #view .hb>#hb-uji{grid-column:1/-1;grid-template-columns:rep
    body.vk = halaman Kosakata (HSK 2.0, HSK 3.0, Teknis); body.vk-buka = panel filter terbuka. */
 #vbar{display:none}
 body.vk #vbar{display:flex;gap:8px;margin:10px 0 0;text-align:left}
-.vk-pick{position:relative;display:flex;align-items:center;min-width:0;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
-.vk-ver{flex:none}
-.vk-lv{flex:1}
-.vk-pick:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+#vbar .vk-pick{position:relative;display:flex;align-items:center;min-width:0;min-height:48px;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;letter-spacing:0;text-transform:none;text-align:left;cursor:pointer}
+#vbar .vk-ver{flex:none}
+#vbar .vk-lv{flex:1}
+#vbar .vk-pick:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 /* ruang bawah 6px di kedua kotak (tempat garis progres) supaya tulisan keduanya sejajar */
 .vk-face{display:flex;align-items:center;gap:6px;width:100%;min-width:0;padding:0 10px 6px 12px;font-size:14px;line-height:1.2}
 .vk-face b{min-width:0;font-weight:600}
@@ -1874,20 +1874,55 @@ body.vk #vbar{display:flex;gap:8px;margin:10px 0 0;text-align:left}
 .vk-face svg{flex:none;color:var(--mute)}
 .vk-prog{position:absolute;left:12px;right:12px;bottom:7px;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
 .vk-prog i{display:block;height:100%;background:var(--acc)}
-/* select asli menutupi seluruh kotak (tak terlihat): sentuhan dan papan ketik tetap memakai kontrol bawaan */
-.vk-pick select{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;font-size:16px;cursor:pointer;-webkit-appearance:none;appearance:none}
 #vk-filter{position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:48px;min-height:48px;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer}
 #vk-filter[aria-expanded="true"],#vk-filter.on{border-color:var(--acc);color:var(--acc);background:var(--acct)}
 #vk-filter.on::after{content:"";position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--acc)}
 #vk-filter:active{transform:scale(.97)}
 #vk-filter:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-@media(hover:hover){.vk-pick:hover,#vk-filter:hover{border-color:var(--acc)}#vt.seg button:hover:not(.on){background:var(--soft);color:var(--ink)}.vk-reset:hover{text-decoration-thickness:2px}}
-.vk-pick:active{background:var(--acct)}
+@media(hover:hover){#vbar .vk-pick:hover,#vk-filter:hover{border-color:var(--acc)}#vt.seg button:hover:not(.on){background:var(--soft);color:var(--ink)}.vk-reset:hover{text-decoration-thickness:2px}}
+#vbar .vk-pick:active{background:var(--acct)}
 #vt.seg button:active{transform:scale(.98)}
 .vk-reset:active{opacity:.65}
 body.vk #vfil{display:none}
 body.vk.vk-buka #vfil{display:block;margin:8px 0 0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left}
-body.vk #vfil select{min-height:44px;margin:0 0 8px;background:var(--bg)}
+body.vk #vfil select{display:none}
+#vk-set{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;margin:0 0 8px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;text-align:left;cursor:pointer}
+#vk-set[hidden]{display:none}
+#vk-set svg{flex:none;color:var(--mute)}
+#vk-set:active{background:var(--acct)}
+#vk-set:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+@media(hover:hover){#vk-set:hover{border-color:var(--acc)}}
+/* --- lembar pilihan: di HP naik dari bawah, di layar >= 640px di tengah --- */
+#lembar{box-sizing:border-box;width:100%;max-width:100%;max-height:82vh;max-height:82dvh;margin:auto 0 0;padding:0;border:0;border-radius:20px 20px 0 0;background:var(--card);color:var(--ink);text-align:left;overflow:hidden}
+#lembar[open]{display:flex;flex-direction:column;animation:lbr-naik .18s ease-out}
+#lembar::backdrop{background:rgba(0,0,0,.55)}
+body:has(#lembar[open]){overflow:hidden}
+@keyframes lbr-naik{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.lbr-dlm{display:flex;flex-direction:column;min-height:0}
+.lbr-kepala{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 6px 20px}
+.lbr-kepala h2{margin:0;font:600 17px/1.3 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink)}
+.lbr-x{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;color:var(--mute);cursor:pointer}
+.lbr-daftar{position:relative;list-style:none;margin:0;padding:2px 8px calc(12px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
+.lbr-daftar li{margin:0 0 2px}
+.lbr-b{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;margin:0;padding:9px 12px;border:1.5px solid transparent;border-radius:14px;background:none;color:var(--ink);font:inherit;letter-spacing:0;text-transform:none;text-align:left;cursor:pointer}
+.lbr-b[aria-current="true"]{border-color:var(--acc);background:var(--acct)}
+.lbr-b:active{background:var(--acct)}
+.lbr-b:focus-visible,.lbr-x:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+@media(hover:hover){.lbr-b:hover:not([aria-current]){background:var(--soft)}.lbr-x:hover{background:var(--soft)}}
+.lbr-tanda{flex:none;display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:12px;background:var(--soft);font:700 22px/1 "Noto Serif SC","Noto Serif CJK SC",serif;color:var(--ink)}
+.lbr-b[aria-current="true"] .lbr-tanda{background:var(--card)}
+/* level yang sudah dikuasai semua: kotaknya terisi penuh */
+.lbr-b.lbr-penuh .lbr-tanda{background:var(--accf);color:var(--accfi)}
+.lbr-tulis{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.lbr-nama{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;line-height:1.25}
+.lbr-cek{flex:none;color:var(--acc)}
+.lbr-ket{font-size:12.5px;line-height:1.35;color:var(--mute);font-variant-numeric:tabular-nums}
+.lbr-b[aria-current="true"] .lbr-ket{color:var(--ink)}
+.lbr-garis{height:4px;margin-top:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.lbr-garis i{display:block;height:100%;background:var(--acc)}
+.lbr-pct{flex:none;min-width:40px;font-size:14px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.lbr-b>svg{flex:none;width:18px;height:18px;color:var(--mute)}
+@media(min-width:640px){#lembar{width:440px;margin:auto;border-radius:16px;max-height:min(720px,82vh)}}
 body.vk #vfil .jkb button{padding:6px 12px;background:var(--bg)}
 body.vk #view>.h3n{margin-top:8px}
 body.vk #vfil .jkb button[aria-pressed="true"]{background:var(--acct)}
@@ -1909,7 +1944,7 @@ body.vk #vt{margin:8px 0 0}
 }
 /* tablet dan laptop: baris pilihan, tab, dan panel tidak direntangkan selebar halaman */
 @media(min-width:640px){body.vk #vbar,body.vk #vt,body.vk.vk-buka #vfil{max-width:560px}}
-@media(prefers-reduced-motion:reduce){#vk-filter:active,#vt.seg button:active{transform:none}}
+@media(prefers-reduced-motion:reduce){#vk-filter:active,#vt.seg button:active{transform:none}#lembar[open]{animation:none}}
 </style>
 <nav id="nav" aria-label="Menu utama"><button type="button" id="n-hm"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg><b lang="zh">主页</b> <small>Beranda</small></button><button type="button" id="n-mt"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/></svg><b lang="zh">教材</b> <small>Materi</small></button><button type="button" id="n-lt"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg><b lang="zh">练习</b> <small>Latihan</small></button><button type="button" id="n-pr"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20v-6"/><path d="M12 20V6"/><path d="M18 20v-10"/></svg><b lang="zh">进度</b> <small>Progres</small></button></nav>
 <script id="menu-4-tab-js">
@@ -2089,7 +2124,8 @@ function srsGrade(c,known){
 }
 /* === Baris pilihan halaman Kosakata (HSK 2.0, HSK 3.0, Teknis) ===
    Satu baris: daftar, level atau bidang beserta kemajuannya, dan tombol filter (set + jenis kata). Progres semua level ada di tab \u8fdb\u5ea6 Progres.
-   Pilihan memakai <select> asli yang ditumpuk transparan di atas tampilannya, jadi di HP terbuka daftar pilihan bawaan perangkat.
+   Daftar, level, dan set dipilih lewat lembar pilihan sendiri (lpBuka), bukan daftar bawaan perangkat yang tidak bisa diberi gaya.
+   <select id="ch"> tetap dipakai sebagai wadah nama set (diisi head / headH3), tetapi disembunyikan di halaman ini.
    S.vfo = panel filter sedang terbuka. body.vk = halaman Kosakata; body.vk-buka = panel terbuka. */
 const VK_VER=[["hsk","HSK 2.0"],["h3","HSK 3.0"],["tek","Teknis"]];
 const VK_BAWAH='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
@@ -2110,6 +2146,86 @@ function vkData(){
  if(!tek)rows.unshift({v:0,nama:"Semua level",kn:rows.reduce((x,r)=>x+r.kn,0),tot:rows.reduce((x,r)=>x+r.tot,0)});
  return {cur:tek?S.tk:S.lv,rows};
 }
+/* --- lembar pilihan ---
+   <dialog> modal: fokus terkurung di dalamnya, Escape atau ketuk latar menutup, fokus kembali ke pemicu.
+   baris: {v nilai, tanda hanzi/huruf di kotak, nama, ket keterangan, pct persen dikenali (null = tanpa garis), aktif, kunci} */
+const LP_TUTUP='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const LP_CEK='<svg class="lbr-cek" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+/* tanda kotak: angka Mandarin untuk level (7 = HSK 5, 8 = HSK 6), 全 = semua, satu hanzi inti untuk tiap bidang Teknis */
+const LP_HSK={0:"全",1:"一",2:"二",3:"三",4:"四",7:"五",8:"六"},LP_H3={1:"一",2:"二",3:"三",4:"四",5:"五"},
+ LP_TEK={5:"机",6:"价",10:"财",11:"矿",13:"职",14:"厂",15:"具",16:"安",17:"程"};
+const lpPct=p=>p===0?"0%":p<1?"<1%":Math.floor(p)+"%";
+/* baris berprogres: kn = kata dikenali (null = data belum dimuat) dari tot kata yang terbuka */
+const lpBaris=(v,tanda,nama,kn,tot,unit,aktif)=>({v,tanda,nama,aktif,
+ ket:kn==null?(H3.err?"Belum bisa dimuat":"Sedang dimuat"):tot?`${kn.toLocaleString("id-ID")} dari ${tot.toLocaleString("id-ID")} ${unit} dikenali`:`Belum ada ${unit}`,
+ pct:kn==null||!tot?null:kn/tot*100});
+let LP=null;
+function lpDialog(){
+ if(LP)return LP;
+ LP=document.createElement("dialog");LP.id="lembar";   /* jangan "lp": itu id halaman depan */LP.setAttribute("aria-labelledby","lbr-judul");
+ LP.innerHTML=`<div class="lbr-dlm"><div class="lbr-kepala"><h2 id="lbr-judul"></h2><button type="button" class="lbr-x" aria-label="Tutup">${LP_TUTUP}</button></div><ul class="lbr-daftar"></ul></div>`;
+ document.body.appendChild(LP);
+ LP.addEventListener("click",e=>{
+  if(e.target===LP||e.target.closest(".lbr-x")){LP.close();return}   /* e.target===LP = ketukan di latar */
+  const b=e.target.closest(".lbr-b");if(!b)return;
+  const v=LP._baris[+b.dataset.i].v,pilih=LP._pilih;LP.close();pilih(v)});
+ /* panah atas / bawah, Home, End berpindah antarbaris, seperti daftar pilihan bawaan */
+ LP.addEventListener("keydown",e=>{
+  if(!["ArrowDown","ArrowUp","Home","End"].includes(e.key))return;
+  const a=[...LP.querySelectorAll(".lbr-b")],i=a.indexOf(document.activeElement);
+  const j=e.key==="Home"?0:e.key==="End"?a.length-1:Math.max(0,Math.min(a.length-1,i+(e.key==="ArrowDown"?1:-1)));
+  e.preventDefault();if(a[j])a[j].focus()});
+ return LP;
+}
+function lpBuka(judul,baris,pilih){
+ const d=lpDialog(),l=d.querySelector(".lbr-daftar");d._baris=baris;d._pilih=pilih;
+ d.querySelector("#lbr-judul").textContent=judul;
+ l.innerHTML=baris.map((r,i)=>`<li><button type="button" class="lbr-b${r.pct===100?" lbr-penuh":""}" data-i="${i}" data-v="${r.v}"${r.aktif?' aria-current="true"':""}><span class="lbr-tanda" lang="zh" aria-hidden="true">${r.tanda}</span><span class="lbr-tulis"><span class="lbr-nama">${hskEsc(r.nama)}${r.aktif?LP_CEK:""}</span><span class="lbr-ket">${r.ket}</span>${r.pct==null?"":`<span class="lbr-garis" aria-hidden="true"><i style="width:${r.pct}%"></i></span>`}</span>${r.pct==null?(r.kunci?IKK:""):`<span class="lbr-pct">${lpPct(r.pct)}</span>`}</button></li>`).join("");
+ d.showModal();
+ const on=l.querySelector('[aria-current="true"]')||l.querySelector(".lbr-b");
+ if(on){on.focus({preventScroll:true});l.scrollTop=on.parentElement.offsetTop-(l.clientHeight-on.offsetHeight)/2}
+}
+/* --- isi tiga lembar: daftar, level / bidang, set --- */
+function vkPilihVer(v){S.mode=S.vm=v;S.lv=0;S.ch=0;S.i=0;S.flip=false;vkTutup();render();vkFokus("vk-ver")}
+function vkPilihLv(n){if(S.mode==="h3")S.hl=n;else if(S.mode==="tek")S.tk=n;else S.lv=n;S.ch=0;S.i=0;S.flip=false;vkTutup();render();vkFokus("vk-lv")}
+function lpVer(){
+ lpBuka("Pilih daftar kosakata",[["hsk","二","HSK 2.0","HSK 1 sampai 6"],["h3","三","HSK 3.0","Level 1 sampai 5"],["tek","技","Teknis","Bandara, finance, tambang, pabrik, dan lainnya"]]
+  .map(([v,tanda,nama,ket])=>({v,tanda,nama,ket,pct:null,aktif:S.mode===v})),vkPilihVer)}
+function lpLevel(){
+ const d=vkData(),tek=S.mode==="tek",tanda=tek?LP_TEK:S.mode==="h3"?LP_H3:LP_HSK;
+ lpBuka(tek?"Pilih bidang":"Pilih level",d.rows.map(x=>lpBaris(x.v,tanda[x.v]||"•",x.nama,x.kn,x.tot,tek?"istilah":"kata",x.v==d.cur)),vkPilihLv)}
+/* nama set dipecah: kotak berisi nomor atau huruf, baris utama berisi judulnya */
+function lpNamaSet(t,i){
+ let m;t=t.replace(" · terkunci","");
+ if(m=t.match(/^Set (\d+) \((.+)\)$/))return[m[1],"Set "+m[1],"kata "+m[2]];
+ if(m=t.match(/^([A-Z]) · (.+)$/))return[m[1],m[2],""];
+ if(m=t.match(/^Pelajaran (\d+) · (.+)$/))return[m[1],m[2],"Pelajaran "+m[1]];
+ if(m=t.match(/^(Pelengkap(?: \d+)?) · (.+)$/))return["补",m[2],m[1]];
+ return[i,t,""];
+}
+function lpSet(){
+ const s=$("ch"),h3=S.mode==="h3",tek=S.mode==="tek",unit=tek?"istilah":"kata";
+ /* kartu satu level / bidang tanpa saringan set, sama persis dengan isi kotak */
+ const simpan=S.ch;S.ch=0;const L=h3?(H3.ok?h3List():[]):list();S.ch=simpan;
+ const IX=new Map();if(!h3)D.forEach((c,i)=>IX.set(c,i));
+ const n={},semua=[0,0];
+ L.forEach(c=>{const set=h3?D3[c][4]:c[4],kenal=(h3?M3["w"+c]:S.m["k"+IX.get(c)])==1,r=n[set]||(n[set]=[0,0]);r[1]++;semua[1]++;if(kenal){r[0]++;semua[0]++}});
+ const baris=[...s.options].map(o=>{
+  const v=+o.value,r=v?n[v]:semua;
+  if(!v)return lpBaris(0,"全",o.text,r[0],r[1],unit,!S.ch);
+  const[tanda,nama,sub]=lpNamaSet(o.text,v);
+  if(!r)return{v,tanda,nama,ket:(sub?sub+" · ":"")+(penuh()?"belum dimuat":"khusus pelanggan"),pct:null,aktif:S.ch===v,kunci:!penuh()};
+  const b=lpBaris(v,tanda,nama,r[0],r[1],unit,S.ch===v);if(sub)b.ket=sub+" · "+r[0]+" dari "+r[1]+" dikenali";return b});
+ lpBuka(tek?"Pilih bagian":(!h3&&(S.lv==7||S.lv==8))?"Pilih pelajaran":"Pilih set",baris,v=>{s.value=String(v);s.dispatchEvent(new Event("change"))});
+}
+/* tombol pemicu set di panel filter: menampilkan pilihan yang sedang dipakai */
+function vkTombolSet(){
+ const b=$("vk-set"),s=$("ch"),ada=vkHalaman()&&s.style.display!=="none"&&s.options.length>1;
+ b.hidden=!ada;if(!ada){b.innerHTML="";return}
+ const o=s.options[S.ch]||s.options[0];
+ b.innerHTML=`<span>${hskEsc(o.text.replace(" · terkunci",""))}</span>${VK_BAWAH}`;
+ b.onclick=lpSet;
+}
 function vkBar(){
  const el=$("vbar");
  if(!vkHalaman()){el.innerHTML="";vkTutup();return}
@@ -2117,19 +2233,20 @@ function vkBar(){
   angka=x=>x.kn==null?"":x.kn+"/"+x.tot,pct=r.kn!=null&&r.tot?Math.round(r.kn/r.tot*100):0;
  /* gambar ulang (termasuk setelah data HSK 3.0 / Teknis selesai dimuat) tidak boleh menjatuhkan fokus papan ketik */
  const fokus=el.contains(document.activeElement)?document.activeElement.id:"";
- el.innerHTML=`<div class="vk-pick vk-ver"><span class="vk-face" aria-hidden="true"><b>${ver}</b>${VK_BAWAH}</span><select id="vk-ver" aria-label="Daftar kosakata">${VK_VER.map(([v,t])=>`<option value="${v}"${v===S.mode?" selected":""}>${t}</option>`).join("")}</select></div>`
-  +`<div class="vk-pick vk-lv"><span class="vk-face" aria-hidden="true"><span class="vk-t"><b>${hskEsc(r.nama)}</b><small>${angka(r)}</small></span>${VK_BAWAH}</span><span class="vk-prog" aria-hidden="true"><i style="width:${pct}%"></i></span><select id="vk-lv" aria-label="${S.mode==="tek"?"Bidang":"Level"}, angka menunjukkan kata yang dikenali">${d.rows.map(x=>`<option value="${x.v}"${x.v==d.cur?" selected":""}>${hskEsc(x.nama)}${x.kn==null?"":" \u00b7 "+angka(x)}</option>`).join("")}</select></div>`
+ el.innerHTML=`<button type="button" id="vk-ver" class="vk-pick vk-ver" aria-haspopup="dialog" aria-label="Daftar kosakata: ${ver}"><span class="vk-face" aria-hidden="true"><b>${ver}</b>${VK_BAWAH}</span></button>`
+  +`<button type="button" id="vk-lv" class="vk-pick vk-lv" aria-haspopup="dialog" aria-label="${S.mode==="tek"?"Bidang":"Level"}: ${hskEsc(r.nama)}${r.kn==null?"":`, ${r.kn} dari ${r.tot} dikenali`}"><span class="vk-face" aria-hidden="true"><span class="vk-t"><b>${hskEsc(r.nama)}</b><small>${angka(r)}</small></span>${VK_BAWAH}</span><span class="vk-prog" aria-hidden="true"><i style="width:${pct}%"></i></span></button>`
   +`<button type="button" id="vk-filter" aria-expanded="${!!S.vfo}" aria-controls="vfil">${VK_SARING}</button>`;
+ vkTombolSet();
  vkTanda();
  document.body.classList.toggle("vk-buka",!!S.vfo);
  /* tanpa set untuk dipilih (Semua level) di tab Tulis / Ringkasan: panel diberi petunjuk, bukan dibiarkan kosong. Tab Belajar menimpanya dengan jenis kata. */
  $("vfil-jk").innerHTML=S.mode!=="h3"&&!K()?'<p class="vk-kosong">Pilih level dulu untuk memilih set.</p>':"";
- $("vk-ver").onchange=e=>{S.mode=S.vm=e.target.value;S.lv=0;S.ch=0;S.i=0;S.flip=false;vkTutup();render();vkFokus("vk-ver")};
- $("vk-lv").onchange=e=>{const n=+e.target.value;if(S.mode==="h3")S.hl=n;else if(S.mode==="tek")S.tk=n;else S.lv=n;S.ch=0;S.i=0;S.flip=false;vkTutup();render();vkFokus("vk-lv")};
+ $("vk-ver").onclick=lpVer;
+ $("vk-lv").onclick=lpLevel;
  $("vk-filter").onclick=e=>{S.vfo=!S.vfo;document.body.classList.toggle("vk-buka",S.vfo);e.currentTarget.setAttribute("aria-expanded",String(S.vfo))};
  if(fokus)$(fokus).focus({preventScroll:true});
 }
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.vfo){vkTutup();vkFokus()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.vfo&&!(LP&&LP.open)){vkTutup();vkFokus()}});   /* Escape di lembar pilihan hanya menutup lembarnya */
 
 function head(){const hm=S.mode=="hm",vc=S.mode=="hsk"||S.mode=="tek";
  $("bc").innerHTML="";   /* diisi oleh tiap menu materi; halaman Kosakata memakai #vbar */
