@@ -2157,7 +2157,7 @@ const LP_HSK={0:"全",1:"一",2:"二",3:"三",4:"四",7:"五",8:"六"},LP_H3={1:
 const lpPct=p=>p===0?"0%":p<1?"<1%":Math.floor(p)+"%";
 /* baris berprogres: kn = kata dikenali (null = data belum dimuat) dari tot kata yang terbuka */
 const lpBaris=(v,tanda,nama,kn,tot,unit,aktif)=>({v,tanda,nama,aktif,
- ket:kn==null?"Sedang dimuat":tot?`${kn.toLocaleString("id-ID")} dari ${tot.toLocaleString("id-ID")} ${unit} dikenali`:`Belum ada ${unit}`,
+ ket:kn==null?(H3.err?"Belum bisa dimuat":"Sedang dimuat"):tot?`${kn.toLocaleString("id-ID")} dari ${tot.toLocaleString("id-ID")} ${unit} dikenali`:`Belum ada ${unit}`,
  pct:kn==null||!tot?null:kn/tot*100});
 let LP=null;
 function lpDialog(){
