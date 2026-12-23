@@ -1,0 +1,40 @@
+/* Halaman daftar kosakata publik (kosakata*.html). Dipakai bersama aset/halaman.css, yang memuat warna, menu, tombol, dan kaki halaman. */
+.kz .zh,.kz [lang=zh]{font-family:'Noto Serif CJK SC','Songti SC','Source Han Serif SC','Noto Serif SC',SimSun,serif}
+.kz .zl i{font-family:'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif}
+.jj{margin:0 0 18px;font-size:14px;color:var(--mute)}
+.jj a{display:inline-flex;align-items:center;min-height:44px}
+/* lompat ke huruf atau bagian */
+.lp{display:flex;flex-wrap:wrap;gap:6px;margin:26px 0 0;padding:0;list-style:none}
+.lp a{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:600;font-size:15px;text-decoration:none}
+.lp a:hover{border-color:var(--mute)}
+.lp a:active{background:var(--soft)}
+/* satu bagian daftar: tanda huruf di kiri, kata di kanan */
+.bg{margin-top:34px;padding-top:14px;border-top:3px solid var(--w);scroll-margin-top:12px;content-visibility:auto;contain-intrinsic-size:auto 900px}
+.bg h2{margin:0 0 6px;font:700 26px/1.2 Fraunces,Georgia,serif}
+.bg h2 small{margin-left:8px;font:400 14px Inter,system-ui,sans-serif;color:var(--mute)}
+.kt{list-style:none;margin:0;padding:0}
+.kt li{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:2px 12px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+.kt li:first-child{border-top:0}
+.kt .z{font-size:27px;line-height:1.25;font-weight:500}
+.kt .p{margin-left:10px;font-size:15.5px;color:var(--wd)}
+.kt .a{display:block;margin-top:2px;font-size:15.5px;line-height:1.5}
+.kt .c{display:block;margin-top:4px;font-size:16px;line-height:1.55;color:var(--mute)}
+.dg{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer}
+.dg:hover{border-color:var(--mute)}
+.dg:active{background:var(--soft)}
+.dg[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.dg-s{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:900px){.kt{columns:2;column-gap:48px}.kt li{break-inside:avoid;border-top:0;border-bottom:1px solid var(--line)}}
+/* daftar isi (kosakata.html): level HSK sebagai tangga, bidang kerja sebagai daftar */
+.tg{list-style:none;margin:20px 0 0;padding:0}
+.tg a{display:grid;grid-template-columns:minmax(92px,auto) minmax(0,1fr) auto;gap:4px 18px;align-items:baseline;min-height:56px;padding:15px 0;border-top:1px solid var(--line);text-decoration:none}
+.tg li:last-child a{border-bottom:1px solid var(--line)}
+.tg a:hover b{text-decoration:underline;text-underline-offset:4px}
+.tg a:active{background:var(--soft)}
+.tg b{font:700 21px/1.3 Fraunces,Georgia,serif}
+.tg span{color:var(--mute);font-size:15px}
+.tg i{font-style:normal;font-weight:600;font-size:15px;white-space:nowrap}
+.tg.k a{grid-template-columns:minmax(0,1fr) auto}
+.tg.k span{grid-column:1/-1}
+.e1w{--w:var(--e1);--wd:var(--e1d)}.e2w{--w:var(--e2);--wd:var(--e2d)}.e3w{--w:var(--e3);--wd:var(--e3d)}.e4w{--w:var(--e4);--wd:var(--e4d)}.e5w{--w:var(--e5);--wd:var(--e5d)}
+@media(max-width:520px){.tg a{grid-template-columns:minmax(0,1fr) auto}.tg span{grid-column:1/-1;grid-row:2}}
