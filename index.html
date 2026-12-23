@@ -1123,7 +1123,7 @@ html.booting #authgate{display:none!important}
    <ul class="lp-fs">
     <li class="lp-f"><span class="lp-el e1" aria-hidden="true">木</span><b>Kosakata HSK 2.0</b><small>HSK 1–6, 5.000 kata dengan kalimat contoh. Audio untuk HSK 1–5.</small><span class="lp-chip ok">Gratis</span></li>
     <li class="lp-f"><span class="lp-el e1" aria-hidden="true">木</span><b>Kosakata HSK 3.0</b><small>Level 1–5, 3.600 kata</small><span class="lp-chip">Sebagian gratis</span></li>
-    <li class="lp-f"><span class="lp-el e1" aria-hidden="true">木</span><b>Kosakata teknis</b><small>Bandara, harga dan negosiasi bisnis, keuangan dan akuntansi, serta pertambangan dan smelter</small><span class="lp-chip">Sebagian gratis</span></li>
+    <li class="lp-f"><span class="lp-el e1" aria-hidden="true">木</span><b>Kosakata teknis</b><small>Bandara, negosiasi bisnis, keuangan dan akuntansi, pertambangan dan smelter, serta pekerjaan pabrik: area, peralatan, keselamatan, dan proses kerja</small><span class="lp-chip">Sebagian gratis</span></li>
     <li class="lp-f"><span class="lp-el e2" aria-hidden="true">水</span><b><span lang="zh">语法</span> Tata bahasa</b><small>143 pelajaran dengan contoh kalimat</small><span class="lp-chip">Sebagian gratis</span></li>
     <li class="lp-f"><span class="lp-el e3" aria-hidden="true">土</span><b><span lang="zh">阅读</span> Cerita</b><small>68 cerita bertingkat</small><span class="lp-chip">Sebagian gratis</span></li>
     <li class="lp-f"><span class="lp-el e4" aria-hidden="true">火</span><b><span lang="zh">练习</span> Latihan</b><small>11 jenis latihan</small><span class="lp-chip">Sebagian gratis</span></li>
@@ -1154,7 +1154,7 @@ html.booting #authgate{display:none!important}
   <section class="lp-sec" aria-labelledby="lp-tanyajawab">
    <h2 id="lp-tanyajawab">Pertanyaan yang sering muncul</h2>
    <details class="lp-q"><summary>Apakah akun gratis ada batas waktunya?</summary><p>Tidak. Seluruh kosakata HSK 1–6 dan menu 汉字 tetap terbuka selama akunmu ada. Bagian lain bisa dicoba sebagian. Rinciannya ada di halaman <a href="langganan.html#bandingkan">Langganan</a>.</p></details>
-   <details class="lp-q"><summary>Apa beda HSK 2.0 dan HSK 3.0?</summary><p>HSK 2.0 adalah susunan lama dengan 6 level. HSK 3.0 adalah susunan baru dengan 9 level dan daftar kata yang lebih panjang. Di Zenta 汉 keduanya dipisah supaya tidak tercampur.</p></details>
+   <details class="lp-q"><summary>Apa beda HSK 2.0 dan HSK 3.0?</summary><p>HSK 2.0 adalah susunan lama dengan 6 level. HSK 3.0 adalah susunan baru dengan 9 level dan daftar kata yang lebih panjang, dan dipakai di ujian HSK sejak 13 Desember 2026. Di Zenta 汉 keduanya dipisah supaya tidak tercampur.</p></details>
    <details class="lp-q"><summary>Bisa dipakai di HP?</summary><p>Bisa. Zenta 汉 berjalan di browser HP dan komputer, dan bisa dipasang ke layar utama seperti aplikasi.</p></details>
    <details class="lp-q"><summary>Bagaimana cara berlangganan?</summary><p>Daftar gratis dulu, lalu ikuti empat langkah di halaman <a href="cara-berlangganan.html">Cara berlangganan</a>. Paket dan isinya bisa dibandingkan di halaman <a href="langganan.html">Langganan</a>.</p></details>
    <details class="lp-q"><summary>Emailku dipakai untuk apa?</summary><p>Untuk masuk, verifikasi akun, dan sesekali kabar pembaruan situs. Tiap kabar punya tautan berhenti berlangganan.</p></details>
@@ -2046,7 +2046,7 @@ const K=()=>S.mode=="tek"?S.tk:S.mode=="gr"?S.gs:S.mode=="rd"?S.rl:S.mode=="lt"?
    HSKV: dipakai di breadcrumb, ringkasan progres, dan kartu catatan ujian.
    Pemisah suku kata diuji pada seluruh 1.200 kata HSK 1-4 dan 1.300 kata HSK 5: tidak ada yang gagal digabung ulang. */
 const HSKV={std:"HSK 2.0",levels:[1,2,3,4,7,8],total:5000,per:{1:150,2:150,3:300,4:600,7:1300,8:2500},
- asof:"4 Nov 2026",last20:"7 November 2026",first30:"13 Desember 2026",
+ last20:"7 November 2026",first30:"13 Desember 2026",
  src:"https://www.chinesetest.cn"};
 const TONE_KEY="ui_nada";
 function toneOn(){try{return localStorage.getItem(TONE_KEY)==="1"}catch(e){return false}}
@@ -3686,8 +3686,8 @@ document.addEventListener("keydown",e=>{if(e.key=="Escape"&&$("srch").style.disp
         <summary><span>Daftar kosakata: ${HSKV.std} · HSK 1–6 · ${HSKV.total.toLocaleString("id-ID")} kata</span>${IK.maju}</summary>
         <div class="vbd">
           <p>Situs ini memakai daftar <b>${HSKV.std}</b>: ${HSKV.levels.map(L=>HSKV.per[L].toLocaleString("id-ID")).join(" + ")} = <b>${HSKV.total.toLocaleString("id-ID")}</b> kata untuk HSK 1–6. HSK 5 memakai daftar resmi 1.300 kata dan dikelompokkan per pelajaran buku 5上 dan 5下. HSK 6 memakai daftar resmi 2.500 kata dan dikelompokkan per pelajaran buku 6上 dan 6下; kata yang pelajarannya belum bisa dipastikan ada di bab Pelengkap. Kata yang ada di tabel 生词 buku tetapi tidak masuk daftar resmi (超纲词 dan beberapa kata indeks) ditambahkan di pelajaran yang sama dan diberi tanda <b>tambahan buku</b>; kata ini tidak dihitung dalam ${HSKV.total.toLocaleString("id-ID")} kata.</p>
-          <p>Menurut sumber sekunder per ${HSKV.asof}, ujian HSK reguler format lama yang terakhir dijadwalkan <b>${HSKV.last20}</b>, dan ujian format baru (HSK 3.0) yang pertama <b>${HSKV.first30}</b>. Pada HSK 3.0, HSK 4 berisi <b>2.000 kata</b>, sekitar 800 kata lebih banyak daripada daftar HSK 1–4 di situs ini (${(HSKV.per[1]+HSKV.per[2]+HSKV.per[3]+HSKV.per[4]).toLocaleString("id-ID")} kata).</p>
-          <p>Tanggal itu <b>belum dipastikan ke sumber resmi</b>. Kalau kamu akan ikut ujian, periksa <a href="${HSKV.src}" target="_blank" rel="noopener noreferrer">chinesetest.cn</a> dan pusat ujian tempatmu mendaftar.</p>
+          <p>Sejak <b>${HSKV.first30}</b> ujian HSK memakai format baru, HSK 3.0. Ujian reguler format HSK 2.0 yang terakhir di kalender resmi berlangsung ${HSKV.last20}. Pada HSK 3.0, HSK 4 berisi <b>2.000 kata</b>, sekitar 800 kata lebih banyak daripada daftar HSK 1–4 di situs ini (${(HSKV.per[1]+HSKV.per[2]+HSKV.per[3]+HSKV.per[4]).toLocaleString("id-ID")} kata).</p>
+          <p>Kalau kamu akan ikut ujian, pelajari juga daftar HSK 3.0 di menu Kosakata. Jadwal dan pendaftaran ada di <a href="${HSKV.src}" target="_blank" rel="noopener noreferrer">chinesetest.cn</a>.</p>
         </div>`;
     hbSlot(v,"hb-info").appendChild(info);
     /* catatan daftar HSK 3.0, tepat di bawah catatan HSK 2.0 */
@@ -4296,7 +4296,7 @@ function downloadBackup(){
    const utama=p.active.length?p.active[0].id:'';   /* langkah berprioritas tertinggi yang masih ada isinya */
    panel.innerHTML=`<div class="hb-card-h"><h3 class="exam-title">学习计划 · Rencana Belajar Adaptif</h3>${p.mins?`<span class="hb-chip">Sekitar ${p.mins} menit</span>`:''}</div>
      <p>Urutan sesi disusun dari data yang tersimpan di perangkat: pengulangan yang jatuh tempo, bank kesalahan, lalu kosakata yang belum dinilai. Estimasi waktu bersifat perkiraan, bukan batas waktu.</p>
-     <ol class="adaptive-steps">${p.steps.map((x,i)=>`<li class="adaptive-step ${x.count===0?'is-done':''}"><span class="adaptive-num" aria-hidden="true">${i+1}</span><div class="adaptive-copy"><b>${x.title}</b><span>${x.detail} · sekitar ${x.mins} menit</span></div>${x.count===0&&x.action!=='new'?`<span class="hb-idle">${IK.cek}Selesai</span>`:`<button type="button" class="hb-btn${x.id===utama?' pri':''}" data-adaptive="${x.action}">${lbl(x)}</button>`}</li>`).join('')}</ol>
+     <ol class="adaptive-steps">${p.steps.map((x,i)=>`<li class="adaptive-step ${x.count===0?'is-done':''}"><span class="adaptive-num" aria-hidden="true">${i+1}</span><div class="adaptive-copy"><b>${x.title}</b><span>${x.detail}${x.count===0?"":` · sekitar ${x.mins} menit`}</span></div>${x.count===0&&x.action!=='new'?`<span class="hb-idle">${IK.cek}Selesai</span>`:`<button type="button" class="hb-btn${x.id===utama?' pri':''}" data-adaptive="${x.action}">${lbl(x)}</button>`}</li>`).join('')}</ol>
      <p class="adaptive-note">Saran praktis: selesaikan sesi yang prioritasnya lebih tinggi terlebih dahulu. Jika tidak ada kartu jatuh tempo atau kesalahan, langsung mulai kosakata baru.</p>`;
    hbSlot(v,'hb-rencana').appendChild(panel);
    panel.querySelectorAll('[data-adaptive]').forEach(b=>b.addEventListener('click',()=>{
