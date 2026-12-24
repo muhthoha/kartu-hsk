@@ -113,7 +113,8 @@ BIDANG = [
  ("pabrik", "Pekerjaan pabrik", "pekerjaan pabrik", [(13, "Pekerjaan"), (14, "Area pabrik"), (15, "Peralatan"), (16, "Keselamatan"), (17, "Proses kerja")], "Jabatan, area, peralatan, rambu keselamatan, dan serah terima shift."),
 ]
 TEK = {b: [(j, [c for c in D if c[3] == l and c[0]]) for l, j in S] for b, _, _, S, _ in BIDANG}
-TOTAL = {b: sum(1 for c in D for l, _ in S if c[3] == l or (l == 5 and c[3] == 12)) for b, _, _, S, _ in BIDANG}   # 12 = Bandara Lanjutan, digabung ke Bandara
+GABUNG = {12: 5, 20: 5, 21: 6, 22: 10, 23: 11, 24: 13, 25: 14, 26: 15, 27: 16, 28: 17}   # sama dengan TK_GAB di index.html: level tambahan -> bidang tempat tampilnya
+TOTAL = {b: sum(1 for c in D for l, _ in S if GABUNG.get(c[3], c[3]) == l) for b, _, _, S, _ in BIDANG}
 semua = [c for L in HSK.values() for c in L] + H3["D"] + [c for G in TEK.values() for _, L in G for c in L]
 KODE = kode(sorted({c[0] + "|" + c[1] for c in semua}))
 HUB = [("Beranda", ""), ("Daftar kosakata", "kosakata.html")]
