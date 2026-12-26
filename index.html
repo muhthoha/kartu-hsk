@@ -367,7 +367,7 @@ html.boot-fail #boot .bt-el span{animation:none;opacity:.55}
 @keyframes bt-slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 @media (prefers-reduced-motion:reduce){#boot{transition:none}#boot .bt-el span{animation:none;opacity:1}#boot .bt-bar i{animation:none;width:100%;opacity:.55}}
 </style>
-<link rel="stylesheet" href="aset/tur.css?v=1"><script src="aset/tur.js?v=6" defer></script><link rel="stylesheet" href="aset/bahan-ajar.css?v=9"><script src="aset/bahan-ajar.js?v=8" defer></script></head><body><div id="boot" role="status" aria-live="polite" aria-busy="true">
+<link rel="stylesheet" href="aset/tur.css?v=1"><script src="aset/tur.js?v=6" defer></script><link rel="stylesheet" href="aset/bahan-ajar.css?v=9"><script src="aset/bahan-ajar.js?v=9" defer></script></head><body><div id="boot" role="status" aria-live="polite" aria-busy="true">
  <div class="bt-in">
   <div class="bt-logo" aria-hidden="true"><span class="zl">Zenta<i lang="zh">汉</i></span></div>
   <div class="bt-sub">Belajar Mandarin Harian</div>
@@ -2386,7 +2386,7 @@ ${bms.length?`<section class="hb-sec" aria-labelledby="hb-bm-h"><h3 class="hb-lb
 </div>`;
  v.querySelectorAll(".tl").forEach(b=>b.onclick=()=>goMode(b.dataset.m));$("hs").onclick=openS;
  if($("rsm"))$("rsm").onclick=()=>goMode(LM._,true);
- if(window.zBj&&window.zBj.kartu)window.zBj.kartu($("hb-bj"),CH[7]||[]);   /* kartu "Lanjutkan 课件" khusus pemilik (aset/bahan-ajar.js) */
+ if(window.zBj&&window.zBj.kartu)window.zBj.kartu($("hb-bj"),CH[7]||[]);   /* kartu "Lanjutkan 课件" untuk pemilik dan pelanggan (aset/bahan-ajar.js) */
  v.querySelectorAll(".bm").forEach(b=>b.onclick=()=>{const[s,l,i]=b.dataset.k.split("|");openGr(s,l,i)});
 }
 function renderGr(v){

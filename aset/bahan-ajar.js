@@ -1,12 +1,14 @@
 /* 课件 Bahan ajar HSK 5 untuk Zenta 汉: penampil slide satu pelajaran satu bahan ajar. Gaya: aset/bahan-ajar.css. Dimuat dari index.html (defer).
 
    Siapa yang bisa membuka
-   - Hanya akun pemilik (peran "owner"/"pemilik"). Chip 课件 di pilihan bagian Materi disembunyikan untuk akun lain (atribut hidden).
-     Itu hanya kemudahan tampilan: yang menjaga isinya adalah server (lihat bawah), jadi menampilkan chip lewat konsol tidak membuka apa pun.
+   - Pemilik dan pelanggan Zenta 汉+: akun yang mendapat akses penuh menurut hskAuth.penuh() (pemilik, langganan aktif, trial bertanggal yang
+     belum lewat), sama dengan isi berbayar lain. Akun gratis dan langganan yang sudah habis tetap melihat chip 课件, tapi isinya diganti kotak gembok
+     (kunciHTML di index.html) dengan ajakan berlangganan. Gembok di tampilan hanya kemudahan: yang menjaga isinya adalah server (lihat bawah),
+     jadi mengubah tampilan lewat konsol tidak membuka apa pun.
 
    Dari mana isinya
    - Isi slide (teks buku dan penjelasan laoshi) TIDAK ada di repo. Diminta ke server: POST hsk-u-isi {secret: token sesi, paket: "bj5"}.
-     Workflow n8n hanya melayani paket bj5 kepada pemilik. Jawaban: {ok, paket, v, D: [slide, ...]}. Salinan disimpan di Cache API
+     Workflow n8n melayani paket bj5 kepada pemilik, akun langganan, dan trial bertanggal (aturan sama dengan paket berbayar lain); akun lain dijawab 403. Jawaban: {ok, paket, v, D: [slide, ...]}. Salinan disimpan di Cache API
      (zenta-isi-v2, kunci /__isi/bj5/<email>), dihapus bersama isi khusus lainnya saat keluar. Tiap 课件 dibuka, salinan tampil dulu, lalu penampil bertanya ke server
      lewat POST {secret, paket, cek: 1} (jawaban ringan: n dan ck, sidik jari seluruh isi). Bila ck atau n berbeda dari yang tersimpan di salinan,
      isi diunduh penuh. Tanpa cek ini, pelajaran baru di server tidak muncul sampai salinan lama kedaluwarsa. Salinan tanpa ck (buatan versi lama) diunduh ulang.
@@ -74,8 +76,11 @@
  /* ---- akun ---- */
  function ownerLS(){try{var a=JSON.parse(localStorage.getItem("acct_auth")||"null");return !!(a&&(a.peran==="owner"||a.peran==="pemilik")&&typeof a.exp==="number"&&a.exp>Date.now()/1000)}catch(x){return false}}
  function owner(){try{var a=window.hskAuth,p=a?String(a.peran()||""):"";if(p==="owner"||p==="pemilik")return true}catch(x){}return ownerLS()}
+ /* boleh membuka 课件: pemilik atau akun berakses penuh (pelanggan Zenta 汉+, trial bertanggal); server memeriksa ulang */
+ function akses(){if(owner())return true;try{var a=window.hskAuth;return !!(a&&a.penuh&&a.penuh())}catch(x){return false}}
+ function masuk(){try{var a=window.hskAuth;return !!(a&&a.email&&a.email())}catch(x){return false}}
  function akun(){try{var a=window.hskAuth;return{e:String(a.email()||""),t:String(a.token?a.token()||"":"")}}catch(x){return{e:"",t:""}}}
- function syncChip(){var b=$("n-bj");if(b)b.hidden=!owner()}
+ function syncChip(){var b=$("n-bj");if(b)b.hidden=!(masuk()||owner())}
 
  /* ---- pilihan tampilan (per perangkat) ---- */
  try{var o=JSON.parse(localStorage.getItem("bj_opt")||"null");if(o&&typeof o==="object"){ui.py=o.py!==0;ui.id=o.id===1;if(UKURAN.indexOf(o.z)>=0)ui.z=o.z}}catch(x){}
@@ -122,7 +127,7 @@
  function pindahLama(){
   try{
    var lama=localStorage.getItem("bj_pos");
-   if(lama===null||!owner())return;
+   if(lama===null||!akses())return;
    var q=JSON.parse(lama),o=bacaPos();
    if(q&&q.at&&typeof q.at==="object")Object.keys(q.at).forEach(function(k){var l=+k,i=+q.at[k];if(!o[l]&&l>=1&&l<=MAXL&&i>=0&&Math.floor(i)===i)o[l]=[i,+q.last===l?1:0,0,"",""]});
    if(q&&+q.last>=1&&+q.last<=MAXL&&!o[+q.last])o[+q.last]=[0,1,0,"",""];
@@ -208,7 +213,7 @@
  function flatRaw(D){var o=[];D.forEach(function(x){if(isArr(x))x.forEach(function(y){o.push(y)});else o.push(x)});return o}
  function muat(paksa){
   if(st.p)return st.p;
-  if(!owner()){st.s="bukan";lepas();return Promise.resolve()}
+  if(!akses()){st.s="bukan";lepas();return Promise.resolve()}
   var a=akun();st.s="load";
   st.p=(paksa?Promise.resolve(null):cacheGet(a.e)).then(function(c){
    if(c&&c.v===VER&&apply(c.D)){
@@ -664,12 +669,18 @@
 
  /* ---- tampilan ---- */
  function msg(h){return '<div class="bj"><div class="bj-msg" role="status">'+h+'</div></div>'}
+ /* akun gratis / langganan habis: kotak gembok yang sama dengan bagian berbayar lain (kunciHTML di index.html) */
+ function gembok(){
+  var j="课件 Bahan ajar khusus pelanggan",t="Bahan ajar HSK 5 per pelajaran, mengikuti urutan buku HSK 标准教程 5, lengkap dengan 生词, 课文, penjelasan kata, dan latihan yang bisa diisi. Berlangganan Zenta 汉+ untuk membuka semua pelajaran.";
+  try{if(typeof kunciHTML==="function")return '<div class="bj">'+kunciHTML(j,t,"课件 Bahan ajar HSK 5")+'</div>'}catch(x){}
+  return msg('<p>Bagian 课件 khusus pelanggan Zenta 汉+.</p>');
+ }
  function draw(){
   if(!el||!el.isConnected)return;
   var host=el.parentNode;
-  if(!owner()){bcSet("");swap(host,msg('<p>Bagian 课件 khusus akun pemilik.</p>'));return}
+  if(!akses()){bcSet("");swap(host,gembok());return}
   if(st.s==="sesi"){bcSet("");swap(host,msg('<p>Sesi berakhir. Silakan masuk lagi untuk membuka bahan ajar.</p>'));return}
-  if(st.s==="bukan"){bcSet("");swap(host,msg('<p>Akun ini tidak punya akses ke bahan ajar.</p>'));return}
+  if(st.s==="bukan"){bcSet("");swap(host,msg('<p>Server belum mencatat akun ini sebagai pelanggan, jadi bahan ajar belum terbuka.</p><p><button type="button" class="lk-a" data-langganan="课件 Bahan ajar HSK 5">Hubungi pengelola</button></p>'));return}
   if((st.s==="load"||st.s==="idle")&&!st.slides.length){bcSet("");swap(host,msg('<p>Memuat bahan ajar…</p>'));return}
   if(st.s==="net"&&!st.slides.length){bcSet("");swap(host,msg('<p>Bahan ajar belum bisa dimuat. Periksa koneksi, lalu coba lagi.</p><p><button type="button" id="bj-ulang">Coba lagi</button></p>'));var u=$("bj-ulang");if(u)u.onclick=function(){muat(true)};return}
   if(minta&&st.slides.length){var m=minta;minta=0;if(st.by[m]){open(m);return}ui.v="list"}
@@ -729,7 +740,7 @@
  /* daftar pelajaran */
  function drawList(){
   var host=el.parentNode,from=ui.buku===2?PERBUKU+1:1,to=ui.buku===2?MAXL:PERBUKU,h='',l;
-  h+='<div class="bj"><div><h2 class="bj-h2"><span lang="zh">课件</span>Bahan ajar HSK 5</h2><p class="bj-lead">Satu pelajaran satu bahan ajar, mengikuti urutan buku HSK 标准教程 5. Khusus akun pemilik.</p><p class="bj-lead">Latihan bisa diisi langsung di slide. Isian dan pilihan diperiksa dengan kunci; untuk jawaban tulis, minta dinilai di chat Claude: “nilai jawaban 课件 pelajaran 1”.</p></div>';
+  h+='<div class="bj"><div><h2 class="bj-h2"><span lang="zh">课件</span>Bahan ajar HSK 5</h2><p class="bj-lead">Satu pelajaran satu bahan ajar, mengikuti urutan buku HSK 标准教程 5. Khusus pelanggan Zenta 汉+.</p><p class="bj-lead">Latihan bisa diisi langsung di slide. Isian dan pilihan diperiksa dengan kunci; untuk jawaban tulis, minta dinilai di chat Claude: “nilai jawaban 课件 pelajaran 1”.</p></div>';
   h+='<div class="bj-ljs" id="bj-lj"></div>';
   h+='<div class="bj-seg" role="group" aria-label="Pilih buku"><button type="button" data-b="1" aria-pressed="'+(ui.buku===1)+'"><b lang="zh">5 上</b>Pelajaran 1 sampai '+PERBUKU+'</button><button type="button" data-b="2" aria-pressed="'+(ui.buku===2)+'"><b lang="zh">5 下</b>Pelajaran '+(PERBUKU+1)+' sampai '+MAXL+'</button></div>';
   h+='<ul class="bj-grid">';
@@ -760,7 +771,7 @@
   if(isArr(t))titles=t;
   else if(!titles.length&&typeof CH!=="undefined"&&CH&&isArr(CH[7]))titles=CH[7];
   if(!slot)return;
-  var r=owner()?terakhir():null;
+  var r=akses()?terakhir():null;
   if(!r){slot.innerHTML="";return}
   slot.innerHTML='<button type="button" class="rsm bj-rsm" id="rsm-bj"><span>'+isiLanjut(r,r.i,r.n)+'</span><span>'+IC.kanan+'</span></button>';
   slot.firstChild.onclick=function(){titip=r.l;var b=$("n-bj");if(b)b.click()};
@@ -1003,7 +1014,7 @@
   syncChip();
   var d=document.createElement("div");d.className="bj-slot";view.innerHTML="";view.appendChild(d);
   el=d;pres=null;
-  if(!owner()){draw();return}
+  if(!akses()){lepas();draw();return}
   if(st.s==="ok"&&st.slides.length){if(ui.v==="pres")realign=true;draw();return}   /* isi sudah ada di memori: cukup tampilkan */
   if(st.s==="bukan"||st.s==="sesi"){draw();return}
   draw();muat();
@@ -1014,7 +1025,13 @@
  pindahLama();
  var r0=terakhir();if(r0&&r0.l>PERBUKU)ui.buku=2;
  kartu($("hb-bj"));                                          /* beranda bisa sudah digambar sebelum berkas ini jalan */
- try{if(window.hskAuth&&window.hskAuth.onMasa)window.hskAuth.onMasa(syncChip)}catch(x){}
+ /* jenis akun berubah (mis. langganan habis saat tarik sinkron): isi yang sudah dimuat dilepas dan gembok tampil lagi */
+ function cekMasa(){
+  syncChip();
+  if(!akses()){var a=akun();if(a.e)cacheDel(a.e);lepas();st.s="idle";kartu($("hb-bj"));if(el&&el.isConnected)draw();return}
+  if(st.s==="bukan"){st.s="idle";if(el&&el.isConnected){draw();muat()}}   /* baru berlangganan: coba minta isi lagi */
+ }
+ try{if(window.hskAuth&&window.hskAuth.onMasa)window.hskAuth.onMasa(cekMasa)}catch(x){}
  /* keluar akun / ganti akun di tab lain: isi yang sudah dimuat tidak boleh tertinggal untuk akun berikutnya */
- window.addEventListener("storage",function(ev){if(ev.key==="acct_auth"){syncChip();if(!owner())lepas()}});
+ window.addEventListener("storage",function(ev){if(ev.key==="acct_auth"){syncChip();if(!akses())lepas()}});
 })();
