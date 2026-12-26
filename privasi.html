@@ -44,12 +44,12 @@ a{color:var(--ink)}
 <main class="doc">
 <div class="el" aria-hidden="true"><span>木</span><span>水</span><span>土</span><span>火</span><span>金</span></div>
 <h1>Kebijakan Privasi</h1>
-<p class="meta">Pembaruan terakhir: 16 November 2026. Berlaku sejak 16 November 2026.</p>
+<p class="meta">Pembaruan terakhir: 26 Desember 2026. Berlaku sejak 26 Desember 2026.</p>
 
 <div class="ring"><b class="tt">Ringkasnya</b>
 <ul>
 <li>Kami menyimpan emailmu, password dalam bentuk hash (sandi satu arah, bukan password aslinya), dan kemajuan belajarmu.</li>
-<li>Kami tidak menjual datamu, tidak memasang iklan, dan tidak memakai alat analitik dari pihak ketiga.</li>
+<li>Kami tidak menjual datamu dan tidak memasang iklan. Untuk menghitung jumlah pengunjung, situs memakai PostHog, layanan analitik dari pihak ketiga, tanpa merekam layarmu dan tanpa mengirim emailmu (bagian 2).</li>
 <li>Zenta mencatat peristiwa pemakaian dengan kode acak per perangkat, tanpa email dan tanpa alamat IP, untuk melihat bagian mana yang perlu diperbaiki.</li>
 <li>Alamat IP tetap dipakai terpisah untuk keamanan, dan dihapus otomatis setelah 30 hari (bagian 2).</li>
 <li>Situs tidak memproses pembayaran. Kamu membayar lewat QRIS di aplikasi pembayaranmu sendiri.</li>
@@ -76,6 +76,11 @@ a{color:var(--ink)}
 <dt>Untuk apa</dt><dd>Melihat bagian mana yang perlu diperbaiki. Pencatatan tidak berjalan bila peramban mengirim sinyal Do Not Track atau Global Privacy Control, atau bila penyimpanan situs dimatikan.</dd>
 <dt>Berapa lama</dt><dd>90 hari, lalu dihapus otomatis. Pengecualian: penanda bahwa akun menjadi langganan disimpan sebagai hash email (bukan email) dan tidak ikut terhapus.</dd></dl></section>
 
+<section class="kt"><h3>Analitik pengunjung (PostHog)</h3><dl>
+<dt>Apa</dt><dd>Halaman yang kamu buka dan kapan halaman itu ditinggalkan, alamat halaman tanpa bagian setelah tanda tanya, situs asal kunjunganmu, serta jenis peramban, perangkat, dan ukuran layar. Tiap catatan memakai kode acak buatan PostHog yang disimpan di localStorage. Emailmu tidak pernah dikirim ke PostHog, klik tidak dicatat otomatis, dan layarmu tidak direkam. Saat data dikirim, PostHog juga menerima alamat IP-mu dan bisa memakainya untuk memperkirakan negara dan kotamu.</dd>
+<dt>Untuk apa</dt><dd>Menghitung berapa orang yang berkunjung dan halaman mana yang paling sering dibuka. Pencatatan ini tidak berjalan bila peramban mengirim sinyal Do Not Track atau Global Privacy Control. Halaman verifikasi email dan halaman berhenti berlangganan tidak ikut dicatat.</dd>
+<dt>Berapa lama</dt><dd>Selama masa simpan data pada paket PostHog yang kami pakai, lalu dihapus oleh PostHog. Data ini tersimpan di server PostHog di Amerika Serikat.</dd></dl></section>
+
 <section class="kt"><h3>Alamat IP dan catatan keamanan</h3><dl>
 <dt>Apa</dt><dd>Saat kamu mendaftar, masuk, atau mengirim saran, alamat IP-mu (IPv6: bagian awalnya saja) ditulis di tabel batas laju. IP yang memicu email pendaftaran juga ditulis di catatan pengiriman email, berdampingan dengan email tujuan.</dd>
 <dt>Untuk apa</dt><dd>Membatasi tebakan password, pendaftaran massal, dan spam.</dd>
@@ -92,11 +97,11 @@ a{color:var(--ink)}
 <dt>Berapa lama</dt><dd>Data pembayaranmu ada pada penyedia pembayaranmu. Pesan dan bukti di Telegram sampai pengelola menghapusnya.</dd></dl></section>
 
 <section class="kt"><h3>Di perangkatmu</h3><dl>
-<dt>Apa</dt><dd>Situs tidak memasang cookie. Situs memakai penyimpanan peramban (localStorage, sessionStorage, Cache API) untuk tanda masuk dan emailmu, salinan kemajuan belajar, pilihan tema, kode acak perangkat, dan isi khusus pelanggan yang sudah kamu muat.</dd>
+<dt>Apa</dt><dd>Situs tidak memasang cookie. Situs memakai penyimpanan peramban (localStorage, sessionStorage, Cache API) untuk tanda masuk dan emailmu, salinan kemajuan belajar, pilihan tema, kode acak perangkat (termasuk kode analitik PostHog), dan isi khusus pelanggan yang sudah kamu muat.</dd>
 <dt>Untuk apa</dt><dd>Menjaga kamu tetap masuk dan membuat situs cepat.</dd>
 <dt>Berapa lama</dt><dd>Sampai kamu keluar atau menghapus data situs. Sesi masuk berlaku 14 hari. Di perangkat bersama, hapus data situs setelah belajar.</dd></dl></section>
 
-<p>Untuk menjalankan situs, kami memakai layanan hosting, pengiriman email, dan Telegram. Mereka memproses data sesuai kebijakan masing-masing, dan sebagian berada di luar Indonesia.</p>
+<p>Untuk menjalankan situs, kami memakai layanan hosting, pengiriman email, Telegram, dan PostHog. Mereka memproses data sesuai kebijakan masing-masing, dan sebagian berada di luar Indonesia.</p>
 
 <h2 id="hak">3. Hakmu atas datamu</h2>
 <ul>
@@ -104,7 +109,7 @@ a{color:var(--ink)}
 <li><b>Memperbaiki.</b> Kirim permintaan bila ada data yang salah.</li>
 <li><b>Menghapus.</b> Kamu bisa meminta akun dihapus. Kami menghapus akunmu, kemajuan belajarmu, dan catatan yang memuat emailmu di server kami, serta pesan di Telegram yang ada di tangan kami. Salinan di layanan lain mengikuti kebijakan layanan itu. Salinan di perangkatmu tetap ada sampai kamu menghapus data situs.</li>
 <li><b>Berhenti dari pengumuman.</b> Pakai tautan berhenti berlangganan di email pengumuman.</li>
-<li><b>Menolak pencatatan pemakaian.</b> Aktifkan Do Not Track atau Global Privacy Control di peramban, atau matikan penyimpanan situs.</li>
+<li><b>Menolak pencatatan pemakaian dan analitik.</b> Bila Do Not Track atau Global Privacy Control aktif di peramban, kedua pencatatan itu berhenti. Mematikan penyimpanan situs hanya menghentikan catatan pemakaian Zenta.</li>
 </ul>
 <p>Cara mengajukan: lewat Saran &amp; masukan saat kamu sudah masuk, atau lewat Telegram. Kami bisa meminta konfirmasi bahwa akun itu milikmu. Kami menanggapi dalam 3x24 jam setelah permintaan diterima dan identitasmu terkonfirmasi.</p>
 
