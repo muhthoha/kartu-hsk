@@ -52,7 +52,7 @@ def halaman(berkas, judul, desk, h1, lead, isi, ajak, remah):
     kembali = '<p class="jj"><a href="kosakata.html">Semua daftar kosakata</a></p>' if berkas != "kosakata.html" else ""
     return f'''<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src https://n8n.zenta.web.id; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://us-assets.i.posthog.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src https://n8n.zenta.web.id https://us.i.posthog.com https://us-assets.i.posthog.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{E(judul)}</title>
 <meta name="description" content="{E(desk)}">
@@ -69,6 +69,7 @@ def halaman(berkas, judul, desk, h1, lead, isi, ajak, remah):
 <link rel="stylesheet" href="aset/halaman.css?v=2"><link rel="stylesheet" href="aset/kosakata.css?v=1">
 <script src="aset/halaman.js?v=3"></script><script src="aset/kosakata.js?v=1" defer></script>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<script src="aset/analitik.js?v=1" defer></script>
 </head>
 <body class="kz" data-hal="kosakata">
 {SIMBOL}
