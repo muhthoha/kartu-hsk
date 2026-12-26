@@ -68,3 +68,6 @@ python3 tools/audio_kata/buat_audio_nada.py kata --daftar kata.json --model <Mel
 python3 tools/audio_kata/buat_audio_nada.py kata ... --lagi      # versi tambahan untuk yang belum lolos
 ```
 Sekitar 3 detik per kata per proses dan 3 sampai 4 detik per kalimat (lebih lambat dari alat lama karena beberapa versi). Pinyin kalimat tetap dari `pinyin_kalimat.py`; periksa dulu huruf berbunyi ganda. Yang perlu dikoreksi pada tahap ini, selain daftar lama: 调 (调紧, 调到) tiáo, 长 (panjang) cháng, 拧 nǐng, 卡住 qiǎzhù, 铺着 pūzhe, 系安全带 jì, 转 (berputar) zhuàn, 教 jiāo, 抽干 gān, 落下 luò, 一千 dan 一万 (yì, yí), 十一 dan 一楼 (yī).
+
+## Kalimat berbentuk dialog (口头禅, 26 Des 2026)
+Kalimat contoh "A：…B：…" dibuat dengan `buat_audio_dialog.py`: huruf A dan B tidak dibaca, tiap giliran dibuat sendiri, lalu disambung dengan jeda 0,45 detik. Pinyin tiap giliran dari `pinyin_kalimat.py` (pecah dulu per giliran). Setelah itu jalankan `--indeks` seperti biasa dan naikkan `?v=`.
