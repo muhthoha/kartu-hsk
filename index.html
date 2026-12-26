@@ -2365,7 +2365,7 @@ function renderHome(v){
  /* 词汇: tiga daftar kosakata dalam satu kartu, sama seperti satu menu 词汇 di navigasi. [mode, nama, dikenali, total, terakhir] */
  const V=[["hsk","HSK 2.0",kn(hs),hs.length,LM.hsk],["h3","HSK 3.0",Object.values(M3).filter(x=>x==1).length,H3.ok?H3.tot:H3N,LM.h3],["tek","Teknis",kn(tk),tk.length,LM.tek],["kb","口头禅",kn(kb),kb.length,LM.kb]];
  /* empat bagian lain. [mode, unsur, hanzi, nama, keterangan, selesai, total (0 = tanpa batang progres), terakhir] */
- const T=[["gr","水","语法","Tata bahasa",`${nf(gd)} / ${nf(gt)} poin dipahami`,gd,gt,LM.gr],["rd","土","阅读","Membaca",`${rn} / ${RD.length} cerita dibaca`,rn,RD.length,LM.rd],["lt","火","练习","Latihan","11 jenis latihan, termasuk Workbook HSK 1-5 dan HSKK",0,0,LM.lt],["hz","金","汉字","Aksara","214 radikal, 38 goresan, 7 aturan urutan",0,0,LM.hz]];
+ const T=[["gr","水","语法","Tata bahasa",`${nf(gd)} / ${nf(gt)} poin dipahami`,gd,gt,LM.gr],["rd","土","阅读","Membaca",`${rn} / ${RD.length} cerita dibaca`,rn,RD.length,LM.rd],["lt","火","练习","Latihan","11 jenis latihan, termasuk Workbook HSK 1-6 dan HSKK",0,0,LM.lt],["hz","金","汉字","Aksara","214 radikal, 38 goresan, 7 aturan urutan",0,0,LM.hz]];
  const last=LM._&&LM[LM._]?LM[LM._]:"";
  const bms=Object.keys(GB).filter(k=>GB[k]).map(k=>{const[s0,l,i]=k.split("|"),s=gres(s0,l),G=GR.d[s]||[],x=G.find(y=>String(y.l)==l);if(!x)return null;const t=i=="c"?(x.c?"比一比 · "+x.c.a+(x.c.b?" vs "+x.c.b:""):""):(x.p[+i]||{}).t;return t?{k,s,l,i,t}:null}).filter(Boolean);
  v.innerHTML=`<div class="hb">
@@ -2535,7 +2535,7 @@ const ctTulis=(k,o)=>{try{localStorage.setItem("hsk_lt_"+k,JSON.stringify(ctPang
 function ctCatat(k,h){const o=ctBaca(k);let m=ctNow();for(const x in o)if(x[0]=="@"&&o[x]>m)m=o[x];h.forEach(([t,ok])=>{o[ctKode(t)]=ok?m:-m});ctTulis(k,o)}
 /* status satu soal: 0 belum, 1 benar, 2 salah dan sudah waktunya diulang, 3 salah hari ini (menunggu besok) */
 const ctSt=(o,c,r,h)=>{const n=o[c]||0,a=Math.abs(n);return !n||a<r?0:n>0?1:a<h?2:3};
-const ctCap=()=>[!!SL,RD.length,LT.su.length,LT.po.length,LT.ur.length].join();
+const ctCap=()=>[!!SL,!!H3.ks,ZV,RD.length,LT.su.length,LT.po.length,LT.ur.length].join();
 /* f() mengembalikan [soal biasa, soal sulit]; tiap soal {s: teks kunci, g: jenis tata bahasa (boleh kosong), v: isi}. */
 function ctKumpul(k,L,pid,f){const[A,B]=f();[A,B||[]].forEach(X=>X.forEach(x=>{x.c=ctKode(x.s)}));L.ct={k,pid,f,cap:ctCap(),c:[...new Set([...A,...(B||[])].map(x=>x.c))]};return[A,B||[]]}
 /* Ambil satu soal; null dan L.habis=true bila tidak ada lagi yang bisa dikerjakan hari ini. Soal sulit tetap sekitar 30 persen selama masih ada. */
@@ -2700,7 +2700,7 @@ function lIs(v){
  const pool=()=>{let a=ltRows(L,c=>c[0]&&c[5]&&c[5].split(c[0]).length==2&&c[0].length<=4&&!/[／/]/.test(c[0])&&!IS_SKIP.has(c[0]));if(L.wr)a=a.filter(([c,i])=>WR.includes(i));return a};
  const nw=()=>{const n=slN(L);let c,i,s="";
   if(L.wr){let a=pool();if(a.length>1&&L.q)a=a.filter(r=>r[1]!==L.q.i);L.ct=null;L.ctu=L.habis=false;if(!a.length){L.q=null;return}[c,i]=pick(a);s=ct3(L)+c[0]+"|"+c[5]}
-  else{const x=ctAmbil("is",L,ctPid(L),()=>[pool().map(r=>({s:ct3(L)+r[0][0]+"|"+r[0][5],v:r})),slSah("is",n)]);if(!x){L.q=null;return}s=x.s;if(x.v.h){const{h,c0,ds}=x.v;c=c0.slice();c[5]=h.z;L.q={c,i:D.indexOf(c0),o:sh([c,...ds]),p:null,v3:false,hw:h.m,s};return}[c,i]=x.v}
+  else{const x=ctAmbil("is",L,ctPid(L),()=>[(n==1?[]:pool()).map(r=>({s:ct3(L)+r[0][0]+"|"+r[0][5],v:r})),slSah("is",n)]);if(!x){L.q=null;return}s=x.s;if(x.v.h){const{h,c0,ds}=x.v;c=c0.slice();c[5]=h.z;L.q={c,i:D.indexOf(c0),o:sh([c,...ds]),p:null,v3:false,hw:h.m,s};return}[c,i]=x.v}
   const P=posS(c),okX=x=>x[3]==c[3]&&x[0]!=c[0]&&!c[5].includes(x[0])&&!/[／/]/.test(x[0])&&!glSame(x[2],c[2]),dif=x=>{const Q=posS(x);return P.size>0&&Q.size>0&&![...Q].some(p=>P.has(p))};const DA=ltAll(L);let same=DA.filter(x=>okX(x)&&dif(x)&&x[0].length==c[0].length);if(same.length<3)same=DA.filter(x=>okX(x)&&dif(x));if(same.length<3)same=DA.filter(okX);L.q={c,i,o:sh([c,...ltUniq(sh(same),[c[0]]).slice(0,3)]),p:null,v3:!!L.v3,s}};
  if(!L.q||L.q.c[3]!=ltLv(L)||!!L.q.v3!=!!L.v3)nw();
  const q=L.q;
@@ -2753,7 +2753,7 @@ function lAr(v){
  const pool=()=>{let a=ltRows(L,c=>c[0]&&c[6]!="sen"&&c[0].length<=6&&!/[／/]/.test(c[0]));if(L.wr)a=a.filter(([c,i])=>WA.includes(i));return a};
  const nw=()=>{const n=slN(L),kc=c=>ct3(L)+L.dir+"|"+c[0]+"|"+c[1];let c,i,s="";
   if(L.wr){let a=pool();if(a.length>1&&L.q)a=a.filter(r=>r[1]!==L.q.i);L.ct=null;L.ctu=L.habis=false;if(!a.length){L.q=null;return}[c,i]=pick(a);s=kc(c)}
-  else{const x=ctAmbil("ar",L,L.dir+ctPid(L),()=>[pool().map(r=>({s:kc(r[0]),v:r})),slSah("g",n).flatMap(({g})=>g.map(c=>({s:kc(c),v:{g,c}})))]);if(!x){L.q=null;return}s=x.s;
+  else{const x=ctAmbil("ar",L,L.dir+ctPid(L),()=>[pool().map(r=>({s:kc(r[0]),v:r})),[...slSah("g",n),...slSah("fr",n)].flatMap(({g})=>g.map(c=>({s:kc(c),v:{g,c}})))]);if(!x){L.q=null;return}s=x.s;
    if(x.v.g){const{g}=x.v;c=x.v.c;L.q={c,i:D.indexOf(c),o:sh([{x:c,ok:true},...sh(g.filter(x=>x!==c)).slice(0,3).map(x=>({x,ok:false}))]),p:null,v3:false,s};return}[c,i]=x.v}
   const lvl=ltUniq(ltAll(L).filter(x=>x!==c&&ltSameLv(L,x)&&x[0]&&x[6]!="sen"&&x[0].length<=6&&!/[／/]/.test(x[0])&&x[2]!=c[2]&&x[0]!=c[0]&&!glSame(x[2],c[2])),[c[0]]);let same=lvl.filter(x=>x[6]==c[6]);let d=sh(same).slice(0,3);if(d.length<3)d=d.concat(sh(lvl.filter(x=>!d.includes(x))).slice(0,3-d.length));L.q={c,i,o:sh([{x:c,ok:true},...d.map(x=>({x,ok:false}))]),p:null,v3:!!L.v3,s}};
  if(!L.q||!!L.q.v3!=!!L.v3||!ltSameLv(L,L.q.c))nw();
@@ -2766,30 +2766,32 @@ ${q.p!==null?`<div class="rs ${q.o[q.p].ok?"ok":"no"}">${q.o[q.p].ok?ikL("cek","
 <div class="row"><button id="n">Soal berikutnya</button></div>`:L.habis?"":`<p class="pos" style="margin:30px 0">${L.wr?"Belum ada kata yang salah di level ini.":"Tidak ada soal."}</p>`}`;
  ltPilihBind(v,L,lAr);ctIkat(L,()=>{nw();lAr(v)});v.querySelectorAll(".ltb [data-d]").forEach(b=>b.onclick=()=>{if(L.dir==b.dataset.d)return;L.dir=b.dataset.d;nw();lAr(v)});
  $("wr").onclick=()=>{L.wr=!L.wr;nw();lAr(v)};
- if(q){v.querySelectorAll(".op").forEach(b=>b.onclick=()=>{if(q.p!==null)return;q.p=+b.dataset.j;L.n++;const ok=q.o[q.p].ok;if(ok){L.ok++;WA=WA.filter(x=>x!=q.i)}else if(!WA.includes(q.i))WA.push(q.i);sv();ctCatat("ar",[[q.s,ok]]);lAr(v)});$("n").onclick=()=>{nw();lAr(v)}}
+ if(q){v.querySelectorAll(".op").forEach(b=>b.onclick=()=>{if(q.p!==null)return;q.p=+b.dataset.j;L.n++;const ok=q.o[q.p].ok;if(ok){L.ok++;WA=WA.filter(x=>x!=q.i)}else if(q.i>=0&&!WA.includes(q.i))WA.push(q.i);sv();ctCatat("ar",[[q.s,ok]]);lAr(v)});$("n").onclick=()=>{nw();lAr(v)}}
 }
 function lDe(v){
  const L=LS.de=LS.de||{src:2,ok:0,n:0,auto:false};if(L.src=="tk"&&!penuh()){L.src=2;L.q=null}
- const pool=()=>D.filter(c=>L.src=="tk"?((c[3]==5||c[3]==6)&&c[6]=="sen"&&AU[c[0]]):(c[3]==L.src&&c[5]&&(L.src==7?(H3.ks?H3.ks.has(kaH("s|"+c[5])):zv()):AU[c[5]])&&hanN(c[5])>=6&&hanN(c[5])<=16));
+ const pool=()=>D.filter(c=>L.src=="tk"?((c[3]==5||c[3]==6)&&c[6]=="sen"&&AU[c[0]]):(c[3]==L.src&&c[5]&&(L.src==7?(H3.ks?ksAda(c[5]):zv()):AU[c[5]])&&hanN(c[5])>=6&&hanN(c[5])<=16));
  const key=c=>L.src=="tk"?c[0]:c[5];
  /* HSK 5 (kode 7): rekaman MeloTTS di audio/kalimat (daftar kode di H3.ks, dimuat oleh ksMuat). Hanya kalimat yang punya rekaman yang jadi soal.
     Bila daftar gagal dimuat, kembali ke suara Mandarin perangkat; tanpa suara itu soal tidak bisa didengar, jadi tampil catatan. */
  const pend=()=>L.src==7&&!H3.kd;
- const sepi=()=>L.src==7&&H3.kd&&!H3.ks&&!zv();
+ /* HSK 6: soal buatan, belum ada rekaman, jadi memakai suara Mandarin perangkat. */
+ const sepi=()=>L.src==8?!zv():L.src==7&&H3.kd&&!H3.ks&&!zv();
+ if(!H3.kd&&!pend())ksMuat();   /* begitu daftar rekaman tiba, ctCap berubah dan soal ber-mp3 ikut masuk kumpulan */
  if(pend())ksMuat().then(()=>{if(S.mode==="lt"&&S.lk==="de"&&v.isConnected&&LS.de===L&&L.src==7){L.q=null;lDe(v)}});
- const nw=()=>{const a=pool(),x0=ctAmbil("de",L,String(L.src),()=>[a.map(c=>({s:key(c),v:{c}})),typeof L.src=="number"&&L.src<=4?slSah("de",L.src):[]]);if(!x0){L.q=null;return}const c=x0.v.c;
+ const nw=()=>{const a=pool(),x0=ctAmbil("de",L,String(L.src),()=>[a.map(c=>({s:key(c),v:{c}})),typeof L.src=="number"?slSah("de",ltLvC(L.src)):[]]);if(!x0){L.q=null;return}const c=x0.v.c;
   if(x0.v.h){L.q={c,o:sh([{x:c,ok:true},...x0.v.h.d.map(s=>({x:["","","",L.src,0,s],ok:false}))]),p:null};L.auto=true;return}const n=hanN(key(c));let d=sh(a.filter(x=>x!==c&&Math.abs(hanN(key(x))-n)<=3&&key(x)!=key(c))).slice(0,3);if(d.length<3)d=d.concat(a.filter(x=>x!==c&&key(x)!=key(c)&&!d.includes(x)).sort((x,y)=>Math.abs(hanN(key(x))-n)-Math.abs(hanN(key(y))-n)).slice(0,3-d.length));L.q={c,o:sh([{x:c,ok:true},...d.map(x=>({x,ok:false}))]),p:null};L.auto=true};
  if(!pend()&&(!L.q||(L.src=="tk"?(L.q.c[3]!=5&&L.q.c[3]!=6):L.q.c[3]!=L.src)))nw();
- if(!L.q||sepi()||pend()){const pk=L.src=="tk"?ilBelum(["tkl","aud"]):null;v.innerHTML=`<div class="ltb">${[[1,"HSK 1"],[2,"HSK 2"],[3,"HSK 3"],[4,"HSK 4"],[7,"HSK 5"],["tk","Kalimat Bandara"]].map(([n,t])=>`<button class="pl ${L.src==n?"on":""}" data-s="${n}">${t}</button>`).join("")}</div>`+(pend()?`<p class="pos" style="margin:30px 0">Memuat rekaman…</p>`:sepi()?`<p class="pos" style="margin:30px 0;text-align:left">Rekaman HSK 5 belum bisa dimuat, jadi latihan ini memakai suara Mandarin dari perangkatmu. Perangkat ini belum punya suara Mandarin. Pasang suara Mandarin di pengaturan bahasa perangkat, periksa koneksi lalu muat ulang halaman, atau pilih level lain.</p>`:pk?ilCatatan(pk,"kalimat Bandara"):L.habis?ctHabis(L):`<p class="pos" style="margin:30px 0">Tidak ada soal.</p>`);ctIkat(L,()=>{nw();lDe(v)});v.querySelectorAll(".ltb [data-s]").forEach(b=>b.onclick=()=>{L.src=b.dataset.s=="tk"?"tk":+b.dataset.s;L.q=null;lDe(v)});ilBind();return}
+ if(!L.q||sepi()||pend()){const pk=L.src=="tk"?ilBelum(["tkl","aud"]):null;v.innerHTML=`<div class="ltb">${[[1,"HSK 1"],[2,"HSK 2"],[3,"HSK 3"],[4,"HSK 4"],[7,"HSK 5"],[8,"HSK 6"],["tk","Kalimat Bandara"]].map(([n,t])=>`<button class="pl ${L.src==n?"on":""}" data-s="${n}">${t}</button>`).join("")}</div>`+(pend()?`<p class="pos" style="margin:30px 0">Memuat rekaman…</p>`:sepi()?`<p class="pos" style="margin:30px 0;text-align:left">${L.src==8?"Latihan mendengar HSK 6":"Rekaman HSK 5 belum bisa dimuat, jadi latihan ini"} memakai suara Mandarin dari perangkatmu. Perangkat ini belum punya suara Mandarin. Pasang suara Mandarin di pengaturan bahasa perangkat, periksa koneksi lalu muat ulang halaman, atau pilih level lain.</p>`:pk?ilCatatan(pk,"kalimat Bandara"):L.habis?ctHabis(L):`<p class="pos" style="margin:30px 0">Tidak ada soal.</p>`);ctIkat(L,()=>{nw();lDe(v)});v.querySelectorAll(".ltb [data-s]").forEach(b=>b.onclick=()=>{L.src=b.dataset.s=="tk"?"tk":+b.dataset.s;L.q=null;lDe(v)});ilBind();return}
  const q=L.q,c=q.c;
- v.innerHTML=`<div class="ltb">${[[1,"HSK 1"],[2,"HSK 2"],[3,"HSK 3"],[4,"HSK 4"],[7,"HSK 5"],["tk",penuh()?"Kalimat Bandara":IKK+"Kalimat Bandara"]].map(([n,t])=>`<button class="pl ${L.src==n?"on":""}" data-s="${n}">${t}</button>`).join("")}<span class="pos">Skor ${L.ok}/${L.n}</span></div>${ctMaju(L)}
+ v.innerHTML=`<div class="ltb">${[[1,"HSK 1"],[2,"HSK 2"],[3,"HSK 3"],[4,"HSK 4"],[7,"HSK 5"],[8,"HSK 6"],["tk",penuh()?"Kalimat Bandara":IKK+"Kalimat Bandara"]].map(([n,t])=>`<button class="pl ${L.src==n?"on":""}" data-s="${n}">${t}</button>`).join("")}<span class="pos">Skor ${L.ok}/${L.n}</span></div>${ctMaju(L)}
 <p class="lq">Dengarkan, lalu pilih kalimat yang kamu dengar</p>
-<div class="row"><button class="pl" id="pp" style="padding:12px 22px">${IKA}Putar audio</button></div>${L.src==7&&!AU[key(c)]&&!(H3.ks&&H3.ks.has(kaH("s|"+key(c))))?`<p class="pos" style="margin:-2px 0 10px">Suara dari perangkatmu. Rekaman kalimat ini belum tersedia.</p>`:""}
+<div class="row"><button class="pl" id="pp" style="padding:12px 22px">${IKA}Putar audio</button></div>${L.src>=7&&!AU[key(c)]&&!ksAda(key(c))?`<p class="pos" style="margin:-2px 0 10px">Suara dari perangkatmu. Rekaman kalimat ini belum tersedia.</p>`:""}
 ${mcq(v,L,q,q.o.map(o=>({t:key(o.x),ok:o.ok,sub:L.src=="tk"?o.x[2]:o.x[0]?o.x[0]+" "+o.x[1]+": "+o.x[2]:""})),q.p,"")}
 ${q.p!==null?`<div class="rs ${q.o[q.p].ok?"ok":"no"}">${q.o[q.p].ok?ikL("cek","lm")+"Benar":ikL("tutup","lm")+"Yang benar: "+key(c)}</div>${q.o[q.p].ok?"":whyDe(q,key)}`:""}
 <div class="row"><button id="n">Soal berikutnya</button></div>`;
  v.querySelectorAll(".ltb [data-s]").forEach(b=>b.onclick=()=>{if(b.dataset.s=="tk"&&!penuh()){ajakLangganan("latihan dengar Kalimat Bandara",b);return}L.src=b.dataset.s=="tk"?"tk":+b.dataset.s;nw();lDe(v)});
- const play=()=>{if(L.src==7&&H3.ks&&H3.ks.has(kaH("s|"+key(c)))){ksPlay(key(c),$("pp"));return}if(playAud(key(c),$("pp")))return;if(L.src==7&&zv()){say(key(c));return}$("pp").textContent="Audio tidak tersedia"};
+ const play=()=>{if(L.src==7&&ksAda(key(c))){ksPlay(key(c),$("pp"));return}if(playAud(key(c),$("pp")))return;if(ksAda(key(c))){ksPlay(key(c),$("pp"));return}if(L.src>=7&&zv()){say(key(c));return}$("pp").textContent="Audio tidak tersedia"};
  $("pp").onclick=play;if(L.auto){L.auto=false;play()}
  v.querySelectorAll(".op").forEach(b=>b.onclick=()=>{if(q.p!==null)return;q.p=+b.dataset.j;L.n++;if(q.o[q.p].ok)L.ok++;ctCatat("de",[[key(c),q.o[q.p].ok]]);lDe(v)});$("n").onclick=()=>{nw();lDe(v)};
 }
@@ -2877,7 +2879,7 @@ ${L.o.map((x,j)=>`<button class="sn ${L.pk.includes(x)?"in":""}" data-x="${x}"><
 }
 function lTu(v){
  const L=LS.tu=LS.tu||{lv:4};if(!ltSiap(v,L))return;
- const nw=()=>{L.hp=null;const x=ctAmbil("tu",L,ctPid(L),()=>[ltRows(L,c=>c[0]&&c[5]&&c[0].length<=4&&!/[／/]/.test(c[0])).map(r=>({s:ct3(L)+r[0][0]+"|"+r[0][5],v:{c:r[0]}})),slSah("tu",slN(L))]);L.sk=x&&x.s;
+ const nw=()=>{L.hp=null;const x=ctAmbil("tu",L,ctPid(L),()=>[(slN(L)==1?[]:ltRows(L,c=>c[0]&&c[5]&&c[0].length<=4&&!/[／/]/.test(c[0]))).map(r=>({s:ct3(L)+r[0][0]+"|"+r[0][5],v:{c:r[0]}})),slSah("tu",slN(L))]);L.sk=x&&x.s;
   if(x&&x.v.h){const h=x.v.h;L.hp=h;L.c=[h.w,h.py,h.m,L.lv,0,h.ex]}else L.c=x?x.v.c:null;L.sh=false;L.fb=null;L.tx=""};
  if(!L.c)nw();const c=L.c;
  if(!c){v.innerHTML=ltPilih(L,LV3)+(L.habis?ctHabis(L):'<p class="pos" style="margin:30px 0">Tidak ada kata untuk level ini.</p>');ltPilihBind(v,L,lTu);ctIkat(L,()=>{nw();lTu(v)});return}
@@ -2897,13 +2899,13 @@ ${L.fb?`<div class="fb">${L.fb}</div>`:""}${L.sh?`<div class="gx"><div class="gz
    1) Daftar HSK 3.0 di Arti kata, Isian kata, Buat kalimat, Pinyin & nada, Pasangkan. Kartu HSK 3.0 ada di D3 (blok "HSK 3.0"):
       akun gratis hanya memuat pratinjau 50 kata per level, akun penuh memuat 3.600 kata. Latihan memakai apa yang sudah dimuat.
    2) Jenis baru: Pinyin & nada (pi), Pasangkan (pa).
-   3) Workbook HSK 1-5 (h5, dulu "Soal HSK 5"): tipe soal mengikuti ujian HSK dan 练习册 HSK标准教程 (听力, 阅读, 书写).
+   3) Workbook HSK 1-6 (h5, dulu "Soal HSK 5"): tipe soal mengikuti ujian HSK dan 练习册 HSK标准教程 (听力, 阅读, 书写).
       HSK 5 dibangkitkan dari kosakata HSK 5 dan cerita level 7 (选词填空, 选句填空, 完成句子 dari cerita, 写短文),
       ditambah soal buatan sendiri di data/soal-hsk5.json (dialog 听力, 阅读理解, 完成句子). HSK 1-4: data/soal-hsk1..4.json (lihat blok Workbook).
       Jenis baru ini hanya untuk akun penuh (ltOk). */
-const LV2=[[1,"HSK 1"],[2,"HSK 2"],[3,"HSK 3"],[4,"HSK 4"],[7,"HSK 5"],[5,"Teknis"]];
+const LV2=[[1,"HSK 1"],[2,"HSK 2"],[3,"HSK 3"],[4,"HSK 4"],[7,"HSK 5"],[8,"HSK 6"],[5,"Teknis"]];
 /* HSK 6 (kode 8) hanya dipakai di Isian kata, Arti kata, dan Buat kalimat (LV3, LV2K). Jenis latihan lain tidak punya soal HSK 6. */
-const LV2K=[[1,"HSK 1"],[2,"HSK 2"],[3,"HSK 3"],[4,"HSK 4"],[7,"HSK 5"],[8,"HSK 6"],[5,"Teknis"]],LV3=[[2,"HSK 2"],[3,"HSK 3"],[4,"HSK 4"],[7,"HSK 5"],[8,"HSK 6"]];
+const LV2K=[[1,"HSK 1"],[2,"HSK 2"],[3,"HSK 3"],[4,"HSK 4"],[7,"HSK 5"],[8,"HSK 6"],[5,"Teknis"]],LV3=[[1,"HSK 1"],[2,"HSK 2"],[3,"HSK 3"],[4,"HSK 4"],[7,"HSK 5"],[8,"HSK 6"]];
 const ltAll=L=>L.v3?D3.filter(Boolean):D;
 const ltUniq=(a,skip)=>{const z=new Set(skip);return a.filter(x=>{if(z.has(x[0]))return false;z.add(x[0]);return true})};   /* satu hanzi hanya sekali (daftar HSK 3.0 punya hanzi kembar dengan bacaan berbeda) */
 const ltLv=L=>L.v3?(L.l3||1):L.lv;
@@ -2913,15 +2915,18 @@ const ltRows=(L,ok)=>{const lv=ltLv(L);if(L.v3)return(H3.by[lv]||[]).map(i=>[D3[
    Isi per level (1 sampai 6): g = kelompok lima kata yang mudah tertukar (Arti kata dan Pasangkan), is = isian kata,
    pi = pinyin dengan jebakan nada, tu = kalimat tantangan, de = kalimat dengar dengan pengecoh yang mirip. */
 let SL=null,SLp=null;
-const slMuat=()=>SLp||(SLp=fetch("data/latihan-sulit.json?v=1").then(r=>r.ok?r.json():Promise.reject()).then(j=>{SL=j;return j}).catch(()=>{SLp=null;return null}));
+const slMuat=()=>SLp||(SLp=fetch("data/latihan-sulit.json?v=2").then(r=>r.ok?r.json():Promise.reject()).then(j=>{SL=j;return j}).catch(()=>{SLp=null;return null}));
 const slN=L=>L.v3?0:ltLvC(ltLv(L)),slRow=(w,n,lo)=>D.find(c=>c[0]==w&&ltLvC(c[3])==n)||(lo?D.find(c=>c[0]==w&&ltLvC(c[3])>0&&ltLvC(c[3])<n):undefined);
 /* Soal sulit yang datanya lengkap di daftar kata level itu, siap dipakai ctAmbil (kelompok g berisi 4 atau 5 kata). */
 const slSah=(k,n)=>{const X=SL&&n&&SL[k]&&SL[k][n];if(!X)return[];
  if(k=="g")return X.map(w=>({g:w.map(x=>slRow(x,n)).filter(Boolean)})).filter(x=>x.g.length>=4);
  if(k=="is")return X.map(h=>({s:"h|"+h.z,v:{h,c0:slRow(h.k,n),ds:h.d.map(w=>slRow(w,n,1))}})).filter(x=>x.v.c0&&x.v.ds.every(Boolean));
- if(k=="de")return X.map(h=>({s:h.s,v:{h,c:D.find(x=>x[3]==n&&x[5]==h.s)}})).filter(x=>x.v.c&&AU[x.s]);
+ /* frasa (fr): 4 kelompok berisi 5 frasa [hanzi, pinyin, arti], dipakai Arti kata, Pinyin & nada, dan Pasangkan */
+ if(k=="fr"){const lv=n==5?7:n==6?8:n;return X.map(w=>({g:w.map(x=>[x[0],x[1],x[2],lv,0,"",""])}))}
+ if(k=="de"){const lv=n==5?7:n==6?8:n;return X.map(h=>({s:h.s,v:{h,c:D.find(x=>x[3]==lv&&x[5]==h.s)||["","","",lv,0,h.s]}})).filter(x=>AU[x.s]||ksAda(x.s)||n==6&&zv())}
  if(k=="pi")return X.map(h=>({v:{h,c:slRow(h[0],n)}})).filter(x=>x.v.c);
  return X.map(h=>({s:"h|"+h.w+"|"+h.sc,v:{h}}))};
+const ksAda=z=>!!(H3.ks&&H3.ks.has(kaH("s|"+z)));   /* kalimat punya rekaman di audio/kalimat */
 const ct3=L=>L.v3?"3|":"";   /* kata di daftar HSK 3.0 dicatat terpisah dari HSK 2.0 */
 const ctPid=L=>L.v3?"3-"+ltLv(L):""+ltLv(L);   /* kumpulan soal = daftar dan level yang sedang dipilih */
 function ltPilih(L,lvls){const lv=ltLv(L);return `<div class="ltb"><button class="pl ${L.v3?"":"on"}" data-v3="0">HSK 2.0</button><button class="pl ${L.v3?"on":""}" data-v3="1">HSK 3.0</button></div><div class="ltb">${(L.v3?[1,2,3,4,5].map(n=>[n,"Level "+n]):lvls).map(([n,t])=>`<button class="pl ${lv==n?"on":""}" data-l="${n}">${t}</button>`).join("")}</div>`}
@@ -2961,9 +2966,10 @@ function lPi(v){
  const L=LS.pi=LS.pi||{lv:2,l3:1,v3:false,dir:"hp",ok:0,n:0};
  if(!ltSiap(v,L))return;
  const okC=c=>c[0]&&c[1]&&c[6]!="sen"&&c[0].length<=5&&!/[／/]/.test(c[0])&&PYOK.test(c[1]);
- const nw=()=>{const kc=c=>ct3(L)+L.dir+"|"+c[0]+"|"+c[1],x0=ctAmbil("pi",L,L.dir+ctPid(L),()=>[ltRows(L,okC).map(r=>({s:kc(r[0]),v:{c:r[0]}})),L.dir=="hp"?slSah("pi",slN(L)).map(x=>({s:kc(x.v.c),v:x.v})):[]]);if(!x0){L.q=null;return}const c=x0.v.c,s=x0.s;
+ const nw=()=>{const kc=c=>ct3(L)+L.dir+"|"+c[0]+"|"+c[1],x0=ctAmbil("pi",L,L.dir+ctPid(L),()=>[ltRows(L,okC).map(r=>({s:kc(r[0]),v:{c:r[0]}})),[...(L.dir=="hp"?slSah("pi",slN(L)).map(x=>({s:kc(x.v.c),v:x.v})):[]),...slSah("fr",slN(L)).flatMap(({g})=>g.map(c=>({s:kc(c),v:{c,g}})))]]);if(!x0){L.q=null;return}const c=x0.v.c,s=x0.s;
   if(x0.v.h){const h=x0.v.h;L.q={c,o:sh([{t:c[1],ok:true},...h[1].map(t=>({t,ok:false}))]),p:null,v3:false,dir:"hp",hw:h[2],s};return}let o;
   if(L.dir=="hp")o=[{t:c[1],ok:true},...sh(piVars(c[1])).slice(0,3).map(t=>({t,ok:false}))];
+  else if(x0.v.g)o=[{t:c[0],ok:true,c},...sh(x0.v.g.filter(x=>x!==c)).slice(0,3).map(x=>({t:x[0],ok:false,c:x}))];
   else{const b=pySub(c[1]),d=ltAll(L).filter(x=>x!==c&&ltSameLv(L,x)&&okC(x)&&x[0]!=c[0]&&x[1]!=c[1]).map(x=>[x,(pySub(x[1])==b?0:10)+Math.abs(x[0].length-c[0].length)*3+Math.random()*4]).sort((p,q)=>p[1]-q[1]).map(p=>p[0]);
    o=[{t:c[0],ok:true,c},...ltUniq(d,[c[0]]).slice(0,3).map(x=>({t:x[0],ok:false,c:x}))]}
   if(o.length<4){L.q=null;return}
@@ -2986,9 +2992,9 @@ function lPa(v){
  if(!ltSiap(v,L))return;
  const okC=c=>c[0]&&c[1]&&c[2]&&c[6]!="sen"&&c[0].length<=5&&!/[／/]/.test(c[0]),cut=s=>s.length>40?s.slice(0,40)+"…":s;
  const kc=c=>ct3(L)+L.dir+"|"+c[0]+"|"+c[1];
- const nw=()=>{const u=ctUrut("pa",L,L.dir+ctPid(L),()=>[ltRows(L,okC).map(r=>({s:kc(r[0]),v:r[0]}))]);L.ctu=u.ul?"Set ini memuat kata yang terakhir kali salah kamu pasangkan.":false;if(!u.n&&L.ct.c.length){L.q=null;return}L.habis=false;
+ const nw=()=>{const u=ctUrut("pa",L,L.dir+ctPid(L),()=>[[...ltRows(L,okC).map(r=>r[0]),...slSah("fr",slN(L)).flatMap(x=>x.g)].map(c=>({s:kc(c),v:c}))]);L.ctu=u.ul?"Set ini memuat kata yang terakhir kali salah kamu pasangkan.":false;if(!u.n&&L.ct.c.length){L.q=null;return}L.habis=false;
   /* kelompok kata yang mudah tertukar: hanya bila kelima katanya belum dikerjakan dan tidak ada kata yang perlu diulang */
-  const gs=u.ul||Math.random()>=.3?[]:slSah("g",slN(L)).map(x=>x.g).filter(h=>h.length==5&&h.every(c=>u.b.has(ctKode(kc(c))))&&new Set(h.map(x=>L.dir=="ha"?x[2]:x[1])).size==5);
+  const gs=u.ul||Math.random()>=.3?[]:[...slSah("g",slN(L)),...slSah("fr",slN(L))].map(x=>x.g).filter(h=>h.length==5&&h.every(c=>u.b.has(ctKode(kc(c))))&&new Set(h.map(x=>L.dir=="ha"?x[2]:x[1])).size==5);
   if(gs.length){L.q={g:sh(pick(gs)),r:sh([0,1,2,3,4]),sel:null,done:[],mis:0,ms:{},bad:null,v3:false,dir:L.dir};return}const g=[];for(const c of u.a.map(x=>x.v)){if(g.length>=5)break;if(g.some(x=>x[0]==c[0]||x[1]==c[1]||glSame(x[2],c[2])))continue;g.push(c)}
   if(g.length<5){L.q=null;return}
   L.q={g:sh(g),r:sh([0,1,2,3,4]),sel:null,done:[],mis:0,ms:{},bad:null,v3:!!L.v3,dir:L.dir}};
@@ -3006,26 +3012,27 @@ ${fin?`<div class="rs ${q.mis?"no":"ok"}">${q.mis?ikL("tutup","lm")+"Selesai, sa
    if(j===q.sel){q.done.push(j);q.sel=null;q.bad=null;if(q.done.length==5){L.n++;if(!q.mis)L.ok++;ctCatat("pa",q.g.map((c,i)=>[kc(c),!q.ms[i]]))}}else{q.mis++;q.ms[q.sel]=1;q.bad=[q.sel,j]}lPa(v)});
   if($("n"))$("n").onclick=()=>{nw();lPa(v)}}
 }
-/* ---- Workbook HSK 1-5 (tipe soal buku latihan): 听力, 阅读, 书写 ----
+/* ---- Workbook HSK 1-6 (tipe soal buku latihan): 听力, 阅读, 书写 ----
    Kunci latihan tetap "h5" (state tersimpan dan gerbang pelanggan memakai kunci ini).
    HSK 5: data/soal-hsk5.json dan cerita level 7 (kode cerita HSK 5 = 7, lihat WBS).
    HSK 1-4: data/soal-hsk1..4.json, soal buatan sendiri tanpa gambar. Bagian mengikuti ujian resmi:
+   HSK 6: data/soal-hsk6.json (听力, 病句, 选词填空, 阅读理解, 完成句子) dan cerita level 8.
    HSK 1-2 听力 dan 阅读, HSK 3-4 ditambah 书写. Isi tiap jenis dijelaskan di claude/workbook-hsk1-4.md (Project Web zenta). */
-const WB={d:{},p:{},err:{}},WBN=[1,2,3,4,5],WBS={1:1,2:2,3:3,4:4,5:7};
-const WBT={ting:"Dialog pendek",pan:"Benar atau salah 判断",xc:"Isi kata 选词填空",pj:"Cocokkan kalimat 句子配对",px:"Urutkan kalimat 排序",xz:"Isi kata 选词填空",xj:"Isi kalimat 选句填空",du:"Pahami bacaan 阅读理解",jz:"Susun kalimat 完成句子",xh:"Tulis hanzi 写汉字",zj:"Buat kalimat 造句",xw:"Tulis dengan 5 kata 写短文"};
+const WB={d:{},p:{},err:{}},WBN=[1,2,3,4,5,6],WBS={1:1,2:2,3:3,4:4,5:7,6:8};
+const WBT={ting:"Dialog pendek",pan:"Benar atau salah 判断",xc:"Isi kata 选词填空",pj:"Cocokkan kalimat 句子配对",px:"Urutkan kalimat 排序",xz:"Isi kata 选词填空",xj:"Isi kalimat 选句填空",du:"Pahami bacaan 阅读理解",bj:"Cari kalimat salah 病句",jz:"Susun kalimat 完成句子",xh:"Tulis hanzi 写汉字",zj:"Buat kalimat 造句",xw:"Tulis dengan 5 kata 写短文"};
 const WBG0=[["ting","听力","Mendengar"],["baca","阅读","Membaca"],["tulis","书写","Menulis"]];
-const WBP={1:[["ting","pan"],["xc","pj","du"]],2:[["ting","pan"],["xc","pj","du"]],3:[["ting","pan"],["xc","pj","du"],["jz","xh"]],4:[["ting","pan"],["xc","px","du"],["jz","zj"]],5:[["ting"],["xz","xj","du"],["jz","xw"]]};
+const WBP={1:[["ting","pan"],["xc","pj","du"]],2:[["ting","pan"],["xc","pj","du"]],3:[["ting","pan"],["xc","pj","du"],["jz","xh"]],4:[["ting","pan"],["xc","px","du"],["jz","zj"]],5:[["ting"],["xz","xj","du"],["jz","xw"]],6:[["ting"],["bj","xc","du"],["jz"]]};
 const WBG=n=>WBP[n].map((a,i)=>[WBG0[i][0],WBG0[i][1],WBG0[i][2],a.map(k=>[k,WBT[k]])]);
 /* daftar kunci data yang wajib ada di berkas tiap level (xz, xj, xw dibangkitkan dari cerita, bukan dari berkas) */
 const wbNeed=n=>n==5?["ting","du","dl","jz"]:[...new Set(WBP[n].flat().filter(k=>!["xz","xj","xw"].includes(k)))];
 const wbLv=()=>{const n=(LS.h5||{}).lv;return WBN.includes(n)?n:1};
 /* level awal: pilihan terakhir, atau level dari profil persiapan ujian, atau HSK 1 */
 function wbLvAwal(){
- try{const s=+localStorage.getItem("hsk_wb_lv");if(WBN.includes(s))return s;const m=/^on\|[^|]*\|([1-5])\|/.exec(localStorage.getItem("hsk_exam_date")||"");if(m)return +m[1]}catch(e){}
+ try{const s=+localStorage.getItem("hsk_wb_lv");if(WBN.includes(s))return s;const m=/^on\|[^|]*\|([1-6])\|/.exec(localStorage.getItem("hsk_exam_date")||"");if(m)return +m[1]}catch(e){}
  return 1}
 function wbMuat(n){
  if(WB.d[n])return Promise.resolve(WB.d[n]);
- if(!WB.p[n])WB.p[n]=fetch("data/soal-hsk"+n+".json?v=2").then(r=>{if(!r.ok)throw new Error("http "+r.status);return r.json()}).then(j=>{
+ if(!WB.p[n])WB.p[n]=fetch("data/soal-hsk"+n+".json?v=3").then(r=>{if(!r.ok)throw new Error("http "+r.status);return r.json()}).then(j=>{
   if(!j||j.v!==1||!wbNeed(n).every(k=>Array.isArray(j[k])&&j[k].length))throw new Error("format");WB.d[n]=j;WB.err[n]=false;return j}).catch(e=>{WB.p[n]=null;WB.err[n]=true;throw e});
  return WB.p[n]}
 function h5Data(hb){
@@ -3059,10 +3066,10 @@ function lH5(v){
  v.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{L.t=G.find(x=>x[0]==b.dataset.g)[3][0][0];h5Stop();lH5(v)});
  v.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{L.t=b.dataset.t;h5Stop();lH5(v)});
  const t=L.t;
- ({ting:h5Ting,pan:h5Ting,xz:h5Xz,xj:h5Xj,du:h5Du,xc:h5Du,pj:h5Du,px:h5Du,jz:h5Jz,xh:h5Xh,zj:h5Zj,xw:h5Xw})[t]($("h5b"),L,v,t);
+ ({ting:h5Ting,pan:h5Ting,xz:h5Xz,xj:h5Xj,du:h5Du,xc:h5Du,pj:h5Du,px:h5Du,bj:h5Du,jz:h5Jz,xh:h5Xh,zj:h5Zj,xw:h5Xw})[t]($("h5b"),L,v,t);
 }
 /* teks kunci catatan soal Workbook: level, jenis, lalu isi soalnya */
-const wbKunci=(t,x)=>wbLv()+"|"+t+"|"+(x.t||x.z||x.w||(x.d||[]).join(""))+"|"+(typeof x.q=="string"?x.q:Array.isArray(x.q)&&x.q[0]?x.q[0].q:"");
+const wbKunci=(t,x)=>wbLv()+"|"+t+"|"+(x.t||x.z||x.w||(x.d||[]).join(""))+"|"+(typeof x.q=="string"?x.q:Array.isArray(x.q)&&x.q[0]?x.q[0].q+(t[0]=="b"?x.q[0].o.join(""):""):"");
 /* 听力: dialog pendek diputar dengan suara Mandarin perangkat; teks tampil bila perangkat tidak punya suara */
 function h5Ting(hb,L,v,key){
  const D5=h5Data(hb);if(!D5)return;
@@ -3145,7 +3152,7 @@ ${done?`<div class="rs ${ok?"ok":"no"}">${ok?ikL("cek","lm")+"Benar":ikL("tutup"
 }
 /* 阅读理解: bacaan pendek (satu soal, "sesuai isi") dan bacaan panjang (tiga soal) */
 /* key: du (bacaan pendek dan panjang), xc (选词填空), pj (句子配对), px (排序). Semuanya berbentuk teks + daftar pertanyaan q. */
-const WBU={du:["阅读理解","Bacaan berikutnya"],xc:["选词填空","Soal berikutnya"],pj:["句子配对","Soal berikutnya"],px:["排序","Soal berikutnya"]};
+const WBU={du:["阅读理解","Bacaan berikutnya"],xc:["选词填空","Soal berikutnya"],pj:["句子配对","Soal berikutnya"],px:["排序","Soal berikutnya"],bj:["病句","Soal berikutnya"]};
 function h5Du(hb,L,v,key){
  const D5=h5Data(hb);if(!D5)return;
  key=key||"du";
@@ -3159,7 +3166,7 @@ function h5Du(hb,L,v,key){
  if(!S5.q){hb.innerHTML=bar+ctHabis(S5);kePilih();ctIkat(S5,()=>{nw();h5Du(hb,L,v,key)});return}
  const q=S5.q,x=lst()[q.i],done=q.ps.every(p=>p.p!==null);
  const arah={du:S5.m=="p"?(wbLv()==5?"Baca teks, lalu pilih pernyataan yang sesuai dengan isinya":"Baca teks, lalu jawab pertanyaan"):"Baca teks, lalu jawab tiga pertanyaan",
-  xc:"Baca teks, lalu pilih kata yang tepat untuk tiap nomor",pj:"Pilih kalimat yang cocok dengan kalimat di bawah",px:"Susun kalimat A, B, C menjadi urutan yang runtut"}[key];
+  xc:"Baca teks, lalu pilih kata yang tepat untuk tiap nomor",pj:"Pilih kalimat yang cocok dengan kalimat di bawah",px:"Susun kalimat A, B, C menjadi urutan yang runtut",bj:"Empat kalimat, satu di antaranya salah tata bahasa. Temukan yang salah"}[key];
  hb.innerHTML=bar+ctMaju(S5)+`
 <p class="lq"><span lang="zh">${WBU[key][0]}</span> ${arah}</p>
 <div class="bl">${String(x.t).replace(/\n/g,"<br>")}</div>
@@ -4926,7 +4933,7 @@ renderLt=function(v){
   if(mb){ilFull();$("bc").innerHTML="<b>练习</b> › "+(LT_NAMA[S.lk]||"");v.innerHTML=ilCatatan(mb,"latihan");ilBind();return}
   _renderLtDasar(v);return}
  $("bc").innerHTML="<b>练习</b> › "+(LT_NAMA[S.lk]||"");
- v.innerHTML=kunciHTML((LT_NAMA[S.lk]||"Latihan ini")+" khusus pelanggan","Akun gratis bisa memakai latihan "+LT_GRATIS.map(function(k){return "<b>"+LT_NAMA[k].replace("&","&amp;")+"</b>"}).join(" dan ")+". Dengan berlangganan, kesebelas jenis latihan terbuka: susun kalimat, isian kata, pola kalimat, urutan, buat kalimat, pinyin &amp; nada, pasangkan, Workbook HSK 1-5, dan HSKK.","练习 (latihan)")+'<div class="row">'+LT_GRATIS.map(function(k){return '<button data-lt="'+k+'">Buka '+LT_NAMA[k].replace("&","&amp;")+'</button>'}).join("")+'</div>';
+ v.innerHTML=kunciHTML((LT_NAMA[S.lk]||"Latihan ini")+" khusus pelanggan","Akun gratis bisa memakai latihan "+LT_GRATIS.map(function(k){return "<b>"+LT_NAMA[k].replace("&","&amp;")+"</b>"}).join(" dan ")+". Dengan berlangganan, kesebelas jenis latihan terbuka: susun kalimat, isian kata, pola kalimat, urutan, buat kalimat, pinyin &amp; nada, pasangkan, Workbook HSK 1-6, dan HSKK.","练习 (latihan)")+'<div class="row">'+LT_GRATIS.map(function(k){return '<button data-lt="'+k+'">Buka '+LT_NAMA[k].replace("&","&amp;")+'</button>'}).join("")+'</div>';
  v.querySelectorAll("[data-lt]").forEach(function(b){b.onclick=function(){S.lk=b.dataset.lt;S.ch=0;render()}})};
 goMode=function(m,rs){if(m==="lt"&&!ltOk(S.lk))S.lk=LT_GRATIS[0];_goModeDasar(m,rs)};   /* masuk 练习 dari beranda/menu: mulai di jenis yang terbuka */
 /* Simulasi ujian & latihan ulang dari bank kesalahan: khusus pelanggan */
