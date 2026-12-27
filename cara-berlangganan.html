@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#F4F4F5" media="(prefers-color-scheme:light)">
 <link rel="icon" type="image/png" href="icons/icon-192.png?v=3"><link rel="apple-touch-icon" href="icons/icon-192.png?v=3">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@700&family=Inter:wght@400;600&family=Poppins:wght@600;700&family=Fraunces:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="aset/halaman.css?v=2"><link rel="stylesheet" href="aset/voucher.css?v=1">
+<link rel="stylesheet" href="aset/halaman.css?v=3"><link rel="stylesheet" href="aset/voucher.css?v=1">
 <script src="aset/halaman.js?v=4"></script>
 <script src="aset/voucher.js?v=1" defer></script>
 <script src="aset/analitik.js?v=1" defer></script></head>
@@ -47,10 +47,11 @@
   <h2 id="h-bayar">Bayar dan konfirmasi</h2>
   <div class="byr" data-byr-root>
    <div class="kotak">
-    <div class="pk"><div><div class="k">Paket</div><div class="v">Zenta 汉+</div></div><div><div class="k">Nominal</div><span class="vc-coret" data-vc-coret hidden></span><div class="amt"><span data-vc-harga>Rp&nbsp;79.000</span><small data-vc-per>/ bulan</small></div></div></div>
+    <div class="vc-pk"><b>Zenta 汉+</b><span>Akses penuh, 1 bulan</span></div>
     <div data-vc></div>
-    <hr class="hr">
-    <div class="qr"><img src="icons/qris-zenta.png" width="720" height="863" alt="Kode QRIS pembayaran Zenta, atas nama ZENTA" decoding="async"></div>
+    <div class="vc-tot"><div class="vc-k">Yang kamu bayar<span data-vc-coret hidden></span></div><div class="vc-num" data-vc-harga>Rp&nbsp;79.000</div><button type="button" class="vc-salin" data-vc-salin hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="dua"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></g><path class="cek" d="M4 12.5l5.5 5.5L20 7"/></svg><span aria-live="polite">Salin</span><i class="vc-sr"> nominal</i></button></div>
+    <p class="vc-ket" data-vc-simpan hidden></p>
+    <div class="qr vc-qr"><img src="icons/qris-zenta.png" width="720" height="863" alt="Kode QRIS pembayaran Zenta, atas nama ZENTA" decoding="async"></div>
     <p class="qr-nm">Atas nama <b>ZENTA</b></p>
     <p class="qr-sm">Cek nama merchant sebelum membayar.</p>
    </div>

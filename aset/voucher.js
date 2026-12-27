@@ -1,11 +1,13 @@
-/* Kolom Kode voucher: dipakai cara-berlangganan.html (lewat aset/halaman.js) dan dialog Cara bayar di index.html (skrip bayar-ui).
+/* Kupon voucher (优惠券): dipakai cara-berlangganan.html (lewat aset/halaman.js) dan dialog Cara bayar di index.html (skrip bayar-ui).
    - Potongan dihitung server (n8n, webhook hsk-voucher). Situs hanya menampilkan jawabannya dan tidak memproses pembayaran.
-   - Voucher terpasang di akun, jadi baru mengubah nominal setelah pengunjung masuk. Belum masuk: potongannya ditampilkan dengan ajakan masuk,
-     lalu setelah masuk index.html mengantar kembali ke cara-berlangganan.html (tanda "b" di zenta_vc).
+   - Tiga keadaan kupon: "kosong" (isi kode), "siap" (kode berlaku, tetapi pengunjung belum masuk; nominal belum berubah),
+     "pasang" (terpasang di akun; bagian kiri kupon tersobek dan nominal berubah).
+   - Setelah masuk demi voucher, index.html mengantar kembali ke cara-berlangganan.html (tanda "b" di zenta_vc).
    - zenta_vc di localStorage: { k: kode, t: waktu disimpan, b: 1 bila sedang masuk demi voucher }. Awalan zenta_ tidak terhapus saat ganti akun.
    - Tautan promo: https://zenta.web.id/?voucher=KODE (index.html meneruskan ke cara-berlangganan.html?voucher=KODE).
-   Pemakaian: var vc = zVoucher.pasang(akar, { akun: function(){ return {email, token} | null } , ubah: function(isi|null){} }).
-     Di dalam akar: [data-vc] tempat kolomnya; [data-vc-harga], [data-vc-per], [data-vc-coret] teks nominal; [data-vc-pesan] baris voucher di pratinjau pesan. */
+   Pemakaian: var vc = zVoucher.pasang(akar, { akun: function(){ return {email, token} | null } }).
+     Di dalam akar: [data-vc] tempat kuponnya; [data-vc-harga], [data-vc-per], [data-vc-coret] teks nominal; [data-vc-simpan] batas simpan harga;
+     [data-vc-salin] tombol salin nominal; [data-vc-pesan] baris voucher di pratinjau pesan. */
 (function(){
  var URL="https://n8n.zenta.web.id/webhook/hsk-voucher",KS="zenta_vc",UMUR=30*864e5,LS=null,no=0;
  try{LS=window.localStorage;LS.getItem(KS)}catch(e){LS=null}
@@ -15,12 +17,15 @@
  function hapus(){try{LS.removeItem(KS)}catch(e){}}
  function rp(n){return"Rp\u00a0"+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,".")}
  function jam(ms){var d=new Date(ms),b=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];return d.getDate()+"\u00a0"+b[d.getMonth()]+" pukul\u00a0"+("0"+d.getHours()).slice(-2)+"."+("0"+d.getMinutes()).slice(-2)}
+ /* tulisan besar di potongan kupon: 30% bila persennya bulat, selain itu 15rb */
+ function besar(j){var p=j.potongan/j.harga*100;return Math.abs(p-Math.round(p))<1e-6?Math.round(p)+"%":String(Math.round(j.potongan/100)/10).replace(".",",")+"rb"}
  function kirim(isi,tetap){
   var c=typeof AbortController!=="undefined"?new AbortController():null,to=setTimeout(function(){if(c)c.abort()},15000);
   return fetch(URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(isi),mode:"cors",credentials:"omit",keepalive:!!tetap,signal:c&&!tetap?c.signal:undefined})
    .then(function(r){return r.json()}).then(function(j){clearTimeout(to);if(!j||typeof j!=="object")throw 0;return j},function(e){clearTimeout(to);throw e});
  }
  function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
+ function isikan(induk){for(var i=1;i<arguments.length;i++)induk.appendChild(arguments[i]);return induk}
 
  /* kode dari tautan promo: disimpan, lalu dibuang dari alamat supaya memuat ulang halaman tidak memasang lagi kode yang sudah dihapus */
  (function(){
@@ -32,17 +37,17 @@
 
  function pasang(akar,o){
   var kotak=akar.querySelector("[data-vc]");if(!kotak||typeof fetch!=="function")return null;
-  var id="vc-kode-"+(++no),isi=null,sibuk=false,dibayar=false,normal="";   /* normal = tulisan harga paket di halaman, dipakai lagi saat voucher dihapus */
+  var id="vc-kode-"+(++no),isi=null,siap=null,sibuk=false,dibayar=false,normal="";   /* isi = voucher terpasang; siap = berlaku tetapi belum masuk; normal = tulisan harga paket di halaman */
   kotak.className+=" vc";kotak.textContent="";
-  var form=el("div"),lb=el("label",null,"Kode voucher"),br=el("div","vc-br"),inp=el("input"),ok=el("button","vc-ok","Pakai"),
-      kp=el("div","vc-kp"),kn=el("b"),ks=el("span"),hp=el("button","vc-hp","Hapus voucher"),st=el("p","vc-st");
-  lb.htmlFor=id;inp.id=id;inp.type="text";inp.placeholder="Isi kalau punya";inp.maxLength=40;inp.autocomplete="off";inp.spellcheck=false;
+  var tk=el("div","vc-tk"),pt=el("div","vc-pt"),pn=el("span","vc-num"),pz=el("span","vc-zh","优惠券"),bd=el("div","vc-bd"),
+      form=el("div"),lb=el("label",null,"Kode voucher"),br=el("div","vc-br"),inp=el("input"),ok=el("button","vc-ok","Pakai"),
+      kp=el("div","vc-kp"),kn=el("b"),ks=el("span"),hp=el("button","vc-hp"),st=el("p","vc-st");
+  pz.lang="zh";pt.setAttribute("aria-hidden","true");
+  lb.htmlFor=id;inp.id=id;inp.type="text";inp.placeholder="Tulis kode";inp.maxLength=40;inp.autocomplete="off";inp.spellcheck=false;
   inp.setAttribute("autocapitalize","characters");inp.setAttribute("autocorrect","off");inp.setAttribute("enterkeyhint","go");inp.setAttribute("aria-describedby",id+"-st");
   st.id=id+"-st";st.setAttribute("role","status");st.setAttribute("aria-live","polite");
   ok.type=hp.type="button";
-  br.appendChild(inp);br.appendChild(ok);form.appendChild(lb);form.appendChild(br);
-  kp.appendChild(kn);kp.appendChild(ks);kp.appendChild(hp);kp.hidden=true;
-  kotak.appendChild(form);kotak.appendChild(kp);kotak.appendChild(st);
+  isikan(kotak,isikan(tk,isikan(pt,pn,pz),isikan(bd,isikan(form,lb,isikan(br,inp,ok)),isikan(kp,kn,ks,hp))),st);
 
   function kata(t,err,masuk){
    st.textContent=t||"";st.className="vc-st"+(err?" err":"");
@@ -53,22 +58,25 @@
     var a=el("a",null,x[0]);a.href=x[1];
     if(masuk===1)a.addEventListener("click",function(){var s=baca();if(s)simpan(s.k,1)});
     st.appendChild(document.createTextNode(i?" atau ":" "));st.appendChild(a)});
-   st.appendChild(document.createTextNode("."));
+   if(masuk===1)st.appendChild(document.createTextNode(" dulu supaya kamu bayar "+rp(siap.bayar)+"."));
+   else st.appendChild(document.createTextNode("."));
   }
   function semua(s,f){Array.prototype.forEach.call(akar.querySelectorAll(s),f)}
   semua("[data-vc-harga],[data-vc-per]",function(n){n.zAsal=n.textContent;if(!normal&&n.hasAttribute("data-vc-harga"))normal=n.zAsal});
   function gambar(){
-   form.hidden=!!isi;kp.hidden=!isi;
-   if(isi){kn.textContent=isi.kode;ks.textContent="Potongan "+rp(isi.potongan)+(dibayar||!isi.simpan?".":". Harga ini disimpan untukmu sampai "+jam(isi.simpan)+".");hp.hidden=dibayar}
+   var v=isi||siap;
+   tk.className="vc-tk"+(isi?" pasang":(siap?" siap":""));
+   form.hidden=!!v;kp.hidden=!v;pn.hidden=!v;
+   if(v){pn.textContent=besar(v);kn.textContent=v.kode;kn.style.setProperty("--h",v.kode.length);ks.textContent="Hemat "+rp(v.potongan);hp.textContent=isi?"Hapus voucher":"Ganti kode";hp.hidden=dibayar}
    semua("[data-vc-harga]",function(n){n.textContent=isi?rp(isi.bayar):n.zAsal});
    semua("[data-vc-per]",function(n){n.textContent=isi?" untuk 1 bulan":n.zAsal});
    semua("[data-vc-coret]",function(n){
     n.textContent="";n.hidden=!isi;
-    if(isi){n.appendChild(el("span","vc-sr","Harga normal "));n.appendChild(el("s",null,rp(isi.harga)))}});
+    if(isi)isikan(n,el("span","vc-sr","Harga normal "),el("s",null,rp(isi.harga)))});
+   semua("[data-vc-simpan]",function(n){n.hidden=!(isi&&isi.simpan&&!dibayar);n.textContent=isi&&isi.simpan?"Harga ini disimpan sampai "+jam(isi.simpan)+".":""});
    semua("[data-vc-pesan]",function(n){n.hidden=!isi;n.textContent=isi?"Voucher: "+isi.kode+", potongan "+rp(isi.potongan):""});
-   if(o.ubah)try{o.ubah(isi)}catch(e){}
   }
-  function kunci(v){sibuk=v;ok.disabled=hp.disabled=v;ok.textContent=v&&!isi?"Memeriksa…":"Pakai";kotak.setAttribute("aria-busy",v?"true":"false")}
+  function kunci(v){sibuk=v;ok.disabled=hp.disabled=v;ok.textContent=v?"Memeriksa…":"Pakai";kotak.setAttribute("aria-busy",v?"true":"false")}
   function pakai(fokus){
    if(sibuk||isi)return;
    var k=rapi(inp.value);
@@ -77,25 +85,39 @@
    var a=o.akun&&o.akun();
    kunci(true);kata("");
    kirim(a?{aksi:"pesan",kode:k,secret:a.token}:{aksi:"cek",kode:k}).then(function(j){
-    kunci(false);
+    kunci(false);siap=null;
     if(j.ok&&j.status==="dipesan"){isi=j;dibayar=false;simpan(k);gambar();kata("");if(fokus)hp.focus();return}
-    if(j.ok){simpan(k);kata("Voucher berlaku, kamu bayar "+rp(j.bayar)+" dari harga normal "+rp(j.harga)+(j.pemakai==="baru"?", khusus akun yang belum pernah berlangganan":"")+". Voucher dipasang di akunmu, jadi masuk dulu:",false,1);return}
+    if(j.ok){siap=j;simpan(k);gambar();kata("Kode berlaku"+(j.pemakai==="baru"?" untuk akun yang belum pernah berlangganan":"")+".",false,1);if(fokus)hp.focus();return}
     if(j.error==="tidak_sah"){simpan(k);kata("Sesimu sudah berakhir, jadi voucher belum terpasang.",true,2);return}
     if(j.error!=="terlalu_sering")hapus();
     kata(j.pesan||"Voucher tidak bisa dipakai.",true);if(fokus)inp.focus();
    },function(){kunci(false);kata("Voucher belum bisa diperiksa. Periksa koneksi internetmu, lalu tekan Pakai lagi.",true)});
   }
   function lepas(){
-   if(sibuk||!isi)return;
-   var a=o.akun&&o.akun(),k=isi.kode;
-   isi=null;hapus();inp.value="";gambar();kata("Voucher "+k+" dihapus. Nominal kembali ke "+normal+".");inp.focus();
+   if(sibuk||!(isi||siap))return;
+   var a=isi&&o.akun&&o.akun(),k=(isi||siap).kode,tadi=!!isi;
+   isi=siap=null;hapus();inp.value="";gambar();kata(tadi?"Voucher "+k+" dihapus. Nominal kembali ke "+normal+".":"");inp.focus();
    if(a)kirim({aksi:"lepas",kode:k,secret:a.token},true).then(null,function(){});
   }
   ok.addEventListener("click",function(){pakai(true)});
   hp.addEventListener("click",lepas);
   inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();pakai(true)}});
   inp.addEventListener("input",function(){if(st.textContent)kata("")});
-  function mulai(){var s=baca();if(s&&!isi&&!sibuk){inp.value=s.k;pakai(false)}}
+
+  /* Salin nominal: QRIS-nya statis, jadi pelanggan mengetik nominal sendiri di aplikasi bank. Yang disalin angkanya saja (55300). */
+  semua("[data-vc-salin]",function(b){
+   var t=b.querySelector("span"),jd=0;b.hidden=false;
+   function kabar(x,c){t.textContent=x;b.className="vc-salin"+(c?" "+c:"");clearTimeout(jd);if(c)jd=setTimeout(function(){kabar("Salin")},1800)}
+   b.addEventListener("click",function(){
+    var angka=(isi?String(isi.bayar):normal).replace(/\D/g,"");
+    function cara2(){
+     var ta=el("textarea");ta.value=angka;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:0;left:-999px";b.parentNode.appendChild(ta);ta.select();
+     var y=false;try{y=document.execCommand("copy")}catch(e){}ta.parentNode.removeChild(ta);b.focus();y?kabar("Tersalin","sudah"):kabar("Gagal menyalin","gagal")}
+    try{navigator.clipboard.writeText(angka).then(function(){kabar("Tersalin","sudah")},cara2)}catch(e){cara2()}
+   });
+  });
+
+  function mulai(){var s=baca();if(s&&!isi&&!siap&&!sibuk){inp.value=s.k;pakai(false)}}
   gambar();mulai();
   return{
    isi:function(){return isi},

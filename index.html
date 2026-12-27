@@ -901,13 +901,6 @@ html.msk-open body{overflow:hidden}
 /* cara bayar */
 .byr-grid{display:grid;gap:26px;margin-top:20px;text-align:left}
 .byr-card{padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
-.byr-pk{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
-.byr-k{font-size:13px;color:var(--mute)}
-.byr-v{margin-top:2px;font-size:16px;font-weight:600;color:var(--ink);white-space:nowrap}
-.byr-r{text-align:left}
-.byr-amt{margin-top:2px;font:700 24px/1.2 Fraunces,Georgia,serif;color:var(--ink);white-space:nowrap}
-.byr-amt small{margin-left:4px;font:400 13px Inter,system-ui,sans-serif;color:var(--mute)}
-.byr-hr{height:1px;margin:16px 0;border:0;background:var(--line)}
 .byr-qr{display:flex;justify-content:center}
 .byr-qr img{display:block;width:100%;max-width:300px;height:auto;border-radius:12px;background:#fff;border:1px solid var(--line)}
 .byr-nm{margin:16px 0 0;text-align:center;font-size:14.5px;line-height:1.5;color:var(--ink)}
@@ -1644,10 +1637,11 @@ const ikL=(n,c)=>'<svg class="lu'+(c?' '+c:'')+'" viewBox="0 0 24 24" fill="none
 <template id="byr-tpl">
 <div class="byr-grid">
     <div class="byr-card">
-     <div class="byr-pk"><div><div class="byr-k">Paket</div><div class="byr-v">Zenta 汉+</div></div><div class="byr-r"><div class="byr-k">Nominal</div><span class="vc-coret" data-vc-coret hidden></span><div class="byr-amt"><span data-vc-harga>Rp 79.000</span><small data-vc-per>/ bulan</small></div></div></div>
+     <div class="vc-pk"><b>Zenta 汉+</b><span>Akses penuh, 1 bulan</span></div>
      <div data-vc></div>
-     <hr class="byr-hr">
-     <div class="byr-qr"><img src="icons/qris-zenta.png" width="720" height="863" alt="Kode QRIS pembayaran Zenta, atas nama ZENTA" loading="lazy" decoding="async"></div>
+     <div class="vc-tot"><div class="vc-k">Yang kamu bayar<span data-vc-coret hidden></span></div><div class="vc-num" data-vc-harga>Rp 79.000</div><button type="button" class="vc-salin" data-vc-salin hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="dua"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></g><path class="cek" d="M4 12.5l5.5 5.5L20 7"/></svg><span aria-live="polite">Salin</span><i class="vc-sr"> nominal</i></button></div>
+     <p class="vc-ket" data-vc-simpan hidden></p>
+     <div class="byr-qr vc-qr"><img src="icons/qris-zenta.png" width="720" height="863" alt="Kode QRIS pembayaran Zenta, atas nama ZENTA" loading="lazy" decoding="async"></div>
      <p class="byr-nm">Atas nama <b>ZENTA</b></p>
      <p class="byr-sm">Cek nama merchant sebelum membayar.</p>
     </div>
