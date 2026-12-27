@@ -25,6 +25,8 @@
   }catch(e){}
   return"";
  }
+ /* akun yang sedang masuk beserta tokennya, untuk memasang voucher (aset/voucher.js) */
+ function akunku(){var e=sesi();if(!e)return null;try{return{email:e,token:JSON.parse(LS.getItem("acct_auth")).token}}catch(x){return null}}
  function terakhir(){try{var e=String(LS.getItem("acct_last")||"").toLowerCase();return RE_EMAIL.test(e)?e:""}catch(e){return""}}
 
  /* ---- pencatatan funnel (versi ringkas funnel-ui) ---- */
@@ -49,8 +51,8 @@
  })();
  function sekaliSesi(k){try{if(sessionStorage.getItem(k))return false;sessionStorage.setItem(k,"1");return true}catch(e){return false}}
 
- function pesan(e){return["Halo, saya sudah bayar langganan Zenta 汉.","Paket: "+NAMA+" ("+HARGA+"/ bulan)","Email akun: "+e,"Bukti bayar saya lampirkan di bawah."].join("\n")}
- function tautan(e){return"https://t.me/"+TG+"?text="+encodeURIComponent(pesan(e))}
+ function pesan(e,vc){return["Halo, saya sudah bayar langganan Zenta 汉."].concat((vc&&vc.baris())||["Paket: "+NAMA+" ("+HARGA+"/ bulan)"],["Email akun: "+e,"Bukti bayar saya lampirkan di bawah."]).join("\n")}
+ function tautan(e,vc){return"https://t.me/"+TG+"?text="+encodeURIComponent(pesan(e,vc))}
  function bukaBaru(u){var a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener noreferrer";a.style.display="none";document.body.appendChild(a);a.click();document.body.removeChild(a)}
 
  document.addEventListener("DOMContentLoaded",function(){
@@ -90,6 +92,7 @@
   }
   inp.addEventListener("input",function(){segar();if(inp.getAttribute("aria-invalid")==="true"&&RE_EMAIL.test(nilai())){inp.removeAttribute("aria-invalid");say("")}});
   segar();
+  var vc=window.zVoucher?window.zVoucher.pasang(document.querySelector("main"),{akun:akunku}):null;
   go.addEventListener("click",function(ev){
    ev.preventDefault();
    var e=nilai();
@@ -98,9 +101,15 @@
     say(e?"Alamat email tidak valid. Tulis email yang kamu pakai untuk masuk ke Zenta.":"Tulis dulu email akun Zenta-mu, supaya pengelola tahu akun mana yang diaktifkan.",true);
     inp.focus();return;
    }
+   var pv=vc&&vc.isi();
+   if(pv&&e!==aku){
+    inp.setAttribute("aria-invalid","true");
+    say("Voucher "+pv.kode+" terpasang di akun "+aku+". Pakai email itu, atau hapus vouchernya.",true);
+    inp.focus();return;
+   }
    inp.removeAttribute("aria-invalid");
    F.ev("bayar_sudah","halaman");
-   var u=tautan(e);bukaBaru(u);
+   var u=tautan(e,vc);if(pv)vc.bayar();bukaBaru(u);
    say("Membuka Telegram. Kirim pesannya, lalu lampirkan bukti bayar. Tidak terbuka?",false,u);
   });
  });
