@@ -331,7 +331,6 @@ body.tone-on .tn5{color:var(--mute)}
 /* Kartu info versi daftar */
 .vchip{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.04em;padding:2px 7px;border-radius:99px;background:var(--e5t);color:var(--e5d);border:1px solid var(--line);vertical-align:middle}
 .thint{font-size:12.5px;color:var(--mute);line-height:1.5}
-.backlog{margin:12px 0 0;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.55;border:1px solid var(--line);background:var(--e3t);color:var(--ink)}
 </style>
 <style id="boot-css">
 /* Layar pemuatan: hanya tampil untuk pengguna yang sudah masuk (kelas "booting" dipasang skrip boot-awal), sampai kartu pertama selesai ditampilkan. */
@@ -555,34 +554,58 @@ body{padding:28px 28px 48px 228px}
 .hb-idle{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
 .hb-idle svg{width:16px;height:16px}
 .hb-chip{flex:none;padding:3px 10px;border-radius:99px;background:var(--soft);font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap}
-/* target belajar harian */
-.hb .daily-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.hb .daily-head p{margin-top:4px}
-.hb .daily-count{flex:none;padding-top:2px;font-size:13px;color:var(--mute);white-space:nowrap}
-.hb .daily-count b{font:600 28px/1 Poppins,Inter,system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
-.hb .daily-track{height:8px;margin-top:14px;border-radius:99px;background:var(--soft);overflow:hidden}
-.hb .daily-track span{display:block;height:100%;border-radius:99px;background:var(--ok);transition:width .25s ease}
-.hb .daily-week-h{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin-top:18px;font-size:12.5px;color:var(--mute)}
-.hb .daily-week-h span:first-child,.hb .daily-week-h b{font-weight:600;color:var(--ink)}
-.hb .weekly-activity{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:8px}
-.hb .weekday{min-width:0;text-align:center}
-.hb .weekbar{display:flex;align-items:flex-end;height:44px;border-radius:8px;background:var(--soft);overflow:hidden}
-.hb .weekbar span{display:block;width:100%;border-radius:8px 8px 0 0;background:var(--ok)}
-.hb .weekday small{display:block;margin-top:5px;font-size:11px;color:var(--mute)}
-.hb .weekday.now small{font-weight:600;color:var(--ink)}
-.hb .backlog{margin-top:14px;padding:10px 12px;border:0;border-radius:12px;background:var(--e3t);font-size:13px;line-height:1.5;color:var(--ink)}
-.hb .daily-goals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:16px}
-.hb .daily-goals button{min-height:40px;margin:0;padding:0 4px;border:1px solid var(--line);border-radius:99px;background:transparent;font-size:13px;color:var(--mute);white-space:nowrap}
+/* target belajar harian: angka hari ini, grafik 7 hari dengan garis target, lalu tombol.
+   Tinggi batang = persen dari tinggi grafik (--t = letak garis target), jadi grafik boleh meninggi di layar lebar tanpa hitungan ulang.
+   Warna batang: hijau = target tercapai, --ink = hari ini, abu-abu = hari lain. Angkanya selalu tertulis, jadi arti tidak bergantung pada warna. */
+.hb .daily-panel{display:flex;flex-direction:column;gap:16px}
+.hb .daily-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.hb .daily-head h3{white-space:nowrap}
+.hb .daily-set{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-10px;padding:0 10px;border:0;border-radius:12px;background:none;font-size:13.5px;color:var(--mute);white-space:nowrap}
+.hb .daily-set:hover,.hb .daily-set[aria-expanded="true"]{color:var(--ink)}
+.hb .daily-set:active{background:var(--soft)}
+.hb .daily-set svg{width:15px;height:15px;transform:rotate(90deg)}
+.hb .daily-set[aria-expanded="true"] svg{transform:rotate(-90deg)}
+.hb .daily-atur{padding:14px;border-radius:14px;background:var(--bg)}
+.hb .daily-atur[hidden]{display:none}
+.hb .daily-goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hb .daily-goals button{min-height:44px;margin:0;padding:0 4px;border:1px solid var(--line);border-radius:12px;background:transparent;font-size:13.5px;color:var(--mute);white-space:nowrap}
+.hb .daily-goals button:hover{color:var(--ink)}
 .hb .daily-goals button.on{background:var(--soft);border-color:var(--ink);color:var(--ink)}
 .hb .daily-custom{display:flex;align-items:center;gap:8px;margin-top:10px}
-.hb .daily-custom[hidden]{display:none}
-.hb .daily-custom label{font-size:13px;color:var(--mute);white-space:nowrap}
-.hb .daily-custom input{flex:1;min-width:0;height:42px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:16px Inter,system-ui,sans-serif}
-.hb .daily-custom button{min-height:42px;margin:0;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:transparent}
-.hb .daily-custom-msg{margin-top:6px;font-size:12.5px;color:var(--e4d)}
+.hb .daily-custom label{font-size:13.5px;color:var(--mute);white-space:nowrap}
+.hb .daily-custom input{flex:1;min-width:0;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:16px Inter,system-ui,sans-serif}
+.hb .daily-custom button{min-height:44px;margin:0;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:transparent}
+.hb .daily-custom button:hover{border-color:var(--ink)}
+.hb .daily-custom-msg{margin-top:8px;font-size:13px;color:var(--e4d)}
 .hb .daily-custom-msg:empty{display:none}
-.hb .daily-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
-.hb .daily-actions .hb-btn{padding:0 8px}
+.hb .daily-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 16px;flex-wrap:wrap}
+.hb .daily-count{display:flex;align-items:flex-end;gap:10px;font-size:15px;line-height:1.35;color:var(--mute);white-space:nowrap}
+.hb .daily-count b{font:600 48px/.9 Poppins,Inter,system-ui,sans-serif;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.hb .daily-ok{display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:600;color:var(--ok)}
+.hb .daily-ok svg{width:15px;height:15px}
+.hb .daily-stat{display:flex;gap:24px;margin:0}
+.hb .daily-stat div{display:flex;flex-direction:column-reverse}
+.hb .daily-stat dt{font-size:13px;line-height:1.4;color:var(--mute)}
+.hb .daily-stat dd{margin:0;font:600 20px/1.25 Poppins,Inter,system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.hb .daily-chart{--jalur:48px;display:flex;flex-direction:column;gap:8px}
+.hb .dc-plot{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));flex:1 0 156px;padding-right:var(--jalur);border-bottom:1.5px solid var(--mute)}
+.hb .dc-target{position:absolute;left:0;right:0;bottom:var(--t);border-top:1.5px solid var(--ok)}
+.hb .dc-target span{position:absolute;right:0;bottom:5px;font-size:12.5px;font-weight:600;line-height:1.2;color:var(--ok)}
+.hb .dc-day{position:relative}
+.hb .dc-day i{position:absolute;left:50%;bottom:0;width:min(44px,62%);min-height:3px;border-radius:6px 6px 0 0;background:var(--mute);transform:translateX(-50%)}
+.hb .dc-day.now i{background:var(--ink)}
+.hb .dc-day i.ok{background:var(--ok)}
+.hb .dc-day i.dc-sisa{height:var(--t);border:1.5px dashed var(--mute);border-bottom:0;background:none}
+.hb .dc-day b{position:absolute;left:50%;padding:2px 3px 4px;background:var(--card);font-size:13px;font-weight:600;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums;transform:translateX(-50%)}
+.hb .dc-day b.nol{color:var(--mute)}
+.hb .hb-card .dc-kosong{position:absolute;left:0;right:calc(var(--jalur) + (100% - var(--jalur))/7);top:calc(100% - var(--t));bottom:24px;display:flex;align-items:center;justify-content:center;padding:0 8px;text-align:center;text-wrap:balance}
+.hb .dc-hari{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding-right:var(--jalur);font-size:12.5px;line-height:1.3;text-align:center;color:var(--mute)}
+.hb .dc-hari .now{font-weight:600;color:var(--ink)}
+.hb .hb-card .daily-due{font-size:14px;line-height:1.5}
+.hb .hb-card .daily-due b{color:var(--e3d)}
+.hb .daily-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hb .daily-actions .hb-btn{min-height:48px;padding:0 8px}
+@media(max-width:359px){.hb .daily-actions{grid-template-columns:minmax(0,1fr)}}   /* layar sangat sempit: tombol ditumpuk supaya tulisannya muat */
 .hb .hb-card .thint{margin-top:12px;font-size:12px;line-height:1.5}
 /* pengulangan kosakata */
 .hb .srs-panel{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap}
@@ -701,7 +724,7 @@ body{padding:28px 28px 48px 228px}
 .hb details.vnote .vbd{padding:0 14px 6px;font-size:13px;line-height:1.6;color:var(--mute)}
 .hb details.vnote .vbd p{margin:0 0 8px}
 .hb details.vnote .vbd b,.hb details.vnote .vbd a{color:var(--ink)}
-@media (prefers-reduced-motion:reduce){.hb .daily-track span,.hb details.vnote>summary svg{transition:none}}
+@media (prefers-reduced-motion:reduce){.hb details.vnote>summary svg{transition:none}}
 /* layar lebar: hari ini di kiri, materi di kanan */
 @media (min-width:1024px){
 .hb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:16px 20px}
@@ -719,10 +742,10 @@ body{padding:28px 28px 48px 228px}
 .hb .an-rows .an-row:nth-child(2){border-top:0}
 /* dua kolom sama tinggi: kolom yang lebih pendek mengisi sisa ruang (grafik 7 hari atau kartu materi ikut meninggi) */
 .hb>#hb-hari,.hb>#hb-materi,.hb>#hb-rencana,.hb>#hb-uji{align-self:stretch}
-.hb #hb-hari .daily-panel{flex:1;display:flex;flex-direction:column}
-.hb #hb-hari .weekly-activity{flex:1}
-.hb #hb-hari .weekday{display:flex;flex-direction:column}
-.hb #hb-hari .weekbar{flex:1;min-height:44px}
+.hb #hb-hari .daily-panel{flex:1;gap:20px}
+.hb #hb-hari .daily-chart{--jalur:60px;flex:1}
+.hb #hb-hari .dc-plot{flex-basis:190px}
+.hb #hb-hari .daily-count b{font-size:60px}
 .hb #hb-materi .tiles{flex:1;grid-template-rows:auto 1fr 1fr}
 .hb #hb-rencana .hb-card{flex:1}
 .hb>#hb-uji{grid-auto-rows:1fr}
@@ -3765,11 +3788,13 @@ document.addEventListener("keydown",e=>{if(e.key=="Escape"&&$("srch").style.disp
   const oldRenderHome=renderHome;
   renderHome=function(v){
     oldRenderHome(v);
-    const a=readActivity(),goal=getGoal(),today=activityToday(),pct=Math.min(100,Math.round(today/goal*100));
+    const a=readActivity(),goal=getGoal(),today=activityToday(),nf=n=>n.toLocaleString("id-ID");
     const labels=["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
     const days=[];
-    for(let i=6;i>=0;i--){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-i);days.push({k:dayKey(d),label:labels[d.getDay()],n:a[dayKey(d)]||0})}
-    const max=Math.max(5,...days.map(d=>d.n));
+    for(let i=6;i>=0;i--){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-i);const n=Math.floor(+a[dayKey(d)]);days.push({k:dayKey(d),label:labels[d.getDay()],n:n>0&&isFinite(n)?n:0})}
+    /* skala grafik: garis target selalu terlihat, dan di atas batang tertinggi selalu ada ruang untuk angkanya */
+    const max=Math.max(goal*1.25,...days.map(d=>d.n*1.18)),pct=n=>(n/max*100).toFixed(2)+"%";
+    const total=days.reduce((s,d)=>s+d.n,0);
     const now=new Date();now.setHours(12,0,0,0);
     /* Runtun yang memaafkan: bolong satu hari tidak memutus runtun, dua hari berurutan baru memutus.
        Lally dkk. 2010 menemukan satu hari terlewat tidak merusak pembentukan kebiasaan. */
@@ -3780,7 +3805,6 @@ document.addEventListener("keydown",e=>{if(e.key=="Escape"&&$("srch").style.disp
       else if(i>0){miss++;if(miss>=2)break}
       cursor.setDate(cursor.getDate()-1);
     }
-    const wk=days.filter(d=>d.n>0).length;
     /* Tumpukan kartu jatuh tempo. Manual Anki menyarankan menghentikan kartu baru sampai
        tunggakan selesai; di sini hanya saran, alur belajar tidak diubah otomatis. */
     let dueN=0;try{if(typeof srsDueCount==="function")dueN=srsDueCount()|0}catch(e){}
@@ -3791,30 +3815,39 @@ document.addEventListener("keydown",e=>{if(e.key=="Escape"&&$("srch").style.disp
     panel.className="daily-panel hb-card";
     panel.innerHTML=`
       <div class="daily-head">
-        <div><h3>Target belajar harian</h3><p>${today>=goal?"Target hari ini tercapai.":`Tinggal ${goal-today} kartu untuk mencapai target.`}</p></div>
-        <div class="daily-count"><b>${today}</b> / ${goal} kartu</div>
+        <h3>Target belajar harian</h3>
+        <button type="button" class="daily-set" aria-expanded="false" aria-controls="daily-atur"><span class="hb-sr">Ubah target, sekarang </span>${goal} kartu sehari${IK.maju}</button>
       </div>
-      <div class="daily-track" role="progressbar" aria-label="Progres target hari ini" aria-valuenow="${Math.min(today,goal)}" aria-valuemin="0" aria-valuemax="${goal}"><span style="width:${pct}%"></span></div>
-      <div class="daily-week-h"><span>7 hari terakhir</span><span>Runtun <b>${streak}</b> hari, aktif <b>${wk}</b> dari 7 hari</span></div>
-      <div class="weekly-activity" role="img" aria-label="Kartu dinilai tujuh hari terakhir: ${days.map(d=>d.label+" "+d.n).join(", ")}">
-        ${days.map((d,i)=>`<div class="weekday${i===6?" now":""}" title="${d.k}: ${d.n} kartu"><div class="weekbar">${d.n?`<span style="height:${Math.max(12,Math.round(d.n/max*100))}%"></span>`:""}</div><small>${d.label}</small></div>`).join("")}
+      <div class="daily-atur" id="daily-atur" hidden>
+        <div class="daily-goals" role="group" aria-label="Pilih target harian">
+          ${PRESETS.map(n=>`<button type="button" data-goal="${n}" class="${n===goal?"on":""}" aria-pressed="${n===goal}">${n} kartu</button>`).join("")}
+        </div>
+        <form class="daily-custom" autocomplete="off" novalidate>
+          <label for="daily-custom-input">Atur sendiri</label>
+          <input id="daily-custom-input" type="number" inputmode="numeric" min="${GOAL_MIN}" max="${GOAL_MAX}" step="1" placeholder="${GOAL_MIN}–${GOAL_MAX}" value="${custom?goal:""}">
+          <button type="submit">Simpan</button>
+        </form>
+        <div class="daily-custom-msg" role="status" aria-live="polite"></div>
+        <p class="thint">Hitungan bertambah setiap kali kamu menilai kartu kosakata. Runtun tetap jalan kalau kamu bolong satu hari; dua hari berurutan baru memutusnya.</p>
       </div>
-      ${dueBig?`<div class="backlog"><b>${dueN} kartu menunggu diulang.</b> Selesaikan tunggakan ini dulu sebelum menambah kartu baru, supaya jadwal pengulangan tidak makin menumpuk.</div>`:""}
-      <div class="daily-goals" role="group" aria-label="Pilih target harian">
-        ${PRESETS.map(n=>`<button type="button" data-goal="${n}" class="${n===goal?"on":""}" aria-pressed="${n===goal}">${n} kartu</button>`).join("")}
-        <button type="button" data-goal-lain class="${custom?"on":""}" aria-pressed="${custom}" aria-expanded="false" aria-controls="daily-custom">${custom?goal+" kartu":"Lainnya"}</button>
+      <div class="daily-top">
+        <div class="daily-count"><b>${nf(today)}</b><span>${today>=goal?`<span class="daily-ok">${IK.cek}Target tercapai</span>`:""}dari ${goal} kartu</span></div>
+        <dl class="daily-stat"><div><dt>runtun</dt><dd>${nf(streak)} hari</dd></div><div><dt>kartu dalam 7 hari</dt><dd>${nf(total)}</dd></div></dl>
       </div>
-      <form class="daily-custom" id="daily-custom" autocomplete="off" hidden>
-        <label for="daily-custom-input">Atur sendiri</label>
-        <input id="daily-custom-input" type="number" inputmode="numeric" min="${GOAL_MIN}" max="${GOAL_MAX}" step="1" placeholder="${GOAL_MIN}–${GOAL_MAX}" value="${custom?goal:""}">
-        <button type="submit">Simpan</button>
-      </form>
-      <div class="daily-custom-msg" role="status" aria-live="polite"></div>
+      <div class="daily-chart" role="img" aria-label="Kartu dinilai tujuh hari terakhir: ${days.map(d=>d.label+" "+d.n).join(", ")}. Target ${goal} kartu sehari.">
+        <div class="dc-plot" style="--t:${pct(goal)}">
+          <div class="dc-target"><span>Target</span></div>
+          ${days.map((d,i)=>`<div class="dc-day${i===6?" now":""}" title="${d.k}: ${d.n} kartu">${i===6&&d.n<goal?'<i class="dc-sisa"></i>':""}${d.n?`<i${d.n>=goal?' class="ok"':""} style="height:${pct(d.n)}"></i>`:""}<b${d.n?"":' class="nol"'} style="bottom:${d.n?`max(3px,${pct(d.n)})`:0}">${nf(d.n)}</b></div>`).join("")}
+          ${total?"":'<p class="dc-kosong">Belum ada kartu dalam 7 hari. Satu kartu hari ini memulai runtunmu.</p>'}
+        </div>
+        <div class="dc-hari">${days.map((d,i)=>`<span${i===6?' class="now"':""}>${d.label}</span>`).join("")}</div>
+      </div>
+      ${dueBig?`<p class="daily-due"><b>${nf(dueN)} kartu menunggu diulang.</b> Ulangi dulu sebelum menambah kartu baru.</p>`:""}
       <div class="daily-actions">
-        <button type="button" class="hb-btn pri" data-daily-action="vocab">Belajar kosakata</button>
-        <button type="button" class="hb-btn" data-daily-action="practice">Buka latihan</button>
-      </div>
-      <p class="thint">Progres bertambah setiap kali kamu menilai kartu kosakata. Runtun tetap jalan kalau kamu bolong satu hari; dua hari berurutan baru memutusnya.</p>`;
+        ${dueBig?`<button type="button" class="hb-btn pri" data-daily-action="ulang">Mulai pengulangan</button>
+        <button type="button" class="hb-btn" data-daily-action="vocab">Belajar kosakata</button>`:`<button type="button" class="hb-btn pri" data-daily-action="vocab">Belajar kosakata</button>
+        <button type="button" class="hb-btn" data-daily-action="practice">Buka latihan</button>`}
+      </div>`;
     hbSlot(v,"hb-hari").appendChild(panel);
     /* catatan daftar kosakata: paling bawah beranda */
     const info=document.createElement("details");
@@ -3839,16 +3872,14 @@ document.addEventListener("keydown",e=>{if(e.key=="Escape"&&$("srch").style.disp
           <p>Daftar ini terpisah dari HSK 2.0. Kartu, penandaan, dan progresnya tidak tercampur.</p>
         </div>`;
     hbSlot(v,"hb-info").appendChild(info3);
-    panel.querySelectorAll("[data-goal]").forEach(b=>b.addEventListener("click",()=>{
-      localStorage.setItem(GOAL,b.dataset.goal);
-      renderHome(v);
-    }));
-    const customForm=panel.querySelector(".daily-custom"),lain=panel.querySelector("[data-goal-lain]");
-    lain.addEventListener("click",()=>{
-      const buka=customForm.hidden;
-      customForm.hidden=!buka;lain.setAttribute("aria-expanded",String(buka));
-      if(buka)customForm.querySelector("input").focus();
-    });
+    /* pilihan target: dibuka dari tombol di judul, tertutup lagi setelah target disimpan (fokus kembali ke tombolnya) */
+    const atur=panel.querySelector(".daily-atur"),setel=panel.querySelector(".daily-set");
+    const bukaAtur=b=>{atur.hidden=!b;setel.setAttribute("aria-expanded",String(b))};
+    const simpan=n=>{try{localStorage.setItem(GOAL,String(n))}catch(err){}renderHome(v);const t=v.querySelector(".daily-set");if(t)t.focus({preventScroll:true})};
+    setel.addEventListener("click",()=>bukaAtur(atur.hidden));
+    panel.addEventListener("keydown",e=>{if(e.key==="Escape"&&!atur.hidden){bukaAtur(false);setel.focus()}});
+    panel.querySelectorAll("[data-goal]").forEach(b=>b.addEventListener("click",()=>simpan(b.dataset.goal)));
+    const customForm=panel.querySelector(".daily-custom");
     customForm.addEventListener("submit",e=>{
       e.preventDefault();
       const raw=customForm.querySelector("input").value.trim();
@@ -3857,11 +3888,13 @@ document.addEventListener("keydown",e=>{if(e.key=="Escape"&&$("srch").style.disp
         panel.querySelector(".daily-custom-msg").textContent="Masukkan bilangan bulat "+GOAL_MIN+"–"+GOAL_MAX+".";
         return;
       }
-      try{localStorage.setItem(GOAL,String(n))}catch(err){}
-      renderHome(v);
+      simpan(n);
     });
-    panel.querySelector('[data-daily-action="vocab"]').addEventListener("click",()=>{S.mode="hsk";S.vm="hsk";S.lv=0;S.ch=0;S.tab="study";S.i=0;S.flip=false;render();scrollTo(0,0)});
-    panel.querySelector('[data-daily-action="practice"]').addEventListener("click",()=>{S.mode="lt";S.lk="su";S.ch=0;render();scrollTo(0,0)});
+    const aksi=(k,f)=>{const b=panel.querySelector('[data-daily-action="'+k+'"]');if(b)b.addEventListener("click",()=>{f();render();scrollTo(0,0)})};
+    const keKartu=()=>{S.mode="hsk";S.vm="hsk";S.lv=0;S.ch=0;S.tab="study";S.i=0;S.flip=false};
+    aksi("ulang",()=>{S.review=true;keKartu()});   /* sama dengan tombol #srs-start */
+    aksi("vocab",keKartu);
+    aksi("practice",()=>{S.mode="lt";S.lk="su";S.ch=0});
   };
   // Catat penilaian kartu yang benar-benar dilakukan; tidak menghitung klik navigasi.
   document.addEventListener("click",function(e){
