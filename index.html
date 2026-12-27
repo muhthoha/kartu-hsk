@@ -1757,11 +1757,13 @@ const ikL=(n,c)=>'<svg class="lu'+(c?' '+c:'')+'" viewBox="0 0 24 24" fill="none
 <div class="wrap"><button id="sbtn" type="button" aria-label="Cari"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
 <div class="ap-t" role="heading" aria-level="1"><span class="zl">Zenta<i lang="zh">汉</i></span></div><div class="sub">Belajar Mandarin Harian</div>
 <div id="mt-seg" role="group" aria-label="Bagian materi"><button type="button" id="n-vc"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 10h8M8 14h5"/></svg><b lang="zh">词汇</b> <small>Kosakata</small></button><button type="button" id="n-gr"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M9 9h6M9 13h4"/></svg><b lang="zh">语法</b> <small>Tata bahasa</small></button><button type="button" id="n-rd"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6c3-1.5 6-1.5 9 0 3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0-3-1.5-6-1.5-9 0z"/><path d="M12 6v13"/></svg><b lang="zh">阅读</b> <small>Membaca</small></button><button type="button" id="n-hz"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16" stroke-dasharray="2 2.4"/></svg><b lang="zh">汉字</b> <small>Aksara</small></button><button type="button" id="n-bj" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></svg><b lang="zh">课件</b> <small>Bahan ajar</small></button></div>
-<div id="vbar"></div>
 <div class="row" id="lv"></div>
 <div class="crumb" id="bc"></div>
+<div id="vk-baris">
+<div id="vbar"></div>
 <div id="vfil"><button type="button" id="vk-set" aria-haspopup="dialog" hidden></button><select id="ch" aria-label="Pilih set, bagian, atau pelajaran"></select><div id="vfil-jk"></div></div>
 <div class="seg" id="vt"><button id="t-study" class="on">Belajar</button><button id="t-write">Tulis</button><button id="t-sum">Ringkasan</button></div>
+</div>
 <div id="pr-head"><h2 class="hmt">Progres</h2><p>Analitik penguasaan materi, rencana belajar, dan bookmark tata bahasa.</p></div>
 <div id="view"><div id="fb" class="pos" style="margin:28px 0;line-height:1.6;font-size:15px"><noscript>JavaScript nonaktif. Aktifkan JavaScript di browser untuk memakai Zenta 汉.<br></noscript>Memuat kartu…</div></div>
 <script id="boot-ui">
@@ -1945,8 +1947,23 @@ body.vk #vt{margin:8px 0 0}
 #mt-seg button svg{width:18px;height:18px}
 #mt-seg button small{white-space:nowrap}
 }
-/* tablet dan laptop: baris pilihan, tab, dan panel tidak direntangkan selebar halaman */
-@media(min-width:640px){body.vk #vbar,body.vk #vt,body.vk.vk-buka #vfil{max-width:560px}}
+#vbar .vk-pel{display:none}   /* pilihan set / pelajaran di baris: laptop saja. Di HP dan tablet pilihannya ada di panel filter (#vk-set) */
+/* tablet: baris pilihan, tab, dan panel tidak direntangkan selebar halaman */
+@media(min-width:640px) and (max-width:1023px){body.vk #vbar,body.vk #vt,body.vk.vk-buka #vfil{max-width:560px}}
+/* laptop (permintaan pemilik, 27 Des 2026): semua pilihan dan tab jadi satu baris selebar halaman, tanpa separuh kanan kosong.
+   Set / pelajaran keluar dari panel filter, jadi panelnya tinggal jenis kata; tombol filter hilang bila jenis kata tidak ada (Tulis, Ringkasan, kartu terbuka). */
+@media(min-width:1024px){
+body.vk #vk-baris{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,30%,480px);column-gap:8px;margin:10px 0 0}
+body.vk #vbar,body.vk #vt{grid-row:1;margin:0}
+body.vk #vt{grid-column:2}
+body.vk.vk-buka #vfil{grid-column:1/-1;grid-row:2}
+body.vk #vk-set{display:none}
+body.vk:not(:has(#jkb)) #vk-filter,body.vk.vk-buka:not(:has(#jkb)) #vfil{display:none}
+#vbar .vk-pel:not([hidden]){display:flex;flex:1.15}
+.vk-pel b{flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.15}
+.vg-top{align-items:center}
+.vg-leg .vg-n:first-child{flex-basis:auto;margin-right:6px}
+}
 @media(prefers-reduced-motion:reduce){#vk-filter:active,#vt.seg button:active{transform:none}#lembar[open]{animation:none}}
 </style>
 <nav id="nav" aria-label="Menu utama"><button type="button" id="n-hm"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg><b lang="zh">主页</b> <small>Beranda</small></button><button type="button" id="n-mt"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/></svg><b lang="zh">教材</b> <small>Materi</small></button><button type="button" id="n-lt"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg><b lang="zh">练习</b> <small>Latihan</small></button><button type="button" id="n-pr"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20v-6"/><path d="M12 20V6"/><path d="M18 20v-10"/></svg><b lang="zh">进度</b> <small>Progres</small></button></nav>
@@ -2142,6 +2159,7 @@ function srsGrade(c,known){
 }
 /* === Baris pilihan halaman Kosakata (HSK 2.0, HSK 3.0, Teknis) ===
    Satu baris: daftar, level atau bidang beserta kemajuannya, dan tombol filter (set + jenis kata). Progres semua level ada di tab \u8fdb\u5ea6 Progres.
+   Di laptop (vkLebar) pilihan set / pelajaran tampil di baris ini (#vk-pel) dan panel filter hanya berisi jenis kata.
    Daftar, level, dan set dipilih lewat lembar pilihan sendiri (lpBuka), bukan daftar bawaan perangkat yang tidak bisa diberi gaya.
    <select id="ch"> tetap dipakai sebagai wadah nama set (diisi head / headH3), tetapi disembunyikan di halaman ini.
    S.vfo = panel filter sedang terbuka. body.vk = halaman Kosakata; body.vk-buka = panel terbuka. */
@@ -2151,10 +2169,14 @@ const VK_SARING='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" str
 const vkHalaman=()=>S.mode==="hsk"||S.mode==="tek"||S.mode==="h3";
 const vkTutup=()=>{S.vfo=false;document.body.classList.remove("vk-buka");const b=$("vk-filter");if(b)b.setAttribute("aria-expanded","false")};
 const vkFokus=id=>{const e=vkHalaman()&&$(id||"vk-filter");if(e)e.focus({preventScroll:true})};
-/* tanda "filter sedang dipakai" di tombol filter; dipanggil lagi oleh vgDraw karena jkSaring bisa mengosongkan jenis kata */
+const vkLebar=matchMedia("(min-width:1024px)");   /* sama dengan batas laptop di gaya kosakata-ringkas */
+const vkFokusSet=()=>vkFokus(vkLebar.matches?"vk-pel":"vk-filter");   /* setelah memilih set, fokus kembali ke tombol yang membukanya */
+/* tanda "filter sedang dipakai" di tombol filter; dipanggil lagi oleh vgDraw karena jkSaring bisa mengosongkan jenis kata.
+   Di laptop set terpilih sudah terbaca di #vk-pel, jadi tandanya hanya untuk jenis kata. */
 function vkTanda(){const b=$("vk-filter");if(!b)return;
- const aktif=!!(S.ch||(S.jk&&S.jkm===S.mode&&S.tab==="study"&&!S.review));
- b.classList.toggle("on",aktif);b.setAttribute("aria-label","Filter set dan jenis kata"+(aktif?", sedang dipakai":""))}
+ const lebar=vkLebar.matches,aktif=!!((S.ch&&!lebar)||(S.jk&&S.jkm===S.mode&&S.tab==="study"&&!S.review));
+ b.classList.toggle("on",aktif);b.setAttribute("aria-label",(lebar?"Filter jenis kata":"Filter set dan jenis kata")+(aktif?", sedang dipakai":""))}
+vkLebar.addEventListener("change",vkTanda);
 /* isi pilihan level / bidang: nama, kata dikenali (kn, null = belum dimuat), jumlah kata yang terbuka */
 function vkData(){
  if(S.mode==="h3")return {cur:S.hl,rows:[1,2,3,4,5].map(l=>{const a=H3.ok?H3.by[l]||[]:[];return {v:l,nama:"Level "+l,kn:H3.ok?h3Cnt(a)[0]:null,tot:a.length}})};
@@ -2236,13 +2258,15 @@ function lpSet(){
   const b=lpBaris(v,tanda,nama,r[0],r[1],unit,S.ch===v);if(sub)b.ket=sub+" · "+r[0]+" dari "+r[1]+" dikenali";return b});
  lpBuka(tek?"Pilih bagian":(!h3&&(S.lv==7||S.lv==8))?"Pilih pelajaran":"Pilih set",baris,v=>{s.value=String(v);s.dispatchEvent(new Event("change"))});
 }
-/* tombol pemicu set di panel filter: menampilkan pilihan yang sedang dipakai */
+/* tombol pemicu set: #vk-set di panel filter (HP, tablet) dan #vk-pel di baris pilihan (laptop); CSS menampilkan salah satunya. Isinya pilihan yang sedang dipakai */
 function vkTombolSet(){
- const b=$("vk-set"),s=$("ch"),ada=vkHalaman()&&s.style.display!=="none"&&s.options.length>1;
- b.hidden=!ada;if(!ada){b.innerHTML="";return}
- const o=s.options[S.ch]||s.options[0];
- b.innerHTML=`<span>${hskEsc(o.text.replace(" · terkunci",""))}</span>${VK_BAWAH}`;
- b.onclick=lpSet;
+ const b=$("vk-set"),p=$("vk-pel"),s=$("ch"),ada=vkHalaman()&&s.style.display!=="none"&&s.options.length>1;
+ b.hidden=p.hidden=!ada;if(!ada){b.innerHTML=p.innerHTML="";return}
+ const nama=hskEsc((s.options[S.ch]||s.options[0]).text.replace(" · terkunci",""));
+ b.innerHTML=`<span>${nama}</span>${VK_BAWAH}`;
+ p.innerHTML=`<span class="vk-face" aria-hidden="true"><b>${nama}</b>${VK_BAWAH}</span>`;
+ p.setAttribute("aria-label",(S.mode==="tek"?"Bagian: ":S.mode==="hsk"&&(S.lv==7||S.lv==8)?"Pelajaran: ":"Set: ")+(s.options[S.ch]||s.options[0]).text.replace(" · terkunci",""));
+ b.onclick=p.onclick=lpSet;
 }
 function vkBar(){
  const el=$("vbar");
@@ -2253,6 +2277,7 @@ function vkBar(){
  const fokus=el.contains(document.activeElement)?document.activeElement.id:"";
  el.innerHTML=`<button type="button" id="vk-ver" class="vk-pick vk-ver" aria-haspopup="dialog" aria-label="Daftar kosakata: ${ver}"><span class="vk-face" aria-hidden="true"><b>${ver}</b>${VK_BAWAH}</span></button>`
   +`<button type="button" id="vk-lv" class="vk-pick vk-lv" aria-haspopup="dialog" aria-label="${S.mode==="tek"?"Bidang":"Level"}: ${hskEsc(r.nama)}${r.kn==null?"":`, ${r.kn} dari ${r.tot} dikenali`}"><span class="vk-face" aria-hidden="true"><span class="vk-t"><b>${hskEsc(r.nama)}</b><small>${angka(r)}</small></span>${VK_BAWAH}</span><span class="vk-prog" aria-hidden="true"><i style="width:${pct}%"></i></span></button>`
+  +`<button type="button" id="vk-pel" class="vk-pick vk-pel" aria-haspopup="dialog" hidden></button>`
   +`<button type="button" id="vk-filter" aria-expanded="${!!S.vfo}" aria-controls="vfil">${VK_SARING}</button>`;
  vkTombolSet();
  vkTanda();
@@ -2273,7 +2298,7 @@ function head(){const hm=S.mode=="hm",vc=S.mode=="hsk"||S.mode=="tek";
  {const o=$("lv"),on=o.querySelector("button.on");if(on){const a=on.getBoundingClientRect(),z=o.getBoundingClientRect();if(a.right>z.right-8||a.left<z.left+8)o.scrollLeft+=a.left-z.left-(o.clientWidth-a.width)/2}}/* jalur level satu baris: bawa chip aktif ke tengah supaya HSK 5 tidak hilang di layar sempit setelah dipilih */
   $("ch").innerHTML=`<option value="0">${K()?(S.mode=="rd"?"Semua cerita":S.mode=="gr"?"Semua pelajaran":S.mode=="tek"?"Semua Bagian":(S.lv==7||S.lv==8)?"Semua Pelajaran":"Semua Set"):"Pilih level untuk filter bab"}</option>`+(K()?CH[K()]:[]).map((t,i)=>`<option value="${i+1}" ${S.ch==i+1?"selected":""}>${t}</option>`).join("");
  $("ch").style.display=K()&&S.mode!="rd"&&S.mode!="lt"?"":"none";
- $("ch").onchange=e=>{S.ch=+e.target.value;S.i=0;S.flip=false;vkTutup();render();vkFokus()};
+ $("ch").onchange=e=>{S.ch=+e.target.value;S.i=0;S.flip=false;vkTutup();render();vkFokusSet()};
  $("t-study").className=S.tab=="study"?"on":"";$("t-sum").className=S.tab=="sum"?"on":"";$("t-write").className=S.tab=="write"?"on":"";
  $("vt").style.display=vc?"":"none";$("lv").style.display=hm||vc||S.mode=="bj"?"none":"";$("bc").style.display=hm||vc?"none":"";$("ch").style.display=vc&&K()?"":"none";
  document.body.classList.toggle("hm",hm);const nm={hm:"n-hm",hsk:"n-vc",tek:"n-vc",gr:"n-gr",rd:"n-rd",lt:"n-lt",hz:"n-hz",bj:"n-bj"}[S.mode];["n-hm","n-vc","n-gr","n-rd","n-lt","n-hz","n-bj"].forEach(id=>$(id).classList.toggle("on",id==nm));
@@ -3649,7 +3674,7 @@ function headH3(){
  h3Fix();const ok=H3.ok,sisa=ok?h3Sisa():0;
  $("bc").innerHTML="";$("lv").innerHTML="";
  $("ch").innerHTML=`<option value="0">${sisa?"Semua set yang terbuka":"Semua Set"}</option>`+(ok&&CH3[S.hl]?CH3[S.hl]:[]).map((t,i)=>`<option value="${i+1}" ${S.ch==i+1?"selected":""}>${t}</option>`).join("");
- $("ch").onchange=e=>{S.ch=+e.target.value;S.i=0;S.flip=false;vkTutup();render();vkFokus()};
+ $("ch").onchange=e=>{S.ch=+e.target.value;S.i=0;S.flip=false;vkTutup();render();vkFokusSet()};
  $("t-study").className=S.tab=="study"?"on":"";$("t-sum").className=S.tab=="sum"?"on":"";$("t-write").className=S.tab=="write"?"on":"";
  $("vt").style.display="";$("lv").style.display="none";$("bc").style.display="none";$("ch").style.display="";
  document.body.classList.toggle("hm",false);["n-hm","n-vc","n-gr","n-rd","n-lt","n-hz","n-bj"].forEach(id=>$(id).classList.toggle("on",id=="n-vc"));
