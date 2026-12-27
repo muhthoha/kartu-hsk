@@ -2,7 +2,7 @@
    Dimuat di <head> tanpa defer: bagian awal (bingkai, tema) harus jalan sebelum halaman tampil.
    - Tema: mengikuti pilihan yang disimpan aplikasi (ui_tema), lalu pengaturan perangkat.
    - Akun: hanya MEMBACA sesi yang disimpan halaman depan (acct_auth, acct_last). Tidak pernah menulis atau menghapus apa pun dari sesi.
-   - "Sudah bayar": membuka Telegram pengelola dengan pesan terisi (paket dan email akun). Situs tidak memproses pembayaran.
+   - Kirim bukti bayar: gambar bukti transfer wajib, diunggah lewat aset/bukti.js. Telegram hanya jalan cadangan. Situs tidak memproses pembayaran.
    - Pencatatan funnel: aturan dan kunci sama dengan skrip funnel-ui di index.html (kode acak zenta_did, tanpa email, tanpa IP,
      Do Not Track dan Global Privacy Control dihormati, maksimal 30 peristiwa per perangkat per hari).
    Mengubah paket, harga, atau kontak: konstanta di bawah, teks di langganan.html dan cara-berlangganan.html,
@@ -53,7 +53,6 @@
 
  function pesan(e,vc){return["Halo, saya sudah bayar langganan Zenta 汉."].concat((vc&&vc.baris())||["Paket: "+NAMA+" ("+HARGA+"/ bulan)"],["Email akun: "+e,"Bukti bayar saya lampirkan di bawah."]).join("\n")}
  function tautan(e,vc){return"https://t.me/"+TG+"?text="+encodeURIComponent(pesan(e,vc))}
- function bukaBaru(u){var a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener noreferrer";a.style.display="none";document.body.appendChild(a);a.click();document.body.removeChild(a)}
 
  document.addEventListener("DOMContentLoaded",function(){
   var aku=sesi(),hal=document.body.getAttribute("data-hal")||"";
@@ -79,38 +78,26 @@
   /* ---- konfirmasi pembayaran (hanya di cara-berlangganan.html) ---- */
   var root=document.querySelector("[data-byr-root]");if(!root)return;
   if(sekaliSesi("zenta_bl"))F.ev("bayar_lihat","halaman");
-  var inp=root.querySelector("#byr-email"),go=root.querySelector("[data-byr-sudah]"),st=root.querySelector("[data-byr-st]"),
+  var inp=root.querySelector("#byr-email"),tg=root.querySelector("[data-byr-tg]"),
       out=root.querySelectorAll("[data-byr-email]"),hint=root.querySelector("#byr-email-hint");
-  if(!inp||!go||!st)return;
+  if(!inp||!window.zBukti)return;
   if(aku){inp.value=aku;if(hint)hint.textContent="Terisi dari akun yang sedang masuk di perangkat ini."}
   else{var l=terakhir();if(l){inp.value=l;if(hint)hint.textContent="Terisi dari akun terakhir di perangkat ini. Pastikan email ini benar."}}
   function nilai(){return String(inp.value||"").trim().toLowerCase()}
   function segar(){var e=nilai(),j;for(j=0;j<out.length;j++)out[j].textContent=e||"(email akunmu)"}
-  function say(teks,err,href){
-   st.textContent=teks||"";st.className="st"+(err?" err":"");
-   if(href){var a=document.createElement("a");a.href=href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Buka Telegram @"+TG;st.appendChild(document.createTextNode(" "));st.appendChild(a)}
-  }
-  inp.addEventListener("input",function(){segar();if(inp.getAttribute("aria-invalid")==="true"&&RE_EMAIL.test(nilai())){inp.removeAttribute("aria-invalid");say("")}});
+  inp.addEventListener("input",function(){segar();if(inp.getAttribute("aria-invalid")==="true"&&RE_EMAIL.test(nilai())){inp.removeAttribute("aria-invalid");if(bk)bk.galat("")}});
   segar();
-  var vc=window.zVoucher?window.zVoucher.pasang(document.querySelector("main"),{akun:akunku}):null;
-  go.addEventListener("click",function(ev){
-   ev.preventDefault();
-   var e=nilai();
-   if(!RE_EMAIL.test(e)){
-    inp.setAttribute("aria-invalid","true");
-    say(e?"Alamat email tidak valid. Tulis email yang kamu pakai untuk masuk ke Zenta.":"Tulis dulu email akun Zenta-mu, supaya pengelola tahu akun mana yang diaktifkan.",true);
-    inp.focus();return;
-   }
-   var pv=vc&&vc.isi();
-   if(pv&&e!==aku){
-    inp.setAttribute("aria-invalid","true");
-    say("Voucher "+pv.kode+" terpasang di akun "+aku+". Pakai email itu, atau hapus vouchernya.",true);
-    inp.focus();return;
-   }
-   inp.removeAttribute("aria-invalid");
-   F.ev("bayar_sudah","halaman");
-   var u=tautan(e,vc);if(pv)vc.bayar();bukaBaru(u);
-   say("Membuka Telegram. Kirim pesannya, lalu lampirkan bukti bayar. Tidak terbuka?",false,u);
-  });
+  var bk=null,vc=window.zVoucher?window.zVoucher.pasang(document.querySelector("main"),{akun:akunku}):null;
+  /* email diperiksa di sini; gambar bukti dan pengirimannya diurus aset/bukti.js */
+  function cek(){
+   var e=nilai(),pv=vc&&vc.isi(),t="";
+   if(!RE_EMAIL.test(e))t=e?"Alamat email tidak valid. Tulis email yang kamu pakai untuk masuk ke Zenta.":"Tulis dulu email akun Zenta-mu, supaya pengelola tahu akun mana yang diaktifkan.";
+   else if(pv&&e!==aku)t="Voucher "+pv.kode+" terpasang di akun "+aku+". Pakai email itu, atau hapus vouchernya.";
+   if(t){inp.setAttribute("aria-invalid","true");inp.focus()}else inp.removeAttribute("aria-invalid");
+   return t;
+  }
+  bk=window.zBukti.pasang(root,{email:nilai,cek:cek,voucher:function(){var v=vc&&vc.isi();return v?v.kode:""},
+   terkirim:function(){F.ev("bayar_sudah","halaman");if(vc&&vc.isi())vc.bayar()}});
+  if(tg)tg.addEventListener("click",function(){tg.href=tautan(nilai()||"(tulis email akunmu)",vc);if(vc&&vc.isi())vc.bayar()});
  });
 })();
