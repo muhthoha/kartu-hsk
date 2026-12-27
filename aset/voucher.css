@@ -1,0 +1,74 @@
+/* Kupon voucher 优惠券 dan ringkasan nominal di cara-berlangganan.html dan dialog Cara bayar aplikasi (index.html).
+   Warna memakai token Lima Unsur dari halaman yang memuatnya: 火 (--e4) untuk kupon, supaya berbeda dari 土 milik kartu paket.
+   Satu gerakan saja: bagian kiri kupon tersobek saat voucher terpasang, sebagai tanda kodenya sudah dipakai. */
+
+/* nama paket */
+.vc-pk{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;text-align:left}
+.vc-pk b{font:600 16px/1.4 Inter,system-ui,sans-serif;color:var(--ink)}
+.vc-pk span{font:400 14px/1.4 Inter,system-ui,sans-serif;color:var(--mute)}
+
+/* kupon */
+.vc{margin:16px 0 20px;text-align:left}
+.vc-tk{--n:9px;display:flex;min-height:116px}
+.vc-pt,.vc-bd{-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:100% 51%;mask-size:100% 51%;-webkit-mask-position:top,bottom;mask-position:top,bottom}
+.vc-pt{flex:none;width:80px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14px 0 0 14px;background:var(--e4);color:var(--btnink);
+ -webkit-mask-image:radial-gradient(circle at 100% 0,transparent var(--n),#000 calc(var(--n) + .5px)),radial-gradient(circle at 100% 100%,transparent var(--n),#000 calc(var(--n) + .5px));
+ mask-image:radial-gradient(circle at 100% 0,transparent var(--n),#000 calc(var(--n) + .5px)),radial-gradient(circle at 100% 100%,transparent var(--n),#000 calc(var(--n) + .5px));
+ transform-origin:100% 100%;transition:transform .26s cubic-bezier(.23,1,.32,1)}
+.vc-bd{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:12px 12px 12px 18px;border-radius:0 14px 14px 0;background:var(--e4t);
+ -webkit-mask-image:radial-gradient(circle at 0 0,transparent var(--n),#000 calc(var(--n) + .5px)),radial-gradient(circle at 0 100%,transparent var(--n),#000 calc(var(--n) + .5px));
+ mask-image:radial-gradient(circle at 0 0,transparent var(--n),#000 calc(var(--n) + .5px)),radial-gradient(circle at 0 100%,transparent var(--n),#000 calc(var(--n) + .5px))}
+.vc-bd::before{content:"";position:absolute;left:-1px;top:15px;bottom:15px;border-left:2px dotted var(--card)}
+.vc-zh{writing-mode:vertical-rl;font:700 27px/1 'Noto Serif SC','Noto Serif CJK SC',serif;letter-spacing:.06em}
+.vc-pt .vc-num{font-size:30px;line-height:1}
+.siap .vc-zh,.pasang .vc-zh{writing-mode:horizontal-tb;font-size:16px;line-height:1.3;letter-spacing:.04em}
+.pasang .vc-pt{transform:translate(-3px,-1px) rotate(-5deg)}
+
+/* isi kupon: kolom kode */
+.vc label{display:block;margin:0;font:600 14px/1.4 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink)}
+.vc-br{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-top:5px}
+.vc-br input{flex:1 1 100px;width:100%;min-width:0;height:44px;margin:0;padding:0;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:none;color:var(--ink);font:600 16px Inter,system-ui,sans-serif;letter-spacing:0;text-transform:uppercase;text-align:left}
+.vc-br input::placeholder{font-weight:400;text-transform:none;color:var(--mute);opacity:1}
+.vc-br input[aria-invalid="true"]{border-bottom-color:var(--e4d)}
+.vc-ok,.vc-hp,.vc-salin{margin:0;font:600 14px Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;cursor:pointer;touch-action:manipulation}
+.vc-ok{flex:1 0 auto;height:44px;padding:0 16px;border:0;border-radius:11px;background:var(--btn);color:var(--btnink);font-weight:700;font-size:15px;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.vc-ok:active,.vc-salin:active{transform:scale(.97)}
+.vc-ok:disabled{opacity:.62;cursor:progress;transform:none}
+
+/* isi kupon: kode yang dipakai */
+.vc-kp{container-type:inline-size}
+/* --h = jumlah huruf kode (diisi voucher.js): kode panjang mengecil sedikit supaya tetap satu baris di layar HP */
+.vc-kp b{display:block;font:700 15px/1.3 Inter,system-ui,sans-serif;font-size:clamp(11.5px,calc(100cqi / (var(--h,18) * .69)),15px);color:var(--ink);overflow-wrap:anywhere}
+.vc-kp span{display:block;margin-top:2px;font:400 14px/1.45 Inter,system-ui,sans-serif;color:var(--e4d)}
+.vc-hp{min-width:44px;min-height:44px;margin-bottom:-10px;padding:0;border:0;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.vc-hp:hover{text-decoration-thickness:2px}
+.vc-hp:active{color:var(--e4d)}
+.vc-hp:disabled{color:var(--mute);cursor:not-allowed}
+
+/* pesan di bawah kupon */
+.vc-st{margin:10px 0 0;font:400 14px/1.5 Inter,system-ui,sans-serif;color:var(--mute)}
+.vc-st:empty{display:none}
+.vc-st.err{color:var(--e4d)}
+.vc-st a{color:var(--ink);font-weight:600;text-underline-offset:3px}
+
+/* nominal yang harus dibayar */
+.vc-tot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;text-align:left}
+.vc-k{flex:1 0 100%;font:400 14px/1.5 Inter,system-ui,sans-serif;color:var(--mute)}
+.vc-k [data-vc-coret]{margin-left:8px}
+.vc-num{font:700 40px/1.05 Fraunces,Georgia,serif;letter-spacing:-.015em;white-space:nowrap}
+.vc-tot .vc-num{font-size:clamp(34px,10.2vw,40px);color:var(--ink)}
+#byr-dlg .vc-tot .vc-num{font-size:clamp(28px,8.7vw,36px)}
+.vc-salin{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.vc-salin:hover{border-color:var(--mute)}
+.vc-salin .cek,.vc-salin.sudah .dua{display:none}
+.vc-salin.sudah .cek{display:inline}
+p.vc-ket{margin:8px 0 0;font:400 13.5px/1.5 Inter,system-ui,sans-serif;color:var(--mute);text-align:left}
+.vc-qr{margin-top:20px}
+
+.vc [hidden],.vc-tot [hidden],.vc-ket[hidden]{display:none!important}
+.vc input:focus-visible,.vc button:focus-visible,.vc a:focus-visible,.vc-salin:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.vc input:focus-visible{outline-offset:3px;border-radius:2px}
+.vc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* layar sempit: tombol Salin tinggal ikonnya supaya tetap sebaris dengan nominal; tulisannya masih terbaca pembaca layar, dan muncul lagi bila gagal menyalin */
+@media(max-width:389px){.vc-salin{padding:0}.vc-salin:not(.gagal) span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.vc-salin.gagal{padding:0 10px}.vc-pt{width:66px}.vc-bd{padding-left:16px}.vc-pt .vc-num{font-size:25px}.siap .vc-zh,.pasang .vc-zh{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.vc-pt,.vc-ok,.vc-salin{transition:none}.vc-ok:active,.vc-salin:active{transform:none}}
