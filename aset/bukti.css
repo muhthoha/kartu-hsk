@@ -1,0 +1,31 @@
+/* Unggah bukti transfer (wajib) di cara-berlangganan.html dan dialog Cara bayar aplikasi (index.html). Skripnya aset/bukti.js.
+   Bentuknya satu baris setinggi kolom email, supaya terbaca sebagai isian formulir biasa. Warna memakai token halaman yang memuatnya. */
+.bkt{margin:16px 0 0;text-align:left}
+.bkt-lb{display:block;margin:0 0 6px;font:600 13.5px/1.5 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink)}
+.bkt-br{position:relative;display:flex;align-items:center;gap:12px;min-height:48px;padding:5px 5px 5px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer}
+.bkt-br:hover{border-color:var(--mute)}
+.bkt-br:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.bkt.err .bkt-br{border-color:var(--err,var(--e4d))}
+/* input asli tetap ada di atas baris (transparan), jadi seluruh baris bisa diketuk dan gambar bisa dijatuhkan ke sini */
+.bkt-br input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer;font-size:16px}
+.bkt-br input:disabled{cursor:progress}
+.bkt-im{flex:none;width:44px;height:58px;object-fit:cover;object-position:top;border-radius:5px;border:1px solid var(--line);background:#fff}
+.bkt-nm{flex:1;min-width:0;font:400 15px/1.4 Inter,system-ui,sans-serif;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bkt.ada .bkt-nm{color:var(--ink)}
+.bkt.ada .bkt-br{padding-left:6px}
+.bkt-pl{flex:none;display:flex;align-items:center;min-height:38px;padding:0 14px;border-radius:9px;background:var(--soft);color:var(--ink);font:600 14px Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.bkt-pt{margin:6px 0 0;font:400 13px/1.5 Inter,system-ui,sans-serif;color:var(--mute)}
+.bkt.err .bkt-pt{color:var(--err,var(--e4d))}
+.bkt+[data-byr-sudah]{margin-top:16px}
+[data-byr-sudah]:disabled{background:var(--soft);color:var(--mute);cursor:not-allowed}
+[data-byr-sudah][aria-busy="true"]{cursor:progress}
+/* setelah terkirim: isian diganti satu pesan */
+.bkt-ok{margin:0;padding:0 0 0 16px;border-left:3px solid var(--e1);text-align:left}
+.bkt-ok b{display:block;font:600 17px/1.4 Inter,system-ui,sans-serif;color:var(--ink)}
+.bkt-ok p{margin:6px 0 0;font:400 15px/1.6 Inter,system-ui,sans-serif;color:var(--mute);overflow-wrap:anywhere}
+.bkt-ok:focus{outline:none}
+.bkt-ul,.bkt-tg{font:400 14px/1.5 Inter,system-ui,sans-serif;color:var(--mute);text-align:left}
+.bkt-ul{display:inline-block;margin:8px 0 0;padding:10px 0;border:0;background:none;color:var(--ink);font-weight:600;letter-spacing:0;text-transform:none;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.bkt-tg{margin:14px 0 0}
+.bkt-tg a{color:var(--ink);font-weight:600;text-underline-offset:3px}
+.bkt-ul:focus-visible,.bkt-tg a:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:2px}

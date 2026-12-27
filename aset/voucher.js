@@ -123,13 +123,13 @@
    isi:function(){return isi},
    mulai:mulai,
    baris:function(){return isi?["Paket: Zenta 汉+ ("+rp(isi.bayar).replace("\u00a0"," ")+" untuk 1 bulan)","Voucher: "+isi.kode+", potongan "+rp(isi.potongan).replace("\u00a0"," ")]:null},
-   /* dipanggil saat Sudah bayar ditekan: server menandai voucher terpakai dan mengabari pengelola. Dicoba sekali lagi bila gagal. */
+   /* dipanggil setelah bukti bayar terkirim: server menandai voucher terpakai dan mengabari pengelola. Dicoba sekali lagi bila gagal. */
    bayar:function(){
     var a=o.akun&&o.akun();if(!isi||!a)return;
     var b={aksi:"bayar",kode:isi.kode,secret:a.token};
     kirim(b,true).then(function(j){if(!j.ok)throw 0},function(){return kirim(b,true).then(function(j){if(!j.ok)throw 0})})
      .then(function(){dibayar=true;hapus();gambar();kata("Voucher tercatat. Pengelola mencocokkan nominalnya saat mengecek bukti bayarmu.")},
-           function(){kata("Voucher belum tercatat di server. Tidak apa-apa, kodenya sudah ada di pesan Telegram-mu.",true)});
+           function(){kata("Voucher belum tercatat di server. Tidak apa-apa, kodenya sudah ikut terkirim bersama buktimu.",true)});
    }
   };
  }
