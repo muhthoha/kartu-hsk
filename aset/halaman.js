@@ -6,7 +6,8 @@
    - Pencatatan funnel: aturan dan kunci sama dengan skrip funnel-ui di index.html (kode acak zenta_did, tanpa email, tanpa IP,
      Do Not Track dan Global Privacy Control dihormati, maksimal 30 peristiwa per perangkat per hari).
    Mengubah paket, harga, atau kontak: konstanta di bawah, teks di langganan.html dan cara-berlangganan.html,
-   lalu bagian yang sama di index.html (skrip bayar-ui, <template id="byr-tpl">, kunciHTML). */
+   lalu bagian yang sama di index.html (skrip bayar-ui, <template id="byr-tpl">, kunciHTML).
+   Ada dua paket: 1 bulan dan 3 bulan. Radio [data-pk] membawa harganya (data-harga), dan HARGA_PAKET di server (HSK 15 dan HSK 17) harus sama. */
 (function(){
  /* anti-clickjacking: halaman ini tidak boleh dimuat di dalam bingkai situs lain (GitHub Pages tidak bisa mengirim header X-Frame-Options) */
  try{if(window.top!==window.self){document.documentElement.style.visibility="hidden";window.top.location=window.self.location.href}}catch(e){document.documentElement.style.visibility="hidden"}

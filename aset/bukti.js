@@ -53,7 +53,7 @@
 
   function kata(t,err){st.textContent=t||"";st.className=st.className.replace(/ ?\berr\b/,"")+(err?" err":"")}
   function segar(){
-   go.disabled=sibuk||!gambar;inp.disabled=sibuk;
+   go.disabled=sibuk||!gambar;inp.disabled=sibuk;kunciPaket(sibuk);
    go.setAttribute("aria-busy",sibuk?"true":"false");
    var t=go.querySelector("span");if(t)t.textContent=sibuk?"Mengirim…":teksTombol.trim();
    if(!sibuk&&!gambar)kata(KOSONG);
@@ -70,13 +70,15 @@
    siapkan(f,function(d){if(ini!==ke)return;pilih(d,f.name);inp.value=""},function(t){if(ini!==ke)return;pilih("");kotak.classList.add("err");pt.textContent=t;inp.value=""});
   });
 
-  function selesai(email){
-   isi.hidden=true;
+  /* setelah bukti terkirim, paket dikunci supaya nominal di layar tetap sama dengan yang dikirim */
+  function kunciPaket(v){Array.prototype.forEach.call(akar.querySelectorAll("[data-pk] input"),function(r){r.disabled=v})}
+  function selesai(email,bulan){
+   isi.hidden=true;kunciPaket(true);
    ok=el("div","bkt-ok");ok.tabIndex=-1;ok.setAttribute("role","status");
    ok.appendChild(el("b",null,"Bukti bayarmu sudah kami terima"));
-   ok.appendChild(el("p",null,"Akunmu aktif paling lambat 1x24 jam, dan kabarnya kami kirim ke "+email+"."));
+   ok.appendChild(el("p",null,"Paket "+bulan+" bulan. Akunmu aktif paling lambat 1x24 jam, dan kabarnya kami kirim ke "+email+"."));
    var u=el("button","bkt-ul","Salah gambar? Kirim ulang");u.type="button";
-   u.addEventListener("click",function(){ok.parentNode.removeChild(ok);ok=null;isi.hidden=false;pilih("");inp.focus()});
+   u.addEventListener("click",function(){ok.parentNode.removeChild(ok);ok=null;isi.hidden=false;kunciPaket(false);pilih("");inp.focus()});
    ok.appendChild(u);isi.parentNode.insertBefore(ok,isi);ok.focus();
   }
   go.addEventListener("click",function(ev){
@@ -84,11 +86,12 @@
    if(sibuk||!gambar){segar();return}
    var salah=o.cek&&o.cek();if(salah){kata(salah,true);return}
    var email=o.email(),c=typeof AbortController!=="undefined"?new AbortController():null,to=setTimeout(function(){if(c)c.abort()},60000);
+   var pk=akar.querySelector("[data-pk] input:checked"),bulan=pk?Number(pk.value):1;   /* paket yang dipilih; harganya dihitung server */
    sibuk=true;kata("");segar();
-   fetch(URL_KIRIM,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email,bukti:gambar,voucher:o.voucher?o.voucher():""}),mode:"cors",credentials:"omit",signal:c?c.signal:undefined})
+   fetch(URL_KIRIM,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email,bukti:gambar,voucher:o.voucher?o.voucher():"",bulan:bulan}),mode:"cors",credentials:"omit",signal:c?c.signal:undefined})
     .then(function(r){return r.json()}).then(function(j){
      clearTimeout(to);sibuk=false;segar();
-     if(j&&j.ok){if(o.terkirim)o.terkirim();selesai(email);return}
+     if(j&&j.ok){if(o.terkirim)o.terkirim();selesai(email,bulan);return}
      kata(j&&j.pesan||"Bukti bayarmu belum terkirim. Coba lagi sebentar lagi, atau kirim lewat Telegram.",true);
     }).then(null,function(){clearTimeout(to);sibuk=false;segar();kata("Belum terkirim. Periksa koneksi internetmu lalu coba lagi, atau kirim lewat Telegram.",true)});
   });
