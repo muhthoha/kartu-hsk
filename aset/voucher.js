@@ -7,7 +7,8 @@
    - Tautan promo: https://zenta.web.id/?voucher=KODE (index.html meneruskan ke cara-berlangganan.html?voucher=KODE).
    Pemakaian: var vc = zVoucher.pasang(akar, { akun: function(){ return {email, token} | null } }).
      Di dalam akar: [data-vc] tempat kuponnya; [data-vc-harga], [data-vc-per], [data-vc-coret] teks nominal; [data-vc-simpan] batas simpan harga;
-     [data-vc-salin] tombol salin nominal; [data-vc-pesan] baris voucher di pratinjau pesan. */
+     [data-vc-salin] tombol salin nominal; [data-vc-pesan] baris voucher di pratinjau pesan; [data-vc-bulan] lama paket di teks;
+     [data-pk] pilihan paket: radio dengan value = jumlah bulan dan data-harga = rupiah. Harganya harus sama dengan HARGA_PAKET di server. */
 (function(){
  var URL="https://n8n.zenta.web.id/webhook/hsk-voucher",KS="zenta_vc",UMUR=30*864e5,LS=null,no=0;
  try{LS=window.localStorage;LS.getItem(KS)}catch(e){LS=null}
@@ -37,8 +38,13 @@
 
  function pasang(akar,o){
   var kotak=akar.querySelector("[data-vc]");if(!kotak||typeof fetch!=="function")return null;
-  var id="vc-kode-"+(++no),isi=null,siap=null,sibuk=false,dibayar=false,normal="";   /* isi = voucher terpasang; siap = berlaku tetapi belum masuk; normal = tulisan harga paket di halaman */
+  var id="vc-kode-"+(++no),isi=null,siap=null,sibuk=false,dibayar=false,asli="";   /* isi = voucher terpasang; siap = berlaku tetapi belum masuk; asli = tulisan harga di halaman, cadangan bila tidak ada pilihan paket */
+  function pilihan(){return akar.querySelector("[data-pk] input:checked")}
+  function bulan(){var r=pilihan();return r?Number(r.value):1}
+  function normal(){var r=pilihan();return r?rp(Number(r.getAttribute("data-harga"))):asli}
   kotak.className+=" vc";kotak.textContent="";
+  /* pilihan paket baru tampil setelah skrip ini jalan, supaya nominal di layar selalu cocok dengan paket yang dipilih */
+  var pk=akar.querySelector("[data-pk]");if(pk)pk.hidden=false;
   var tk=el("div","vc-tk"),pt=el("div","vc-pt"),pn=el("span","vc-num"),pz=el("span","vc-zh","优惠券"),bd=el("div","vc-bd"),
       form=el("div"),lb=el("label",null,"Kode voucher"),br=el("div","vc-br"),inp=el("input"),ok=el("button","vc-ok","Pakai"),
       kp=el("div","vc-kp"),kn=el("b"),ks=el("span"),hp=el("button","vc-hp"),st=el("p","vc-st");
@@ -62,14 +68,15 @@
    else st.appendChild(document.createTextNode("."));
   }
   function semua(s,f){Array.prototype.forEach.call(akar.querySelectorAll(s),f)}
-  semua("[data-vc-harga],[data-vc-per]",function(n){n.zAsal=n.textContent;if(!normal&&n.hasAttribute("data-vc-harga"))normal=n.zAsal});
+  semua("[data-vc-harga],[data-vc-per]",function(n){n.zAsal=n.textContent;if(!asli&&n.hasAttribute("data-vc-harga"))asli=n.zAsal});
   function gambar(){
    var v=isi||siap;
    tk.className="vc-tk"+(isi?" pasang":(siap?" siap":""));
    form.hidden=!!v;kp.hidden=!v;pn.hidden=!v;
    if(v){pn.textContent=besar(v);kn.textContent=v.kode;kn.style.setProperty("--h",v.kode.length);ks.textContent="Hemat "+rp(v.potongan);hp.textContent=isi?"Hapus voucher":"Ganti kode";hp.hidden=dibayar}
-   semua("[data-vc-harga]",function(n){n.textContent=isi?rp(isi.bayar):n.zAsal});
-   semua("[data-vc-per]",function(n){n.textContent=isi?" untuk 1 bulan":n.zAsal});
+   semua("[data-vc-harga]",function(n){n.textContent=isi?rp(isi.bayar):normal()});
+   semua("[data-vc-per]",function(n){n.textContent=isi||bulan()>1?" untuk "+bulan()+" bulan":n.zAsal});
+   semua("[data-vc-bulan]",function(n){n.textContent=bulan()+" bulan"});
    semua("[data-vc-coret]",function(n){
     n.textContent="";n.hidden=!isi;
     if(isi)isikan(n,el("span","vc-sr","Harga normal "),el("s",null,rp(isi.harga)))});
@@ -82,10 +89,12 @@
    var k=rapi(inp.value);
    if(k.length<4){kata(k?"Kode voucher minimal 4 huruf atau angka.":"Tulis dulu kode vouchernya.",true);inp.focus();return}
    inp.value=k;
-   var a=o.akun&&o.akun();
+   var a=o.akun&&o.akun(),bl=bulan();
    kunci(true);kata("");
-   kirim(a?{aksi:"pesan",kode:k,secret:a.token}:{aksi:"cek",kode:k}).then(function(j){
+   kirim(a?{aksi:"pesan",kode:k,secret:a.token,bulan:bl}:{aksi:"cek",kode:k,bulan:bl}).then(function(j){
     kunci(false);siap=null;
+    if(bl!==bulan()){pakai(fokus);return}   /* paket diganti selagi diperiksa: periksa ulang untuk paket yang sekarang */
+    if(j.ok&&pilihan()&&rp(j.harga)!==normal()){kata("Voucher belum bisa diperiksa untuk paket ini. Tekan Pakai lagi.",true);return}
     if(j.ok&&j.status==="dipesan"){isi=j;dibayar=false;simpan(k);gambar();kata("");if(fokus)hp.focus();return}
     if(j.ok){siap=j;simpan(k);gambar();kata("Kode berlaku"+(j.pemakai==="baru"?" untuk akun yang belum pernah berlangganan":"")+".",false,1);if(fokus)hp.focus();return}
     if(j.error==="tidak_sah"){simpan(k);kata("Sesimu sudah berakhir, jadi voucher belum terpasang.",true,2);return}
@@ -96,9 +105,19 @@
   function lepas(){
    if(sibuk||!(isi||siap))return;
    var a=isi&&o.akun&&o.akun(),k=(isi||siap).kode,tadi=!!isi;
-   isi=siap=null;hapus();inp.value="";gambar();kata(tadi?"Voucher "+k+" dihapus. Nominal kembali ke "+normal+".":"");inp.focus();
+   isi=siap=null;hapus();inp.value="";gambar();kata(tadi?"Voucher "+k+" dihapus. Nominal kembali ke "+normal()+".":"");inp.focus();
    if(a)kirim({aksi:"lepas",kode:k,secret:a.token},true).then(null,function(){});
   }
+  /* paket diganti: potongan dihitung ulang oleh server untuk paket yang baru */
+  function ganti(){
+   var v=isi||siap;
+   if(sibuk||!v){gambar();if(!sibuk)kata("");return}
+   var k=v.kode,tercatat=dibayar;
+   isi=siap=null;dibayar=false;gambar();
+   if(tercatat){inp.value="";kata("Voucher "+k+" sudah tercatat untuk bukti yang kamu kirim, jadi tidak berlaku untuk paket lain.");return}
+   inp.value=k;pakai(false);
+  }
+  semua("[data-pk] input",function(r){r.addEventListener("change",ganti)});
   ok.addEventListener("click",function(){pakai(true)});
   hp.addEventListener("click",lepas);
   inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();pakai(true)}});
@@ -109,7 +128,7 @@
    var t=b.querySelector("span"),jd=0;b.hidden=false;
    function kabar(x,c){t.textContent=x;b.className="vc-salin"+(c?" "+c:"");clearTimeout(jd);if(c)jd=setTimeout(function(){kabar("Salin")},1800)}
    b.addEventListener("click",function(){
-    var angka=(isi?String(isi.bayar):normal).replace(/\D/g,"");
+    var angka=(isi?String(isi.bayar):normal()).replace(/\D/g,"");
     function cara2(){
      var ta=el("textarea");ta.value=angka;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:0;left:-999px";b.parentNode.appendChild(ta);ta.select();
      var y=false;try{y=document.execCommand("copy")}catch(e){}ta.parentNode.removeChild(ta);b.focus();y?kabar("Tersalin","sudah"):kabar("Gagal menyalin","gagal")}
@@ -122,7 +141,10 @@
   return{
    isi:function(){return isi},
    mulai:mulai,
-   baris:function(){return isi?["Paket: Zenta 汉+ ("+rp(isi.bayar).replace("\u00a0"," ")+" untuk 1 bulan)","Voucher: "+isi.kode+", potongan "+rp(isi.potongan).replace("\u00a0"," ")]:null},
+   baris:function(){
+    var a=["Paket: Zenta 汉+ ("+(isi?rp(isi.bayar):normal()).replace("\u00a0"," ")+" untuk "+bulan()+" bulan)"];
+    if(isi)a.push("Voucher: "+isi.kode+", potongan "+rp(isi.potongan).replace("\u00a0"," "));
+    return a},
    /* dipanggil setelah bukti bayar terkirim: server menandai voucher terpakai dan mengabari pengelola. Dicoba sekali lagi bila gagal. */
    bayar:function(){
     var a=o.akun&&o.akun();if(!isi||!a)return;

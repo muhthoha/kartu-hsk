@@ -7,6 +7,27 @@
 .vc-pk b{font:600 16px/1.4 Inter,system-ui,sans-serif;color:var(--ink)}
 .vc-pk span{font:400 14px/1.4 Inter,system-ui,sans-serif;color:var(--mute)}
 
+/* pilihan paket 1 bulan atau 3 bulan: radio asli, seluruh barisnya bisa diketuk */
+.pk{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0;margin:12px 0 0;padding:0;border:0;text-align:left}
+.pk label.pk-o{display:flex;align-items:center;gap:12px;min-height:58px;margin:0;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);letter-spacing:0;text-transform:none;cursor:pointer;touch-action:manipulation}
+.pk label.pk-o:hover{border-color:var(--mute)}
+.pk label.pk-o:active{background:var(--soft)}
+.pk label.pk-o:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pk input{flex:none;width:20px;height:20px;margin:0;padding:0;accent-color:var(--ink);cursor:pointer}
+.pk input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pk[hidden]{display:none}
+.pk input:disabled,.pk label.pk-o:has(input:disabled){cursor:not-allowed}
+.pk label.pk-o:has(input:disabled:not(:checked)){opacity:.55;border-color:var(--line)}
+@supports selector(:has(*)){
+ .pk input:focus-visible{outline:none}
+ .pk label.pk-o:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+}
+.pk-t{flex:1;min-width:0}
+.pk-t b{display:block;font:600 16px/1.35 Inter,system-ui,sans-serif;color:var(--ink)}
+.pk-t small{display:block;font:400 13.5px/1.4 Inter,system-ui,sans-serif;color:var(--e1d)}
+.pk-h{flex:none;font:700 19px/1.2 Fraunces,Georgia,serif;color:var(--ink);white-space:nowrap}
+@media(max-width:359px){.pk label.pk-o{gap:8px;padding:8px}.pk-t small{font-size:12.5px}.pk-h{font-size:16px}}
+
 /* kupon */
 .vc{margin:16px 0 20px;text-align:left}
 .vc-tk{--n:9px;display:flex;min-height:116px}
